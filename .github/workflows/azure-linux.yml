@@ -20,8 +20,14 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Run the release bundles and compare startup
-        run: python3 scripts/azure/check.py reports/azure
+      - name: Prepare a private screen for the demo
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y --no-install-recommends ffmpeg xvfb xauth python3-tk fonts-lato fonts-dejavu-core
+      - name: Record the two launch tests on Ubuntu
+        run: |
+          xvfb-run -a -s "-screen 0 1920x1080x24 -nolisten tcp" \
+            /usr/bin/python3 scripts/azure/check.py reports/azure --record
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

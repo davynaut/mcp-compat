@@ -206,6 +206,11 @@ def main():
         finally:
             if panel:
                 panel.close()
+    for item in summary['tests']:
+        if (item['original'].get('errno') != 13 or item['static']['exit'] != 1 or
+                item['runtime']['exit'] != 0 or not item['ownerExecute']['sameBinary'] or
+                not item['ownerExecute'].get('firstPageTools') or not item['runtime']['toolCount']):
+            sys.exit('The results differ from the reference run. Review linux.json.')
 
 
 if __name__ == '__main__':
