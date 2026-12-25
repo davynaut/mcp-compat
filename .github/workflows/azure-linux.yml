@@ -1,0 +1,31 @@
+name: Azure MCP on Linux
+on:
+  workflow_dispatch:
+  push:
+    branches: [field/azure-linux]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify Microsoft Azure MCP launchers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Run the release bundles and compare startup
+        run: python3 scripts/azure/check.py reports/azure
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: azure-linux
+          path: reports/azure/
+          if-no-files-found: error
+          retention-days: 7
