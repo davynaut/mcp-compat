@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="167" height="22" role="img" aria-label="MCP macOS x64 passed">
+  <title>MCP macOS x64 passed</title>
+  <clipPath id="r"><rect width="167" height="22" rx="4"/></clipPath>
+  <g clip-path="url(#r)"><rect width="107" height="22" fill="#324154"/><rect x="107" width="60" height="22" fill="#11764c"/></g>
+  <g fill="white" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="11">
+    <text x="53.5" y="15">MCP macOS x64</text><text x="137" y="15">passed</text>
+  </g>
+</svg>

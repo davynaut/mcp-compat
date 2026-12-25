@@ -10,12 +10,14 @@ The archive survey and runtime checks below ran on Windows x64 with Node 24.24.0
 
 ## Cross-platform results
 
-The [hosted checks](https://github.com/flaterth/mcp-compat/actions/runs/51811566056) repeated eight npm launches, two fixed-protocol reference launches, two HTTP probes and both release comparisons. Each platform badge comes from the [separate MCP Compat example check](https://github.com/flaterth/mcp-compat/actions/runs/51811561940).
+The [x64](https://github.com/flaterth/mcp-compat/actions/runs/51812120775) and [Apple Silicon](https://github.com/flaterth/mcp-compat/actions/runs/51811566056) jobs repeated eight npm launches, two fixed-protocol reference launches, two HTTP probes and both release comparisons. All four input snapshots matched byte for byte across the four hosts. Badges show the [separate example bundle check](https://github.com/flaterth/mcp-compat/actions/runs/51812116520).
 
 | Runner | Discovery | Expected changes detected | Example bundle |
 | --- | ---: | ---: | --- |
 | [Ubuntu x64](ubuntu-runner.json) | 12/12 | 2/2 | ![Linux result](ubuntu.svg) |
 | [Windows x64](windows-runner.json) | 12/12 | 2/2 | ![Windows result](windows.svg) |
+| [macOS x64](macos-runner.json) | 12/12 | 2/2 | ![macOS result](macos.svg) |
+| [macOS ARM64](macos-arm64-runner.json) | 12/12 | 2/2 | [Apple Silicon CI](https://github.com/flaterth/mcp-compat/actions/runs/51811561940/job/160177737117) |
 
 ### Azure on Ubuntu
 

@@ -1,0 +1,331 @@
+{
+  "at": "2026-12-25T16:09:29.638Z",
+  "checker": "0.3.0",
+  "node": "v24.24.0",
+  "os": "darwin",
+  "cpu": "arm64",
+  "cases": [
+    {
+      "name": "@modelcontextprotocol/server-everything",
+      "version": "2025.12.18",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-everything/v/2025.12.18",
+      "integrity": "sha512-S+MYITzTp02eLSxT+abAMDXf2vjubVKUbdjVj5HW9aEepa/lkcdcSZHeI8PpxpnZOQOW28FKGyFEG/QdawyAeA==",
+      "kind": "npm",
+      "ok": true,
+      "mode": "run",
+      "ms": 656,
+      "protocol": "2025-11-25",
+      "tools": 11,
+      "checks": []
+    },
+    {
+      "name": "@modelcontextprotocol/server-everything",
+      "version": "2.5.0",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-everything/v/2.5.0",
+      "integrity": "sha512-+Ft7ZATXvk3IN+eqxXGxxGg4CHvw2p2MDsv00t9UAPQF5MnEYfdlhHllPwgaNAd0T6Cia0w5cHu3wCLeWEeA8w==",
+      "kind": "npm",
+      "ok": true,
+      "mode": "run",
+      "ms": 318,
+      "protocol": "2026-07-28",
+      "tools": 23,
+      "checks": []
+    },
+    {
+      "name": "@modelcontextprotocol/server-everything",
+      "version": "2.5.0",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-everything/v/2.5.0",
+      "integrity": "sha512-+Ft7ZATXvk3IN+eqxXGxxGg4CHvw2p2MDsv00t9UAPQF5MnEYfdlhHllPwgaNAd0T6Cia0w5cHu3wCLeWEeA8w==",
+      "kind": "reference",
+      "ok": true,
+      "mode": "run",
+      "ms": 250,
+      "protocol": "2025-11-25",
+      "tools": 16,
+      "checks": []
+    },
+    {
+      "name": "@modelcontextprotocol/server-everything",
+      "version": "2.5.0",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-everything/v/2.5.0",
+      "integrity": "sha512-+Ft7ZATXvk3IN+eqxXGxxGg4CHvw2p2MDsv00t9UAPQF5MnEYfdlhHllPwgaNAd0T6Cia0w5cHu3wCLeWEeA8w==",
+      "kind": "comparison",
+      "from": "2025.12.18",
+      "alias": "everything-new",
+      "ok": false,
+      "mode": "run",
+      "ms": 308,
+      "protocol": "2025-11-25",
+      "tools": 16,
+      "checks": [
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "Tool \"add\" was removed.",
+          "fix": "Keep the previous name as an alias until clients migrate."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "Tool \"annotatedMessage\" was removed.",
+          "fix": "Keep the previous name as an alias until clients migrate."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "Tool \"getResourceLinks\" was removed.",
+          "fix": "Keep the previous name as an alias until clients migrate."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "Tool \"getResourceReference\" was removed.",
+          "fix": "Keep the previous name as an alias until clients migrate."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "Tool \"getTinyImage\" was removed.",
+          "fix": "Keep the previous name as an alias until clients migrate."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "Tool \"longRunningOperation\" was removed.",
+          "fix": "Keep the previous name as an alias until clients migrate."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "Tool \"printEnv\" was removed.",
+          "fix": "Keep the previous name as an alias until clients migrate."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "Tool \"sampleLLM\" was removed.",
+          "fix": "Keep the previous name as an alias until clients migrate."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "Tool \"structuredContent\" was removed.",
+          "fix": "Keep the previous name as an alias until clients migrate."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "Tool \"zip\" was removed.",
+          "fix": "Keep the previous name as an alias until clients migrate."
+        }
+      ]
+    },
+    {
+      "name": "@modelcontextprotocol/server-everything",
+      "version": "2.5.0",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-everything/v/2.5.0",
+      "integrity": "sha512-+Ft7ZATXvk3IN+eqxXGxxGg4CHvw2p2MDsv00t9UAPQF5MnEYfdlhHllPwgaNAd0T6Cia0w5cHu3wCLeWEeA8w==",
+      "kind": "endpoint",
+      "requested": "modern",
+      "ok": true,
+      "mode": "http",
+      "ms": 127,
+      "protocol": "2026-07-28",
+      "tools": 23,
+      "checks": []
+    },
+    {
+      "name": "@modelcontextprotocol/server-everything",
+      "version": "2.5.0",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-everything/v/2.5.0",
+      "integrity": "sha512-+Ft7ZATXvk3IN+eqxXGxxGg4CHvw2p2MDsv00t9UAPQF5MnEYfdlhHllPwgaNAd0T6Cia0w5cHu3wCLeWEeA8w==",
+      "kind": "endpoint",
+      "requested": "legacy",
+      "ok": true,
+      "mode": "http",
+      "ms": 73,
+      "protocol": "2025-11-25",
+      "tools": 16,
+      "checks": []
+    },
+    {
+      "name": "@modelcontextprotocol/server-filesystem",
+      "version": "2025.12.18",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-filesystem/v/2025.12.18",
+      "integrity": "sha512-wg3nn5L5xOdMGlPb1nAFknS3bjxJJEWKgzhDAHKf+i65r9WbxyluyCm66hx1hOcV9qZZH9twzroRHRQprJxQ7w==",
+      "kind": "npm",
+      "ok": true,
+      "mode": "run",
+      "ms": 211,
+      "protocol": "2025-11-25",
+      "tools": 14,
+      "checks": []
+    },
+    {
+      "name": "@modelcontextprotocol/server-filesystem",
+      "version": "2.5.0",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-filesystem/v/2.5.0",
+      "integrity": "sha512-9G1lYOkaOFKsEOy5Uqewkk/343GcPCcRJdJ+dzGq7jqmre3U0zLdvgyXoe9MNIZb9cAOGFaMPin5vQBD0r+2AQ==",
+      "kind": "npm",
+      "ok": true,
+      "mode": "run",
+      "ms": 276,
+      "protocol": "2026-07-28",
+      "tools": 18,
+      "checks": []
+    },
+    {
+      "name": "@modelcontextprotocol/server-filesystem",
+      "version": "2.5.0",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-filesystem/v/2.5.0",
+      "integrity": "sha512-9G1lYOkaOFKsEOy5Uqewkk/343GcPCcRJdJ+dzGq7jqmre3U0zLdvgyXoe9MNIZb9cAOGFaMPin5vQBD0r+2AQ==",
+      "kind": "reference",
+      "ok": true,
+      "mode": "run",
+      "ms": 254,
+      "protocol": "2025-11-25",
+      "tools": 18,
+      "checks": []
+    },
+    {
+      "name": "@modelcontextprotocol/server-filesystem",
+      "version": "2.5.0",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-filesystem/v/2.5.0",
+      "integrity": "sha512-9G1lYOkaOFKsEOy5Uqewkk/343GcPCcRJdJ+dzGq7jqmre3U0zLdvgyXoe9MNIZb9cAOGFaMPin5vQBD0r+2AQ==",
+      "kind": "comparison",
+      "from": "2025.12.18",
+      "alias": "fs-new",
+      "ok": false,
+      "mode": "run",
+      "ms": 295,
+      "protocol": "2025-11-25",
+      "tools": 18,
+      "checks": [
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_file.head narrowed its accepted types from number to integer.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_file.head tightened minimum.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_file.head tightened maximum.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_file.tail narrowed its accepted types from number to integer.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_file.tail tightened minimum.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_file.tail tightened maximum.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_text_file.head narrowed its accepted types from number to integer.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_text_file.head tightened minimum.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_text_file.head tightened maximum.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_text_file.tail narrowed its accepted types from number to integer.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_text_file.tail tightened minimum.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_text_file.tail tightened maximum.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        }
+      ]
+    },
+    {
+      "name": "@modelcontextprotocol/server-memory",
+      "version": "2.2.4",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-memory/v/2.2.4",
+      "integrity": "sha512-8ltZxbSU3+dQKDB49UTfCMhSILKdvvTCtsGf8CKiLWq9Plq73fRmSKSJV9tS1Sa+OsKeexln+WXjWPkK9bg+Ow==",
+      "kind": "npm",
+      "ok": true,
+      "mode": "run",
+      "ms": 190,
+      "protocol": "2026-07-28",
+      "tools": 9,
+      "checks": []
+    },
+    {
+      "name": "@modelcontextprotocol/server-sequential-thinking",
+      "version": "2.2.2",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-sequential-thinking/v/2.2.2",
+      "integrity": "sha512-FcVD6RQVKQ0Pn80eb4Ju/5jxFVW4nRoa9OXT5RXht2EurhOlAauHkFi6v14/DPyFSqJWxA9Mv2kRCIOaoz7wOg==",
+      "kind": "npm",
+      "ok": true,
+      "mode": "run",
+      "ms": 175,
+      "protocol": "2026-07-28",
+      "tools": 1,
+      "checks": []
+    },
+    {
+      "name": "@playwright/mcp",
+      "version": "0.0.88",
+      "url": "https://www.npmjs.com/package/@playwright/mcp/v/0.0.88",
+      "integrity": "sha512-NvUihuqaANa3zfMz3wS5NmbqfgH+ZPEYOkdydz6fIeQaKXgzIZrxEE9tSjUl3JPeuLVwbo0s5LLPWPEDGjz3qQ==",
+      "kind": "npm",
+      "ok": true,
+      "mode": "run",
+      "ms": 336,
+      "protocol": "2025-11-25",
+      "tools": 25,
+      "checks": []
+    },
+    {
+      "name": "@upstash/context7-mcp",
+      "version": "4.9.20",
+      "url": "https://www.npmjs.com/package/@upstash/context7-mcp/v/4.9.20",
+      "integrity": "sha512-8+3Nciy1kE/MP+YFNWea2ZFRmAICtg92EpwA5gfO30gjfsRfE+zd2kCP9qZ1qFnS7VZQ+//E3zLFd5YsIrW0bQ==",
+      "kind": "npm",
+      "ok": true,
+      "mode": "run",
+      "ms": 591,
+      "protocol": "2026-07-28",
+      "tools": 2,
+      "checks": []
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-25T16:04:40.081Z",
+  "at": "2026-12-25T16:09:05.439Z",
   "checker": "0.3.0",
   "node": "v24.24.0",
   "os": "win32",
@@ -13,7 +13,7 @@
       "kind": "npm",
       "ok": true,
       "mode": "run",
-      "ms": 672,
+      "ms": 677,
       "protocol": "2025-11-25",
       "tools": 11,
       "checks": [
@@ -32,7 +32,7 @@
       "kind": "npm",
       "ok": true,
       "mode": "run",
-      "ms": 298,
+      "ms": 343,
       "protocol": "2026-07-28",
       "tools": 23,
       "checks": [
@@ -51,7 +51,7 @@
       "kind": "reference",
       "ok": true,
       "mode": "run",
-      "ms": 283,
+      "ms": 327,
       "protocol": "2025-11-25",
       "tools": 16,
       "checks": [
@@ -72,7 +72,7 @@
       "alias": "everything-new",
       "ok": false,
       "mode": "run",
-      "ms": 285,
+      "ms": 312,
       "protocol": "2025-11-25",
       "tools": 16,
       "checks": [
@@ -152,7 +152,7 @@
       "requested": "modern",
       "ok": true,
       "mode": "http",
-      "ms": 95,
+      "ms": 97,
       "protocol": "2026-07-28",
       "tools": 23,
       "checks": []
@@ -166,7 +166,7 @@
       "requested": "legacy",
       "ok": true,
       "mode": "http",
-      "ms": 71,
+      "ms": 81,
       "protocol": "2025-11-25",
       "tools": 16,
       "checks": []
@@ -179,7 +179,7 @@
       "kind": "npm",
       "ok": true,
       "mode": "run",
-      "ms": 297,
+      "ms": 318,
       "protocol": "2025-11-25",
       "tools": 14,
       "checks": [
@@ -198,7 +198,7 @@
       "kind": "npm",
       "ok": true,
       "mode": "run",
-      "ms": 288,
+      "ms": 308,
       "protocol": "2026-07-28",
       "tools": 18,
       "checks": [
@@ -217,7 +217,7 @@
       "kind": "reference",
       "ok": true,
       "mode": "run",
-      "ms": 286,
+      "ms": 312,
       "protocol": "2025-11-25",
       "tools": 18,
       "checks": [
@@ -238,7 +238,7 @@
       "alias": "fs-new",
       "ok": false,
       "mode": "run",
-      "ms": 294,
+      "ms": 310,
       "protocol": "2025-11-25",
       "tools": 18,
       "checks": [
@@ -329,7 +329,7 @@
       "kind": "npm",
       "ok": true,
       "mode": "run",
-      "ms": 224,
+      "ms": 228,
       "protocol": "2026-07-28",
       "tools": 9,
       "checks": [
@@ -348,7 +348,7 @@
       "kind": "npm",
       "ok": true,
       "mode": "run",
-      "ms": 228,
+      "ms": 237,
       "protocol": "2026-07-28",
       "tools": 1,
       "checks": [
@@ -367,7 +367,7 @@
       "kind": "npm",
       "ok": true,
       "mode": "run",
-      "ms": 364,
+      "ms": 385,
       "protocol": "2025-11-25",
       "tools": 25,
       "checks": [
@@ -386,7 +386,7 @@
       "kind": "npm",
       "ok": true,
       "mode": "run",
-      "ms": 518,
+      "ms": 506,
       "protocol": "2026-07-28",
       "tools": 2,
       "checks": [
