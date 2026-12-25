@@ -98,6 +98,8 @@ A Windows packer can lose the Unix executable bit on a launcher. This [reported 
 
 Inspect the **packed archive** even if the source tree works. For a direct binary, preserve its Unix file mode when building the ZIP. For a script, configure an interpreter and pass the script as an argument. Recheck the corrected archive on the target systems.
 
+To reproduce this case, follow the development steps below. The [example packer](scripts/pack-example.js) uses the official MCPB library to build a bundle with a non-executable launcher. It checks that the CLI flags the problem, then writes a corrected `hello.mcpb` that starts through `sh` on Unix and Node on Windows. The workflow tests this exact file on all three systems.
+
 ## Limits
 
 This release checks local stdio bundles. It does not emulate a particular desktop client, install dependencies, verify signatures, test HTTP transports or exercise individual tools. Runtime tests use a limited inherited environment and manifest variables. Server stderr is discarded. File paths, failed field names and tool names can appear in reports, so use synthetic test values.
