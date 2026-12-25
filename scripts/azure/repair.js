@@ -1,4 +1,4 @@
-// Run only on a disposable runner. Downloads pinned Microsoft binaries, never calls Azure tools.
+// Disposable runners only. Call the embedded best-practices tool without Azure credentials.
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -21,6 +21,7 @@ const host = process.platform + '-' + process.arch;
 assert.ok(releases[host], 'Use a disposable macOS ARM64 or Linux x64 runner.');
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const cli = join(root, 'dist/cli.cjs');
+const suite = join(root, 'examples/azure.tests.json');
 const unpack = join(root, 'node_modules/@anthropic-ai/mcpb/dist/cli/cli.js');
 const reports = join(root, 'reports', 'repair');
 await mkdir(reports, { recursive: true });
@@ -60,7 +61,10 @@ async function verify(version, digest, cwd) {
   const denied = spawnSync(launcher, ['server', 'start'], { ...opts, cwd: extension, timeout: 5000 });
   assert.equal(denied.error?.code, 'EACCES');
   console.log(host, version, 'confirmed EACCES before repair');
-  const fixed = check(extension, 'installed', 0, '--fix', '--run');
+  const fixed = check(extension, 'installed', 0, '--fix', '--run', '--tool-tests', suite);
+  assert.equal(fixed.toolTests.called, 1);
+  assert.equal(fixed.toolTests.passed, 1);
+  assert.equal(fixed.toolTests.cases[0].tool, 'get_azure_bestpractices');
   assert.equal(fixed.repair.before, '0644');
   assert.equal(fixed.repair.after, '0744');
   assert.equal(fixed.repair.sha256, binary);
@@ -74,7 +78,8 @@ async function verify(version, digest, cwd) {
   assert.equal(await hash(join(archive + '.fixed', 'server', 'azmcp')), binary);
   const summary = { host, version, url, archiveSha256: digest, launcherSha256: binary,
     originalError: denied.error.code, before: fixed.repair.before, after: fixed.repair.after,
-    protocol: fixed.protocol, toolsDiscovered: fixed.tools.length, calls: 0, originalArchiveUnchanged: true,
+    protocol: fixed.protocol, toolsDiscovered: fixed.tools.length, calls: fixed.toolTests.called,
+    result: fixed.toolTests.cases[0], originalArchiveUnchanged: true,
     extractedCopyVerified: true, repeatIsNoOp: true };
   console.log(summary);
   await writeFile(join(reports, version + '.json'), JSON.stringify(summary, null, 2) + '\n');

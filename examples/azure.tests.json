@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "tests": [
+    {
+      "name": "Check managed identity guidance",
+      "tool": "get_azure_bestpractices",
+      "arguments": { "resource": "general", "action": "code-generation" },
+      "expect": { "textContains": "prefer managed identity" }
+    }
+  ]
+}
