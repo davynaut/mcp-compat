@@ -6088,7 +6088,8 @@ function terminal(view, { color = false, live = false } = {}) {
     let message = detail(c, report);
     if (event.permission) {
       const { path, actual, suggested } = event.permission;
-      message = `${c.message.split(" ")[0]}  ${plain(path)}  ${actual} -> ${suggested}  missing owner execute bit`;
+      const target = c.message.split(" ")[0].padEnd(6);
+      message = `${target}  ${plain(path)}  ${actual} -> ${suggested}  missing owner execute bit`;
     }
     return stamp + paint(tone[c.status], c.status.toUpperCase().padEnd(5)) + "  " + c.stage.padEnd(9) + message;
   }

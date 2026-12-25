@@ -25,6 +25,7 @@ for version in "$@"; do
     "$version" "$host" "$(date -u '+%Y-%m-%d %T')"
   rc=0
   printf '\n'
+  sleep 0.5
   show mcp-compat check Azure.Mcp.Server-linux-x64.mcpb --interactive || rc=$?
   test "$rc" = 1
   sleep 3

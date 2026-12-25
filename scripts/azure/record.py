@@ -18,7 +18,6 @@ def record(root, output, cli, versions):
     env.update(HOME=str(root), TMPDIR=str(root), LANG='C.UTF-8', CI='true',
                PATH=f"{root}:{env['PATH']}", DOTNET_CLI_TELEMETRY_OPTOUT='1',
                AZURE_MCP_COLLECT_TELEMETRY='false', AZURE_CORE_COLLECT_TELEMETRY='false')
-    subprocess.run(['xsetroot', '-solid', BG], env=env, check=True)
     subprocess.run([
         'xterm', '-geometry', '108x30+84+34', '-fa', 'DejaVu Sans Mono', '-fs', '20',
         '-b', '10', '-bw', '0', '+sb', '-bg', BG, '-fg', '#e4e9ef',
@@ -36,6 +35,8 @@ def record(root, output, cli, versions):
 
 
 def capture(output, versions):
+    # Keep xterm connected while setting the root background, so Xvfb cannot reset it.
+    subprocess.run(['xsetroot', '-solid', BG], check=True)
     cols, rows = os.get_terminal_size()
     head = {'version': 2, 'width': cols, 'height': rows, 'title': 'Azure MCP · Linux x64'}
     lines = []
@@ -65,11 +66,15 @@ def capture(output, versions):
             plain = re.sub(r'\x1b\[[0-9;?]*[A-Za-z]', '', ''.join(lines)).replace('\r', '')
             (output / 'transcript.txt').write_text(plain)
         results = json.loads((output / 'linux.json').read_text())
-        if status or ff.returncode or plain.count('Permission denied') != len(versions):
-            raise RuntimeError('Unexpected terminal or recorder result.')
+        if status or ff.returncode:
+            raise RuntimeError(f'Unexpected shell or recorder status: {status}, {ff.returncode}')
+        # Only count actual shell errors. The final comparison repeats those errors.
         for item in results['tests']:
-            if f"{item['runtime']['toolCount']} tools discovered" not in plain:
-                raise RuntimeError('Tool list changed during the recording.')
+            section = plain.split('Azure MCP Server  ' + item['version'] + ' ', 1)[1].split('Azure MCP Server  ', 1)[0]
+            if (section.count('./bundle/server/azmcp: Permission denied') != 1 or
+                    'bundle/server/azmcp: OK' not in section or
+                    f"{item['runtime']['toolCount']} tools discovered" not in section):
+                raise RuntimeError('Terminal evidence differs from the independent probe.')
         head['duration'] = round(time.monotonic() - start, 3)
         (output / 'capture.json').write_text(json.dumps(head, indent=2) + '\n')
 

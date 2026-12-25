@@ -176,6 +176,61 @@ test('Action reports outputs, summary and a nonzero exit for a missing tool', as
   assert.equal(execute(['action.cjs'], env).status, 0);
   assert.match(readFileSync(output, 'utf8'), /result=pass\nprotocol=2026-07-28\ntool-count=1/);
   assert.match(readFileSync(summary, 'utf8'), /MCP Compat · pass/);
+  assert.match(readFileSync(summary, 'utf8'), /\| UTC \| Check \| Result \|/);
   assert.equal(execute(['action.cjs'], { ...env, 'INPUT_REQUIRE-TOOLS': 'absent' }).status, 1);
   assert.match(readFileSync(output, 'utf8'), /result=fail/);
+  assert.match(readFileSync(summary, 'utf8'), /<details open>[\s\S]*Missing required tool: absent/);
+});
+
+test('interactive mode streams timestamps and exits on a pipe', () => {
+  const result = execute(['dist/cli.cjs', 'check', 'examples/hello', '--run', '--interactive'], { CI: '' });
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /\d{2}:\d{2}:\d{2}\.\d{3}  PASS\s+bundle/);
+  assert.match(result.stdout, /PASS\s+tools\s+1 tool discovered/);
+  assert.match(result.stdout, /PASS  \d+ ms  \d{4}-\d{2}-\d{2} UTC/);
+  assert.doesNotMatch(result.stdout, /\x1b|Enter quit/);
+  check('examples/hello', ['--interactive'], 2);
+});
+
+test('JSON stays machine readable alongside a standalone HTML report', () => {
+  const out = join(root, 'report with spaces.html');
+  const json = check('examples/hello', ['--run', '--report', out]);
+  assert.deepEqual(json.tools, ['hello']);
+  assert.deepEqual(Object.keys(json.checks[0]), ['stage', 'status', 'message']);
+  assert.equal('events' in json, false);
+  const html = readFileSync(out, 'utf8');
+  assert.match(html, /<details><summary>Discovered tools \(1\)/);
+  assert.match(html, /<li>hello<\/li>/);
+  assert.match(html, /<time role="cell">\d\d:\d\d:\d\d\.\d\d\d/);
+  assert.doesNotMatch(html, /<script|<link |<iframe|<img /i);
+  assert.match(check('examples/hello', ['--report', out], 2).error, /already exists/);
+  assert.equal(readFileSync(out, 'utf8'), html);
+  check('examples/hello', ['--report', join(root, 'nope.md')], 2);
+});
+
+test('failed checks distinguish real archive permissions from a proposed repair', async () => {
+  const manifest = structuredClone(example);
+  manifest.compatibility = { platforms: ['linux'] };
+  manifest.server = { type: 'binary', entry_point: 'bin/demo', mcp_config: { command: '${__dirname}/bin/demo' } };
+  const archive = await zip([['manifest.json', JSON.stringify(manifest)], ['bin/demo', 'file', 0o100640]]);
+  const out = join(root, 'permissions.html');
+  const result = execute(['dist/cli.cjs', 'check', archive, '--report', out]);
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /0640 -> 0740/);
+  assert.match(readFileSync(out, 'utf8'), /Observed .*0640.*Suggested .*0740/);
+  assert.match(error(archive), /execute bit/);
+});
+
+test('untrusted tool names are plain text in a local report and omitted from action summaries', async () => {
+  const injected = '</li><script>alert(1)</script>';
+  const path = await fixture({ server: hello.replace('tools: [tool]', `tools: [tool, { ...tool, name: ${JSON.stringify(injected)} }]`) });
+  const out = join(root, 'escaped.html');
+  assert.ok(check(path, ['--run', '--report', out]).tools.includes(injected));
+  const html = readFileSync(out, 'utf8');
+  assert.doesNotMatch(html, /<script/);
+  assert.match(html, /&lt;script&gt;/);
+  const summary = join(root, 'escaped.md');
+  assert.equal(execute(['action.cjs'], { INPUT_BUNDLE: path, INPUT_RUN: 'true',
+    GITHUB_OUTPUT: join(root, 'outputs'), GITHUB_STEP_SUMMARY: summary }).status, 0);
+  assert.doesNotMatch(readFileSync(summary, 'utf8'), /alert\(1\)/);
 });
