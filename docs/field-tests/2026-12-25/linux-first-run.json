@@ -1,0 +1,91 @@
+{
+  "utc": "2026-12-25T14:24:24+00:00",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-1020-azure",
+  "architecture": "x86_64",
+  "node": "v24.22.3",
+  "mcpCompat": "0.1.0",
+  "mcpb": "2.1.2",
+  "commit": "d172f1f57b29bc3ea9e083fbcfb5cf9c5df65869",
+  "runId": "51799233731",
+  "tests": [
+    {
+      "version": "3.0.3",
+      "url": "https://github.com/microsoft/mcp/releases/download/Azure.Mcp.Server-3.0.3/Azure.Mcp.Server-linux-x64.mcpb",
+      "sha256": "06728273d7783660e1421c08fa0391205df92b515a225bf5733997cfb7778ca7",
+      "zipMode": "0644",
+      "static": {
+        "exit": 1,
+        "protocol": null,
+        "toolCount": null,
+        "findings": [
+          "darwin command: \"server/azmcp\" lacks the Unix owner execute bit. Pack with executable permissions.",
+          "linux command: \"server/azmcp\" lacks the Unix owner execute bit. Pack with executable permissions."
+        ]
+      },
+      "launcherSha256": "02edbfcebc83587eb1c0f1ec24f17a4e0fafab7a35404a115a340458e1142dd9",
+      "command": "./server/azmcp server start",
+      "original": {
+        "mode": "0644",
+        "launched": false,
+        "errno": 13,
+        "error": "Permission denied"
+      },
+      "ownerExecute": {
+        "mode": "0744",
+        "sameBinary": true,
+        "launched": true,
+        "protocol": "2025-11-25",
+        "server": "Azure MCP Server",
+        "version": "3.0.3",
+        "firstPageTools": 69,
+        "hasMore": false
+      },
+      "runtime": {
+        "exit": 0,
+        "protocol": "2026-07-28",
+        "toolCount": 69,
+        "findings": []
+      }
+    },
+    {
+      "version": "4.0.0-beta.14",
+      "url": "https://github.com/microsoft/mcp/releases/download/Azure.Mcp.Server-4.0.0-beta.14/Azure.Mcp.Server-linux-x64.mcpb",
+      "sha256": "f7d1856a71cbdd815675a7cd702852a8862347482691b79b7f52c139d4e2f747",
+      "zipMode": "0644",
+      "static": {
+        "exit": 1,
+        "protocol": null,
+        "toolCount": null,
+        "findings": [
+          "darwin command: \"server/azmcp\" lacks the Unix owner execute bit. Pack with executable permissions.",
+          "linux command: \"server/azmcp\" lacks the Unix owner execute bit. Pack with executable permissions."
+        ]
+      },
+      "launcherSha256": "33e756b189fc444f9efb124af444115bd22609f675149d33868972400c3b8d57",
+      "command": "./server/azmcp server start",
+      "original": {
+        "mode": "0644",
+        "launched": false,
+        "errno": 13,
+        "error": "Permission denied"
+      },
+      "ownerExecute": {
+        "mode": "0744",
+        "sameBinary": true,
+        "launched": true,
+        "protocol": "2025-11-25",
+        "server": "Azure MCP Server",
+        "version": "4.0.0-beta.14",
+        "firstPageTools": 74,
+        "hasMore": false
+      },
+      "runtime": {
+        "exit": 0,
+        "protocol": "2026-07-28",
+        "toolCount": 74,
+        "findings": []
+      }
+    }
+  ]
+}

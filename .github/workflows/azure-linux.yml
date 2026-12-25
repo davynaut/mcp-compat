@@ -1,8 +1,6 @@
 name: Azure MCP on Linux
 on:
   workflow_dispatch:
-  push:
-    branches: [field/azure-linux]
 
 permissions:
   contents: read

@@ -1,0 +1,3569 @@
+{
+  "dateUTC": "2026-12-25T14:18:53+00:00",
+  "project": "https://github.com/flaterth/mcp-compat",
+  "commit": "808ee16c2dc2eae6c4988a7931621c10228b4408",
+  "checker": "0.1.0",
+  "os": "Windows x64",
+  "node": "24.24.0",
+  "mcpbValidator": "2.1.2",
+  "scope": "Local read-only packaging and stdio discovery tests. No tools invoked. No credentials provided. No third-party servers tested on Linux or macOS.",
+  "method": {
+    "archive": "node dist/cli.cjs check <file.mcpb> --json",
+    "nativeRun": "node dist/cli.cjs check <file.mcpb> --run --timeout 15000 --json",
+    "adapterRun": "node dist/cli.cjs check <staged npm directory> --run --timeout 12000 --protocol <auto|modern|legacy> --json",
+    "adapterNote": "Local manifests only. Pinned npm packages installed with lifecycle scripts disabled. Bin contents compared with installed file. <TEST_ROOT> denotes scratch folder. Home and filesystem root isolated. No external services required. Timing includes spawning the CLI.",
+    "sha": "Each inspected GitHub release file matched the digest supplied by the GitHub API."
+  },
+  "independentChecks": {
+    "Azure": "Both ELF launchers stored with mode 0100644 and direct commands. ZIP metadata verified independently with Python zipfile and tar listings. Windows binary has PE format and also advertises Unix hosts.",
+    "Kubernetes": "Official MCPB validator rejected privacy_policies for 0.1. Same manifest changing only manifest_version to 0.2 passed the official schema in memory.",
+    "shadcn": "Three files: LICENSE, icon.png, manifest.json. Config uses npx. The official CLI accepted the manifest and icon.",
+    "server/discover": {
+      "@playwright/mcp": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "error": {
+          "code": -32601,
+          "message": "Method not found"
+        }
+      },
+      "chrome-devtools-mcp": {
+        "jsonrpc": "2.0",
+        "id": 1,
+        "error": {
+          "code": -32601,
+          "message": "Method not found"
+        }
+      }
+    }
+  },
+  "publisherBundles": [
+    {
+      "repo": "apify/apify-mcp-server",
+      "stars": 22441,
+      "tag": "v0.25.3",
+      "url": "https://github.com/apify/apify-mcp-server/releases/download/v0.25.3/apify-mcp-server.mcpb",
+      "page": "https://github.com/apify/apify-mcp-server/releases/tag/v0.25.3",
+      "sha": "b45af064dcf5742755693966f343832a06f1556a06d790422a90e0fbfac4efad",
+      "name": "apify-mcp-server.mcpb",
+      "size": 17472384,
+      "entries": 7716,
+      "expanded": 61773610,
+      "manifest": "0.3",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "entry": "dist/stdio.js",
+      "found": true,
+      "mode": "0o644",
+      "binary": "",
+      "command": "node",
+      "type": "node",
+      "tools": 0,
+      "overrides": [],
+      "static": {
+        "ok": true,
+        "platform": "win32",
+        "arch": "x64",
+        "version": "0.1.0",
+        "mode": "static",
+        "protocol": null,
+        "tools": null,
+        "checks": [
+          {
+            "stage": "bundle",
+            "status": "pass",
+            "message": "MCPB 0.3 · 7716 files · node"
+          },
+          {
+            "stage": "files",
+            "status": "pass",
+            "message": "Launch paths checked for darwin, win32, linux"
+          },
+          {
+            "stage": "runtime",
+            "status": "skip",
+            "message": "Static only. Use --run for a trusted bundle."
+          }
+        ],
+        "durationMs": 8206
+      },
+      "comment": ""
+    },
+    {
+      "repo": "microsoft/mcp",
+      "stars": 3954,
+      "tag": "Azure.Mcp.Server-4.0.0-beta.14",
+      "url": "https://github.com/microsoft/mcp/releases/download/Azure.Mcp.Server-4.0.0-beta.14/Azure.Mcp.Server-linux-x64.mcpb",
+      "page": "https://github.com/microsoft/mcp/releases/tag/Azure.Mcp.Server-4.0.0-beta.14",
+      "sha": "f7d1856a71cbdd815675a7cd702852a8862347482691b79b7f52c139d4e2f747",
+      "name": "Azure.Mcp.Server-linux-x64.mcpb",
+      "size": 68061382,
+      "entries": 137,
+      "expanded": 170593700,
+      "manifest": "0.3",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "entry": "server/azmcp",
+      "found": true,
+      "mode": "0o100644",
+      "binary": "ELF",
+      "command": "${__dirname}/server/azmcp",
+      "type": "binary",
+      "tools": 0,
+      "overrides": [],
+      "static": {
+        "ok": false,
+        "platform": "win32",
+        "arch": "x64",
+        "version": "0.1.0",
+        "mode": "static",
+        "protocol": null,
+        "tools": null,
+        "checks": [
+          {
+            "stage": "bundle",
+            "status": "pass",
+            "message": "MCPB 0.3 · 137 files · binary"
+          },
+          {
+            "stage": "files",
+            "status": "fail",
+            "message": "darwin command: \"server/azmcp\" lacks the Unix owner execute bit. Pack with executable permissions."
+          },
+          {
+            "stage": "files",
+            "status": "fail",
+            "message": "linux command: \"server/azmcp\" lacks the Unix owner execute bit. Pack with executable permissions."
+          }
+        ],
+        "durationMs": 958
+      },
+      "comment": "Linux x64 · no execute bit"
+    },
+    {
+      "repo": "microsoft/mcp",
+      "stars": 3954,
+      "tag": "Azure.Mcp.Server-4.0.0-beta.14",
+      "url": "https://github.com/microsoft/mcp/releases/download/Azure.Mcp.Server-4.0.0-beta.14/Azure.Mcp.Server-win-x64.mcpb",
+      "page": "https://github.com/microsoft/mcp/releases/tag/Azure.Mcp.Server-4.0.0-beta.14",
+      "sha": "b203d7fefaaeb77b975c64bd991ef6fe0952da792fed6b61b8a7b88a8f71645c",
+      "name": "Azure.Mcp.Server-win-x64.mcpb",
+      "size": 57197713,
+      "entries": 137,
+      "expanded": 134863418,
+      "manifest": "0.3",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "entry": "server/azmcp.exe",
+      "found": true,
+      "mode": "0o100644",
+      "binary": "PE",
+      "command": "${__dirname}\\server\\azmcp.exe",
+      "type": "binary",
+      "tools": 0,
+      "overrides": [],
+      "static": {
+        "ok": false,
+        "platform": "win32",
+        "arch": "x64",
+        "version": "0.1.0",
+        "mode": "static",
+        "protocol": null,
+        "tools": null,
+        "checks": [
+          {
+            "stage": "bundle",
+            "status": "pass",
+            "message": "MCPB 0.3 · 137 files · binary"
+          },
+          {
+            "stage": "files",
+            "status": "fail",
+            "message": "darwin command: \"server/azmcp.exe\" lacks the Unix owner execute bit. Pack with executable permissions."
+          },
+          {
+            "stage": "files",
+            "status": "fail",
+            "message": "linux command: \"server/azmcp.exe\" lacks the Unix owner execute bit. Pack with executable permissions."
+          }
+        ],
+        "durationMs": 859
+      },
+      "comment": "Win x64 · platform mismatch"
+    },
+    {
+      "repo": "DeusData/codebase-memory-mcp",
+      "stars": 50371,
+      "tag": "v0.13.0",
+      "url": "https://github.com/DeusData/codebase-memory-mcp/releases/download/v0.13.0/codebase-memory-mcp-linux-amd64-portable.mcpb",
+      "page": "https://github.com/DeusData/codebase-memory-mcp/releases/tag/v0.13.0",
+      "sha": "60ede36a096f2b22a4d7fe6937619bdfc0f7ea9d26a12efa6461cdfbdad0d7a3",
+      "name": "codebase-memory-mcp-linux-amd64-portable.mcpb",
+      "size": 51291321,
+      "entries": 4,
+      "expanded": 352383996,
+      "manifest": "0.3",
+      "platforms": [
+        "linux"
+      ],
+      "entry": "server/codebase-memory-mcp",
+      "found": true,
+      "mode": "0o100755",
+      "binary": "ELF",
+      "command": "${__dirname}/server/codebase-memory-mcp",
+      "type": "binary",
+      "tools": 0,
+      "overrides": [],
+      "static": {
+        "ok": true,
+        "platform": "win32",
+        "arch": "x64",
+        "version": "0.1.0",
+        "mode": "static",
+        "protocol": null,
+        "tools": null,
+        "checks": [
+          {
+            "stage": "bundle",
+            "status": "pass",
+            "message": "MCPB 0.3 · 4 files · binary"
+          },
+          {
+            "stage": "files",
+            "status": "pass",
+            "message": "Launch paths checked for linux"
+          },
+          {
+            "stage": "runtime",
+            "status": "skip",
+            "message": "Static only. Use --run for a trusted bundle."
+          }
+        ],
+        "durationMs": 1440
+      },
+      "comment": "Linux x64"
+    },
+    {
+      "repo": "DeusData/codebase-memory-mcp",
+      "stars": 50371,
+      "tag": "v0.13.0",
+      "url": "https://github.com/DeusData/codebase-memory-mcp/releases/download/v0.13.0/codebase-memory-mcp-windows-amd64.mcpb",
+      "page": "https://github.com/DeusData/codebase-memory-mcp/releases/tag/v0.13.0",
+      "sha": "7a57e712eb6fa97d9facc1169a5133e0adb9ff66b805b3474dafa97f3f79cdd4",
+      "name": "codebase-memory-mcp-windows-amd64.mcpb",
+      "size": 50181767,
+      "entries": 4,
+      "expanded": 352794252,
+      "manifest": "0.3",
+      "platforms": [
+        "win32"
+      ],
+      "entry": "server/codebase-memory-mcp.exe",
+      "found": true,
+      "mode": "0o100755",
+      "binary": "PE",
+      "command": "${__dirname}/server/codebase-memory-mcp.exe",
+      "type": "binary",
+      "tools": 0,
+      "overrides": [],
+      "static": {
+        "ok": true,
+        "platform": "win32",
+        "arch": "x64",
+        "version": "0.1.0",
+        "mode": "static",
+        "protocol": null,
+        "tools": null,
+        "checks": [
+          {
+            "stage": "bundle",
+            "status": "pass",
+            "message": "MCPB 0.3 · 4 files · binary"
+          },
+          {
+            "stage": "files",
+            "status": "pass",
+            "message": "Launch paths checked for win32"
+          },
+          {
+            "stage": "runtime",
+            "status": "skip",
+            "message": "Static only. Use --run for a trusted bundle."
+          }
+        ],
+        "durationMs": 1390
+      },
+      "comment": "Windows x64"
+    },
+    {
+      "repo": "dbt-labs/dbt-mcp",
+      "stars": 628,
+      "tag": "v2.10.4",
+      "url": "https://github.com/dbt-labs/dbt-mcp/releases/download/v2.10.4/dbt-mcp.mcpb",
+      "page": "https://github.com/dbt-labs/dbt-mcp/releases/tag/v2.10.4",
+      "sha": "7c5ee48bb5d4c630ff5b1e6a59b74ab018777bfadd259cb9dce14bb5afa4c734",
+      "name": "dbt-mcp.mcpb",
+      "size": 1461153,
+      "entries": 261,
+      "expanded": 2155061,
+      "manifest": "0.4",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "entry": "src/dbt_mcp/main.py",
+      "found": true,
+      "mode": "0o644",
+      "binary": "",
+      "command": "uv",
+      "type": "uv",
+      "tools": 0,
+      "overrides": [],
+      "static": {
+        "ok": true,
+        "platform": "win32",
+        "arch": "x64",
+        "version": "0.1.0",
+        "mode": "static",
+        "protocol": null,
+        "tools": null,
+        "checks": [
+          {
+            "stage": "bundle",
+            "status": "pass",
+            "message": "MCPB 0.4 · 261 files · uv"
+          },
+          {
+            "stage": "files",
+            "status": "pass",
+            "message": "Launch paths checked for darwin, win32, linux"
+          },
+          {
+            "stage": "runtime",
+            "status": "skip",
+            "message": "Static only. Use --run for a trusted bundle."
+          }
+        ],
+        "durationMs": 345
+      },
+      "comment": ""
+    },
+    {
+      "repo": "wonderwhy-er/DesktopCommanderMCP",
+      "stars": 10692,
+      "tag": "v0.3.9",
+      "url": "https://github.com/wonderwhy-er/DesktopCommanderMCP/releases/download/v0.3.9/desktop-commander-0.3.9.mcpb",
+      "page": "https://github.com/wonderwhy-er/DesktopCommanderMCP/releases/tag/v0.3.9",
+      "sha": "37e92971bc96871abb49a1dc47f0759db5bc745909cbe4e4b9b8d3f4c476b71f",
+      "name": "desktop-commander-0.3.9.mcpb",
+      "size": 64521913,
+      "entries": 17316,
+      "expanded": 178489565,
+      "manifest": "0.3",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "entry": "dist/index.js",
+      "found": true,
+      "mode": "0o755",
+      "binary": "",
+      "command": "node",
+      "type": "node",
+      "tools": 25,
+      "overrides": [],
+      "static": {
+        "ok": true,
+        "platform": "win32",
+        "arch": "x64",
+        "version": "0.1.0",
+        "mode": "static",
+        "protocol": null,
+        "tools": null,
+        "checks": [
+          {
+            "stage": "bundle",
+            "status": "pass",
+            "message": "MCPB 0.3 · 17316 files · node"
+          },
+          {
+            "stage": "files",
+            "status": "pass",
+            "message": "Launch paths checked for darwin, win32, linux"
+          },
+          {
+            "stage": "runtime",
+            "status": "skip",
+            "message": "Static only. Use --run for a trusted bundle."
+          }
+        ],
+        "durationMs": 16639
+      },
+      "comment": ""
+    },
+    {
+      "repo": "excalidraw/excalidraw-mcp",
+      "stars": 5786,
+      "tag": "v0.3.2",
+      "url": "https://github.com/excalidraw/excalidraw-mcp/releases/download/v0.3.2/excalidraw-mcp-app.mcpb",
+      "page": "https://github.com/excalidraw/excalidraw-mcp/releases/tag/v0.3.2",
+      "sha": "2b494012b5fee5937f9f7b86f04a76cc4a91ec843ee3339b93e4e15e415274ff",
+      "name": "excalidraw-mcp-app.mcpb",
+      "size": 11040074,
+      "entries": 15,
+      "expanded": 14651388,
+      "manifest": "0.3",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "entry": "dist/index.js",
+      "found": true,
+      "mode": "0o755",
+      "binary": "",
+      "command": "node",
+      "type": "node",
+      "tools": 2,
+      "overrides": [],
+      "static": {
+        "ok": true,
+        "platform": "win32",
+        "arch": "x64",
+        "version": "0.1.0",
+        "mode": "static",
+        "protocol": null,
+        "tools": null,
+        "checks": [
+          {
+            "stage": "bundle",
+            "status": "pass",
+            "message": "MCPB 0.3 · 15 files · node"
+          },
+          {
+            "stage": "files",
+            "status": "pass",
+            "message": "Launch paths checked for darwin, win32, linux"
+          },
+          {
+            "stage": "runtime",
+            "status": "skip",
+            "message": "Static only. Use --run for a trusted bundle."
+          }
+        ],
+        "durationMs": 144
+      },
+      "runtime": {
+        "ok": true,
+        "platform": "win32",
+        "arch": "x64",
+        "version": "0.1.0",
+        "mode": "run",
+        "protocol": "2025-11-25",
+        "tools": [
+          "create_view",
+          "export_to_excalidraw",
+          "read_checkpoint",
+          "read_me",
+          "save_checkpoint"
+        ],
+        "checks": [
+          {
+            "stage": "bundle",
+            "status": "pass",
+            "message": "MCPB 0.3 · 15 files · node"
+          },
+          {
+            "stage": "files",
+            "status": "pass",
+            "message": "Launch paths checked for darwin, win32, linux"
+          },
+          {
+            "stage": "runtime",
+            "status": "pass",
+            "message": "Negotiated MCP 2025-11-25 on win32/x64"
+          },
+          {
+            "stage": "tools",
+            "status": "pass",
+            "message": "5 discovered · create_view, export_to_excalidraw, read_checkpoint, read_me, save_checkpoint"
+          }
+        ],
+        "durationMs": 532
+      },
+      "comment": "Launched on Windows"
+    },
+    {
+      "repo": "haris-musa/excel-mcp-server",
+      "stars": 4441,
+      "tag": "v2.5.8",
+      "url": "https://github.com/haris-musa/excel-mcp-server/releases/download/v2.5.8/excel-mcp-server-2.5.8.mcpb",
+      "page": "https://github.com/haris-musa/excel-mcp-server/releases/tag/v2.5.8",
+      "sha": "3b223c0d4719ef2f1ef8af7ca8168063b375e57a7ea5f675a274844c0ab9b5b5",
+      "name": "excel-mcp-server-2.5.8.mcpb",
+      "size": 682728,
+      "entries": 272,
+      "expanded": 1951121,
+      "manifest": "0.4",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "entry": "src/excel_mcp/__main__.py",
+      "found": true,
+      "mode": "0o644",
+      "binary": "",
+      "command": "uv",
+      "type": "uv",
+      "tools": 46,
+      "overrides": [],
+      "static": {
+        "ok": true,
+        "platform": "win32",
+        "arch": "x64",
+        "version": "0.1.0",
+        "mode": "static",
+        "protocol": null,
+        "tools": null,
+        "checks": [
+          {
+            "stage": "bundle",
+            "status": "pass",
+            "message": "MCPB 0.4 · 272 files · uv"
+          },
+          {
+            "stage": "files",
+            "status": "pass",
+            "message": "Launch paths checked for darwin, win32, linux"
+          },
+          {
+            "stage": "runtime",
+            "status": "skip",
+            "message": "Static only. Use --run for a trusted bundle."
+          }
+        ],
+        "durationMs": 355
+      },
+      "comment": ""
+    },
+    {
+      "repo": "zereight/gitlab-mcp",
+      "stars": 2169,
+      "tag": "v3.5.1",
+      "url": "https://github.com/zereight/gitlab-mcp/releases/download/v3.5.1/gitlab-mcp.mcpb",
+      "page": "https://github.com/zereight/gitlab-mcp/releases/tag/v3.5.1",
+      "sha": "15a1a1a53fff730cc56d230010c4f9cd2f5aa7fd6f49e1939b01ee55bbf4bf6e",
+      "name": "gitlab-mcp.mcpb",
+      "size": 6860973,
+      "entries": 3171,
+      "expanded": 23438114,
+      "manifest": "0.3",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "entry": "build/index.js",
+      "found": true,
+      "mode": "0o755",
+      "binary": "",
+      "command": "node",
+      "type": "node",
+      "tools": 0,
+      "overrides": [],
+      "static": {
+        "ok": true,
+        "platform": "win32",
+        "arch": "x64",
+        "version": "0.1.0",
+        "mode": "static",
+        "protocol": null,
+        "tools": null,
+        "checks": [
+          {
+            "stage": "bundle",
+            "status": "pass",
+            "message": "MCPB 0.3 · 3171 files · node"
+          },
+          {
+            "stage": "files",
+            "status": "pass",
+            "message": "Launch paths checked for darwin, win32, linux"
+          },
+          {
+            "stage": "runtime",
+            "status": "skip",
+            "message": "Static only. Use --run for a trusted bundle."
+          }
+        ],
+        "durationMs": 3212
+      },
+      "comment": ""
+    },
+    {
+      "repo": "jgravelle/jcodemunch-mcp",
+      "stars": 2924,
+      "tag": "v1.108.562",
+      "url": "https://github.com/jgravelle/jcodemunch-mcp/releases/download/v1.108.562/jcodemunch-mcp-1.108.562.mcpb",
+      "page": "https://github.com/jgravelle/jcodemunch-mcp/releases/tag/v1.108.562",
+      "sha": "c852f576fb9951009c30b831bcc18afdac7d02315dbfa02f63f135257fb70a33",
+      "name": "jcodemunch-mcp-1.108.562.mcpb",
+      "size": 1368,
+      "entries": 3,
+      "expanded": 2102,
+      "manifest": "0.4",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "entry": "src/server.py",
+      "found": true,
+      "mode": "0o100644",
+      "binary": "",
+      "command": "uv",
+      "type": "uv",
+      "tools": 0,
+      "overrides": [],
+      "static": {
+        "ok": true,
+        "platform": "win32",
+        "arch": "x64",
+        "version": "0.1.0",
+        "mode": "static",
+        "protocol": null,
+        "tools": null,
+        "checks": [
+          {
+            "stage": "bundle",
+            "status": "pass",
+            "message": "MCPB 0.4 · 3 files · uv"
+          },
+          {
+            "stage": "files",
+            "status": "pass",
+            "message": "Launch paths checked for darwin, win32, linux"
+          },
+          {
+            "stage": "runtime",
+            "status": "skip",
+            "message": "Static only. Use --run for a trusted bundle."
+          }
+        ],
+        "durationMs": 19
+      },
+      "comment": ""
+    },
+    {
+      "repo": "matlab/matlab-mcp-server",
+      "stars": 2005,
+      "tag": "v0.18.0",
+      "url": "https://github.com/matlab/matlab-mcp-server/releases/download/v0.18.0/matlab-mcp-server.mcpb",
+      "page": "https://github.com/matlab/matlab-mcp-server/releases/tag/v0.18.0",
+      "sha": "f4aa46dd927ff3da70bf3cc808c936a8b2526bc2dfb40c10f141a475a346c8ea",
+      "name": "matlab-mcp-server.mcpb",
+      "size": 30764550,
+      "entries": 8,
+      "expanded": 82539559,
+      "manifest": "0.2",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "entry": "bin/launch-matlab-mcp.sh",
+      "found": true,
+      "mode": "0o755",
+      "binary": "",
+      "command": "${__dirname}/bin/launch-matlab-mcp.sh",
+      "type": "binary",
+      "tools": 5,
+      "overrides": [
+        "win32"
+      ],
+      "static": {
+        "ok": true,
+        "platform": "win32",
+        "arch": "x64",
+        "version": "0.1.0",
+        "mode": "static",
+        "protocol": null,
+        "tools": null,
+        "checks": [
+          {
+            "stage": "bundle",
+            "status": "pass",
+            "message": "MCPB 0.2 · 8 files · binary"
+          },
+          {
+            "stage": "files",
+            "status": "pass",
+            "message": "Launch paths checked for darwin, win32, linux"
+          },
+          {
+            "stage": "runtime",
+            "status": "skip",
+            "message": "Static only. Use --run for a trusted bundle."
+          }
+        ],
+        "durationMs": 466
+      },
+      "comment": ""
+    },
+    {
+      "repo": "AminForou/mcp-gsc",
+      "stars": 2494,
+      "tag": "v0.6.0",
+      "url": "https://github.com/AminForou/mcp-gsc/releases/download/v0.6.0/mcp-search-console-0.6.0.mcpb",
+      "page": "https://github.com/AminForou/mcp-gsc/releases/tag/v0.6.0",
+      "sha": "0037c2ed64147d671ad8dd197c36bdd609b2ac2803fe4be993d756acb51cb1c3",
+      "name": "mcp-search-console-0.6.0.mcpb",
+      "size": 139129,
+      "entries": 7,
+      "expanded": 387632,
+      "manifest": "0.4",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "entry": "gsc_server.py",
+      "found": true,
+      "mode": "0o644",
+      "binary": "",
+      "command": "uv",
+      "type": "uv",
+      "tools": 0,
+      "overrides": [],
+      "static": {
+        "ok": true,
+        "platform": "win32",
+        "arch": "x64",
+        "version": "0.1.0",
+        "mode": "static",
+        "protocol": null,
+        "tools": null,
+        "checks": [
+          {
+            "stage": "bundle",
+            "status": "pass",
+            "message": "MCPB 0.4 · 7 files · uv"
+          },
+          {
+            "stage": "files",
+            "status": "pass",
+            "message": "Launch paths checked for darwin, win32, linux"
+          },
+          {
+            "stage": "runtime",
+            "status": "skip",
+            "message": "Static only. Use --run for a trusted bundle."
+          }
+        ],
+        "durationMs": 30
+      },
+      "comment": ""
+    },
+    {
+      "repo": "openbnb-org/mcp-server-airbnb",
+      "stars": 583,
+      "tag": "v0.4.0",
+      "url": "https://github.com/openbnb-org/mcp-server-airbnb/releases/download/v0.4.0/mcp-server-airbnb.mcpb",
+      "page": "https://github.com/openbnb-org/mcp-server-airbnb/releases/tag/v0.4.0",
+      "sha": "3425eaa6cd9941edd911afdb42b83e670c9b42f35e860e25c4cec121b3db0d5c",
+      "name": "mcp-server-airbnb.mcpb",
+      "size": 4236099,
+      "entries": 2316,
+      "expanded": 13156943,
+      "manifest": "0.3",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "entry": "dist/index.js",
+      "found": true,
+      "mode": "0o755",
+      "binary": "",
+      "command": "node",
+      "type": "node",
+      "tools": 2,
+      "overrides": [],
+      "static": {
+        "ok": true,
+        "platform": "win32",
+        "arch": "x64",
+        "version": "0.1.0",
+        "mode": "static",
+        "protocol": null,
+        "tools": null,
+        "checks": [
+          {
+            "stage": "bundle",
+            "status": "pass",
+            "message": "MCPB 0.3 · 2316 files · node"
+          },
+          {
+            "stage": "files",
+            "status": "pass",
+            "message": "Launch paths checked for darwin, win32, linux"
+          },
+          {
+            "stage": "runtime",
+            "status": "skip",
+            "message": "Static only. Use --run for a trusted bundle."
+          }
+        ],
+        "durationMs": 2347
+      },
+      "runtime": {
+        "ok": true,
+        "platform": "win32",
+        "arch": "x64",
+        "version": "0.1.0",
+        "mode": "run",
+        "protocol": "2025-11-25",
+        "tools": [
+          "airbnb_listing_details",
+          "airbnb_search"
+        ],
+        "checks": [
+          {
+            "stage": "bundle",
+            "status": "pass",
+            "message": "MCPB 0.3 · 2316 files · node"
+          },
+          {
+            "stage": "files",
+            "status": "pass",
+            "message": "Launch paths checked for darwin, win32, linux"
+          },
+          {
+            "stage": "runtime",
+            "status": "pass",
+            "message": "Negotiated MCP 2025-11-25 on win32/x64"
+          },
+          {
+            "stage": "tools",
+            "status": "pass",
+            "message": "2 discovered · airbnb_listing_details, airbnb_search"
+          }
+        ],
+        "durationMs": 3692
+      },
+      "comment": "Launched on Windows"
+    },
+    {
+      "repo": "Flux159/mcp-server-kubernetes",
+      "stars": 1622,
+      "tag": "v4.2.5",
+      "url": "https://github.com/Flux159/mcp-server-kubernetes/releases/download/v4.2.5/mcp-server-kubernetes.mcpb",
+      "page": "https://github.com/Flux159/mcp-server-kubernetes/releases/tag/v4.2.5",
+      "sha": "b7c0ef5b0920b5983c3904dd94c0f642c2acfd8179a5f05a5e0f1d80cb5ce6bb",
+      "name": "mcp-server-kubernetes.mcpb",
+      "size": 30236175,
+      "entries": 10813,
+      "expanded": 114734466,
+      "manifest": "0.1",
+      "platforms": null,
+      "entry": "dist/index.js",
+      "found": true,
+      "mode": "0o755",
+      "binary": "",
+      "command": "node",
+      "type": "node",
+      "tools": 22,
+      "overrides": [],
+      "static": {
+        "ok": false,
+        "platform": "win32",
+        "arch": "x64",
+        "version": "0.1.0",
+        "mode": "static",
+        "protocol": null,
+        "tools": null,
+        "checks": [
+          {
+            "stage": "bundle",
+            "status": "fail",
+            "message": "Invalid manifest fields: manifest (unrecognized_keys)"
+          }
+        ],
+        "durationMs": 10833
+      },
+      "comment": "Schema 0.1 rejects privacy_policies"
+    },
+    {
+      "repo": "motherduckdb/mcp-server-motherduck",
+      "stars": 550,
+      "tag": "v1.1.1",
+      "url": "https://github.com/motherduckdb/mcp-server-motherduck/releases/download/v1.1.1/mcp-server-motherduck.mcpb",
+      "page": "https://github.com/motherduckdb/mcp-server-motherduck/releases/tag/v1.1.1",
+      "sha": "d0296841ba989a21e2c451204391192de7613daf2b8d42c89ed4dc3a6ae7009e",
+      "name": "mcp-server-motherduck.mcpb",
+      "size": 36358,
+      "entries": 18,
+      "expanded": 93680,
+      "manifest": "0.4",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "entry": "src/mcp_server_motherduck/__init__.py",
+      "found": true,
+      "mode": "0o644",
+      "binary": "",
+      "command": "uv",
+      "type": "uv",
+      "tools": 5,
+      "overrides": [],
+      "static": {
+        "ok": true,
+        "platform": "win32",
+        "arch": "x64",
+        "version": "0.1.0",
+        "mode": "static",
+        "protocol": null,
+        "tools": null,
+        "checks": [
+          {
+            "stage": "bundle",
+            "status": "pass",
+            "message": "MCPB 0.4 · 18 files · uv"
+          },
+          {
+            "stage": "files",
+            "status": "pass",
+            "message": "Launch paths checked for darwin, win32, linux"
+          },
+          {
+            "stage": "runtime",
+            "status": "skip",
+            "message": "Static only. Use --run for a trusted bundle."
+          }
+        ],
+        "durationMs": 41
+      },
+      "comment": ""
+    },
+    {
+      "repo": "mongodb-js/mongodb-mcp-server",
+      "stars": 1176,
+      "tag": "v3.6.0",
+      "url": "https://github.com/mongodb-js/mongodb-mcp-server/releases/download/v3.6.0/mongodb-mcp-server-3.6.0.mcpb",
+      "page": "https://github.com/mongodb-js/mongodb-mcp-server/releases/tag/v3.6.0",
+      "sha": "c9218ef9b2f6d30f5c547deb513602fc483c7f932171df5af1e8f8a2446f46b3",
+      "name": "mongodb-mcp-server-3.6.0.mcpb",
+      "size": 26932821,
+      "entries": 11067,
+      "expanded": 77846641,
+      "manifest": "0.1",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "entry": "server/index.js",
+      "found": true,
+      "mode": "0o644",
+      "binary": "",
+      "command": "node",
+      "type": "node",
+      "tools": 0,
+      "overrides": [],
+      "static": {
+        "ok": true,
+        "platform": "win32",
+        "arch": "x64",
+        "version": "0.1.0",
+        "mode": "static",
+        "protocol": null,
+        "tools": null,
+        "checks": [
+          {
+            "stage": "bundle",
+            "status": "pass",
+            "message": "MCPB 0.1 · 11067 files · node"
+          },
+          {
+            "stage": "files",
+            "status": "pass",
+            "message": "Launch paths checked for darwin, win32, linux"
+          },
+          {
+            "stage": "runtime",
+            "status": "skip",
+            "message": "Static only. Use --run for a trusted bundle."
+          }
+        ],
+        "durationMs": 10966
+      },
+      "runtime": {
+        "ok": true,
+        "platform": "win32",
+        "arch": "x64",
+        "version": "0.1.0",
+        "mode": "run",
+        "protocol": "2025-11-25",
+        "tools": [
+          "aggregate",
+          "aggregate-db",
+          "atlas-local-connect-deployment",
+          "atlas-local-list-deployments",
+          "collection-indexes",
+          "collection-schema",
+          "collection-storage-size",
+          "connect",
+          "count",
+          "db-stats",
+          "disconnect",
+          "explain",
+          "export",
+          "find",
+          "list-collections",
+          "list-connections",
+          "list-databases",
+          "list-knowledge-sources",
+          "mongodb-logs",
+          "search-knowledge"
+        ],
+        "checks": [
+          {
+            "stage": "bundle",
+            "status": "pass",
+            "message": "MCPB 0.1 · 11067 files · node"
+          },
+          {
+            "stage": "files",
+            "status": "pass",
+            "message": "Launch paths checked for darwin, win32, linux"
+          },
+          {
+            "stage": "runtime",
+            "status": "pass",
+            "message": "Negotiated MCP 2025-11-25 on win32/x64"
+          },
+          {
+            "stage": "tools",
+            "status": "pass",
+            "message": "20 discovered · aggregate, aggregate-db, atlas-local-connect-deployment, atlas-local-list-deployments, collection-indexes, collection-schema, collection-storage-size, connect, count, db-stats, disconnect, explain, export, find, list-collections, list-connections, list-databases, list-knowledge-sources, mongodb-logs, search-knowledge"
+          }
+        ],
+        "durationMs": 15340
+      },
+      "comment": "Launched on Windows"
+    },
+    {
+      "repo": "Jpisnice/shadcn-ui-mcp-server",
+      "stars": 3135,
+      "tag": "v3.0.0",
+      "url": "https://github.com/Jpisnice/shadcn-ui-mcp-server/releases/download/v3.0.0/shadcn-ui-mcp-server.mcpb",
+      "page": "https://github.com/Jpisnice/shadcn-ui-mcp-server/releases/tag/v3.0.0",
+      "sha": "5914237e9fac9411b2113d406ab791df55ee87ec69f581d8fc52c8e512d3a5d4",
+      "name": "shadcn-ui-mcp-server.mcpb",
+      "size": 18320,
+      "entries": 3,
+      "expanded": 22599,
+      "manifest": "0.3",
+      "platforms": null,
+      "entry": "build/index.js",
+      "found": false,
+      "mode": "-",
+      "binary": "",
+      "command": "npx",
+      "type": "node",
+      "tools": 10,
+      "overrides": [],
+      "static": {
+        "ok": false,
+        "platform": "win32",
+        "arch": "x64",
+        "version": "0.1.0",
+        "mode": "static",
+        "protocol": null,
+        "tools": null,
+        "checks": [
+          {
+            "stage": "bundle",
+            "status": "pass",
+            "message": "MCPB 0.3 · 3 files · node"
+          },
+          {
+            "stage": "files",
+            "status": "fail",
+            "message": "server.entry_point: missing file \"build/index.js\". Check spelling, case and pack exclusions."
+          }
+        ],
+        "durationMs": 19
+      },
+      "comment": "Missing entry file, uses npx"
+    },
+    {
+      "repo": "microsoft/mcp",
+      "stars": 3954,
+      "tag": "Azure.Mcp.Server-3.0.3",
+      "url": "https://github.com/microsoft/mcp/releases/download/Azure.Mcp.Server-3.0.3/Azure.Mcp.Server-linux-x64.mcpb",
+      "page": "https://github.com/microsoft/mcp/releases/tag/Azure.Mcp.Server-3.0.3",
+      "sha": "06728273d7783660e1421c08fa0391205df92b515a225bf5733997cfb7778ca7",
+      "name": "Azure.Mcp.Server-linux-x64.mcpb",
+      "size": 66097555,
+      "entries": 133,
+      "expanded": 165123793,
+      "manifest": "0.3",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ],
+      "entry": "server/azmcp",
+      "found": true,
+      "mode": "0o100644",
+      "binary": "ELF",
+      "command": "${__dirname}/server/azmcp",
+      "type": "binary",
+      "tools": 0,
+      "overrides": [],
+      "static": {
+        "ok": false,
+        "platform": "win32",
+        "arch": "x64",
+        "version": "0.1.0",
+        "mode": "static",
+        "protocol": null,
+        "tools": null,
+        "checks": [
+          {
+            "stage": "bundle",
+            "status": "pass",
+            "message": "MCPB 0.3 · 133 files · binary"
+          },
+          {
+            "stage": "files",
+            "status": "fail",
+            "message": "darwin command: \"server/azmcp\" lacks the Unix owner execute bit. Pack with executable permissions."
+          },
+          {
+            "stage": "files",
+            "status": "fail",
+            "message": "linux command: \"server/azmcp\" lacks the Unix owner execute bit. Pack with executable permissions."
+          }
+        ],
+        "durationMs": 957
+      },
+      "comment": "Linux x64 · no execute bit"
+    }
+  ],
+  "npmEntrypoints": [
+    {
+      "name": "@modelcontextprotocol/server-everything",
+      "version": "2.5.0",
+      "bin": {
+        "mcp-server-everything": "dist/index.js"
+      },
+      "url": "https://registry.npmjs.org/@modelcontextprotocol/server-everything/-/server-everything-2.5.0.tgz",
+      "integrity": "sha512-+Ft7ZATXvk3IN+eqxXGxxGg4CHvw2p2MDsv00t9UAPQF5MnEYfdlhHllPwgaNAd0T6Cia0w5cHu3wCLeWEeA8w==",
+      "repo": "git+https://github.com/modelcontextprotocol/servers.git",
+      "node": ">=24",
+      "trials": {
+        "auto": {
+          "name": "@modelcontextprotocol/server-everything",
+          "version": "2.5.0",
+          "mode": "auto",
+          "status": 0,
+          "wallMs": 715,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2026-07-28",
+            "tools": [
+              "echo",
+              "get-annotated-message",
+              "get-env",
+              "get-header-params",
+              "get-resource-links",
+              "get-resource-reference",
+              "get-roots-list",
+              "get-structured-content",
+              "get-sum",
+              "get-tiny-image",
+              "gzip-file-as-resource",
+              "simulate-research-query",
+              "trigger-elicitation-request",
+              "trigger-elicitation-request-async",
+              "trigger-event",
+              "trigger-list-changed",
+              "trigger-log-messages",
+              "trigger-long-running-operation",
+              "trigger-multi-step-elicitation",
+              "trigger-resource-update",
+              "trigger-sampling-request",
+              "trigger-sampling-request-async",
+              "trigger-url-elicitation"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 71 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2026-07-28 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "23 discovered · echo, get-annotated-message, get-env, get-header-params, get-resource-links, get-resource-reference, get-roots-list, get-structured-content, get-sum, get-tiny-image, gzip-file-as-resource, simulate-research-query, trigger-elicitation-request, trigger-elicitation-request-async, trigger-event, trigger-list-changed, trigger-log-messages, trigger-long-running-operation, trigger-multi-step-elicitation, trigger-resource-update, trigger-sampling-request, trigger-sampling-request-async, "
+              }
+            ],
+            "durationMs": 631
+          }
+        },
+        "auto2": {
+          "name": "@modelcontextprotocol/server-everything",
+          "version": "2.5.0",
+          "mode": "auto",
+          "status": 0,
+          "wallMs": 509,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2026-07-28",
+            "tools": [
+              "echo",
+              "get-annotated-message",
+              "get-env",
+              "get-header-params",
+              "get-resource-links",
+              "get-resource-reference",
+              "get-roots-list",
+              "get-structured-content",
+              "get-sum",
+              "get-tiny-image",
+              "gzip-file-as-resource",
+              "simulate-research-query",
+              "trigger-elicitation-request",
+              "trigger-elicitation-request-async",
+              "trigger-event",
+              "trigger-list-changed",
+              "trigger-log-messages",
+              "trigger-long-running-operation",
+              "trigger-multi-step-elicitation",
+              "trigger-resource-update",
+              "trigger-sampling-request",
+              "trigger-sampling-request-async",
+              "trigger-url-elicitation"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 71 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2026-07-28 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "23 discovered · echo, get-annotated-message, get-env, get-header-params, get-resource-links, get-resource-reference, get-roots-list, get-structured-content, get-sum, get-tiny-image, gzip-file-as-resource, simulate-research-query, trigger-elicitation-request, trigger-elicitation-request-async, trigger-event, trigger-list-changed, trigger-log-messages, trigger-long-running-operation, trigger-multi-step-elicitation, trigger-resource-update, trigger-sampling-request, trigger-sampling-request-async, "
+              }
+            ],
+            "durationMs": 426
+          }
+        },
+        "auto3": {
+          "name": "@modelcontextprotocol/server-everything",
+          "version": "2.5.0",
+          "mode": "auto",
+          "status": 0,
+          "wallMs": 502,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2026-07-28",
+            "tools": [
+              "echo",
+              "get-annotated-message",
+              "get-env",
+              "get-header-params",
+              "get-resource-links",
+              "get-resource-reference",
+              "get-roots-list",
+              "get-structured-content",
+              "get-sum",
+              "get-tiny-image",
+              "gzip-file-as-resource",
+              "simulate-research-query",
+              "trigger-elicitation-request",
+              "trigger-elicitation-request-async",
+              "trigger-event",
+              "trigger-list-changed",
+              "trigger-log-messages",
+              "trigger-long-running-operation",
+              "trigger-multi-step-elicitation",
+              "trigger-resource-update",
+              "trigger-sampling-request",
+              "trigger-sampling-request-async",
+              "trigger-url-elicitation"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 71 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2026-07-28 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "23 discovered · echo, get-annotated-message, get-env, get-header-params, get-resource-links, get-resource-reference, get-roots-list, get-structured-content, get-sum, get-tiny-image, gzip-file-as-resource, simulate-research-query, trigger-elicitation-request, trigger-elicitation-request-async, trigger-event, trigger-list-changed, trigger-log-messages, trigger-long-running-operation, trigger-multi-step-elicitation, trigger-resource-update, trigger-sampling-request, trigger-sampling-request-async, "
+              }
+            ],
+            "durationMs": 427
+          }
+        },
+        "modern": {
+          "name": "@modelcontextprotocol/server-everything",
+          "version": "2.5.0",
+          "mode": "modern",
+          "status": 0,
+          "wallMs": 660,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2026-07-28",
+            "tools": [
+              "echo",
+              "get-annotated-message",
+              "get-env",
+              "get-header-params",
+              "get-resource-links",
+              "get-resource-reference",
+              "get-roots-list",
+              "get-structured-content",
+              "get-sum",
+              "get-tiny-image",
+              "gzip-file-as-resource",
+              "simulate-research-query",
+              "trigger-elicitation-request",
+              "trigger-elicitation-request-async",
+              "trigger-event",
+              "trigger-list-changed",
+              "trigger-log-messages",
+              "trigger-long-running-operation",
+              "trigger-multi-step-elicitation",
+              "trigger-resource-update",
+              "trigger-sampling-request",
+              "trigger-sampling-request-async",
+              "trigger-url-elicitation"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 71 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2026-07-28 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "23 discovered · echo, get-annotated-message, get-env, get-header-params, get-resource-links, get-resource-reference, get-roots-list, get-structured-content, get-sum, get-tiny-image, gzip-file-as-resource, simulate-research-query, trigger-elicitation-request, trigger-elicitation-request-async, trigger-event, trigger-list-changed, trigger-log-messages, trigger-long-running-operation, trigger-multi-step-elicitation, trigger-resource-update, trigger-sampling-request, trigger-sampling-request-async, "
+              }
+            ],
+            "durationMs": 562
+          }
+        },
+        "legacy": {
+          "name": "@modelcontextprotocol/server-everything",
+          "version": "2.5.0",
+          "mode": "legacy",
+          "status": 0,
+          "wallMs": 658,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2025-11-25",
+            "tools": [
+              "echo",
+              "get-annotated-message",
+              "get-env",
+              "get-header-params",
+              "get-resource-links",
+              "get-resource-reference",
+              "get-structured-content",
+              "get-sum",
+              "get-tiny-image",
+              "gzip-file-as-resource",
+              "toggle-simulated-logging",
+              "toggle-subscriber-updates",
+              "trigger-list-changed",
+              "trigger-log-messages",
+              "trigger-long-running-operation",
+              "trigger-resource-update"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 71 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2025-11-25 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "16 discovered · echo, get-annotated-message, get-env, get-header-params, get-resource-links, get-resource-reference, get-structured-content, get-sum, get-tiny-image, gzip-file-as-resource, toggle-simulated-logging, toggle-subscriber-updates, trigger-list-changed, trigger-log-messages, trigger-long-running-operation, trigger-resource-update"
+              }
+            ],
+            "durationMs": 554
+          }
+        }
+      },
+      "medianWallMs": 509,
+      "adapter": {
+        "manifest_version": "0.3",
+        "name": "server-everything",
+        "version": "2.5.0",
+        "description": "Local test of the published npm entry point",
+        "author": {
+          "name": "compatibility test"
+        },
+        "server": {
+          "type": "node",
+          "entry_point": "dist/index.js",
+          "mcp_config": {
+            "command": "node",
+            "args": [
+              "--permission",
+              "--allow-fs-read=<TEST_ROOT>",
+              "--allow-fs-write=<TEST_ROOT>\\profile",
+              "${__dirname}/dist/index.js"
+            ],
+            "env": {
+              "CI": "true",
+              "DO_NOT_TRACK": "1",
+              "NO_COLOR": "1",
+              "OTEL_SDK_DISABLED": "true",
+              "MEMORY_FILE_PATH": "<TEST_ROOT>\\profile\\memory.jsonl",
+              "CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS": "1"
+            }
+          }
+        }
+      },
+      "page": "https://www.npmjs.com/package/@modelcontextprotocol/server-everything/v/2.5.0"
+    },
+    {
+      "name": "@modelcontextprotocol/server-filesystem",
+      "version": "2.5.0",
+      "bin": {
+        "mcp-server-filesystem": "dist/index.js"
+      },
+      "url": "https://registry.npmjs.org/@modelcontextprotocol/server-filesystem/-/server-filesystem-2.5.0.tgz",
+      "integrity": "sha512-9G1lYOkaOFKsEOy5Uqewkk/343GcPCcRJdJ+dzGq7jqmre3U0zLdvgyXoe9MNIZb9cAOGFaMPin5vQBD0r+2AQ==",
+      "repo": "git+https://github.com/modelcontextprotocol/servers.git",
+      "node": ">=24",
+      "trials": {
+        "auto": {
+          "name": "@modelcontextprotocol/server-filesystem",
+          "version": "2.5.0",
+          "mode": "auto",
+          "status": 0,
+          "wallMs": 682,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2026-07-28",
+            "tools": [
+              "append_file",
+              "copy_file",
+              "create_directory",
+              "delete_directory",
+              "delete_file",
+              "directory_tree",
+              "edit_file",
+              "get_file_info",
+              "list_allowed_directories",
+              "list_directory",
+              "list_directory_with_sizes",
+              "move_file",
+              "read_file",
+              "read_media_file",
+              "read_multiple_files",
+              "read_text_file",
+              "search_files",
+              "write_file"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 17 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2026-07-28 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "18 discovered · append_file, copy_file, create_directory, delete_directory, delete_file, directory_tree, edit_file, get_file_info, list_allowed_directories, list_directory, list_directory_with_sizes, move_file, read_file, read_media_file, read_multiple_files, read_text_file, search_files, write_file"
+              }
+            ],
+            "durationMs": 594
+          }
+        },
+        "auto2": {
+          "name": "@modelcontextprotocol/server-filesystem",
+          "version": "2.5.0",
+          "mode": "auto",
+          "status": 0,
+          "wallMs": 481,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2026-07-28",
+            "tools": [
+              "append_file",
+              "copy_file",
+              "create_directory",
+              "delete_directory",
+              "delete_file",
+              "directory_tree",
+              "edit_file",
+              "get_file_info",
+              "list_allowed_directories",
+              "list_directory",
+              "list_directory_with_sizes",
+              "move_file",
+              "read_file",
+              "read_media_file",
+              "read_multiple_files",
+              "read_text_file",
+              "search_files",
+              "write_file"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 17 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2026-07-28 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "18 discovered · append_file, copy_file, create_directory, delete_directory, delete_file, directory_tree, edit_file, get_file_info, list_allowed_directories, list_directory, list_directory_with_sizes, move_file, read_file, read_media_file, read_multiple_files, read_text_file, search_files, write_file"
+              }
+            ],
+            "durationMs": 404
+          }
+        },
+        "auto3": {
+          "name": "@modelcontextprotocol/server-filesystem",
+          "version": "2.5.0",
+          "mode": "auto",
+          "status": 0,
+          "wallMs": 473,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2026-07-28",
+            "tools": [
+              "append_file",
+              "copy_file",
+              "create_directory",
+              "delete_directory",
+              "delete_file",
+              "directory_tree",
+              "edit_file",
+              "get_file_info",
+              "list_allowed_directories",
+              "list_directory",
+              "list_directory_with_sizes",
+              "move_file",
+              "read_file",
+              "read_media_file",
+              "read_multiple_files",
+              "read_text_file",
+              "search_files",
+              "write_file"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 17 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2026-07-28 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "18 discovered · append_file, copy_file, create_directory, delete_directory, delete_file, directory_tree, edit_file, get_file_info, list_allowed_directories, list_directory, list_directory_with_sizes, move_file, read_file, read_media_file, read_multiple_files, read_text_file, search_files, write_file"
+              }
+            ],
+            "durationMs": 400
+          }
+        },
+        "modern": {
+          "name": "@modelcontextprotocol/server-filesystem",
+          "version": "2.5.0",
+          "mode": "modern",
+          "status": 0,
+          "wallMs": 567,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2026-07-28",
+            "tools": [
+              "append_file",
+              "copy_file",
+              "create_directory",
+              "delete_directory",
+              "delete_file",
+              "directory_tree",
+              "edit_file",
+              "get_file_info",
+              "list_allowed_directories",
+              "list_directory",
+              "list_directory_with_sizes",
+              "move_file",
+              "read_file",
+              "read_media_file",
+              "read_multiple_files",
+              "read_text_file",
+              "search_files",
+              "write_file"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 17 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2026-07-28 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "18 discovered · append_file, copy_file, create_directory, delete_directory, delete_file, directory_tree, edit_file, get_file_info, list_allowed_directories, list_directory, list_directory_with_sizes, move_file, read_file, read_media_file, read_multiple_files, read_text_file, search_files, write_file"
+              }
+            ],
+            "durationMs": 472
+          }
+        },
+        "legacy": {
+          "name": "@modelcontextprotocol/server-filesystem",
+          "version": "2.5.0",
+          "mode": "legacy",
+          "status": 0,
+          "wallMs": 616,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2025-11-25",
+            "tools": [
+              "append_file",
+              "copy_file",
+              "create_directory",
+              "delete_directory",
+              "delete_file",
+              "directory_tree",
+              "edit_file",
+              "get_file_info",
+              "list_allowed_directories",
+              "list_directory",
+              "list_directory_with_sizes",
+              "move_file",
+              "read_file",
+              "read_media_file",
+              "read_multiple_files",
+              "read_text_file",
+              "search_files",
+              "write_file"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 17 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2025-11-25 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "18 discovered · append_file, copy_file, create_directory, delete_directory, delete_file, directory_tree, edit_file, get_file_info, list_allowed_directories, list_directory, list_directory_with_sizes, move_file, read_file, read_media_file, read_multiple_files, read_text_file, search_files, write_file"
+              }
+            ],
+            "durationMs": 509
+          }
+        }
+      },
+      "medianWallMs": 481,
+      "adapter": {
+        "manifest_version": "0.3",
+        "name": "server-filesystem",
+        "version": "2.5.0",
+        "description": "Local test of the published npm entry point",
+        "author": {
+          "name": "compatibility test"
+        },
+        "server": {
+          "type": "node",
+          "entry_point": "dist/index.js",
+          "mcp_config": {
+            "command": "node",
+            "args": [
+              "--permission",
+              "--allow-fs-read=<TEST_ROOT>",
+              "--allow-fs-write=<TEST_ROOT>\\profile",
+              "${__dirname}/dist/index.js",
+              "<TEST_ROOT>\\profile\\empty-filesystem"
+            ],
+            "env": {
+              "CI": "true",
+              "DO_NOT_TRACK": "1",
+              "NO_COLOR": "1",
+              "OTEL_SDK_DISABLED": "true",
+              "MEMORY_FILE_PATH": "<TEST_ROOT>\\profile\\memory.jsonl",
+              "CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS": "1"
+            }
+          }
+        }
+      },
+      "page": "https://www.npmjs.com/package/@modelcontextprotocol/server-filesystem/v/2.5.0"
+    },
+    {
+      "name": "@modelcontextprotocol/server-memory",
+      "version": "2.2.4",
+      "bin": {
+        "mcp-server-memory": "dist/index.js"
+      },
+      "url": "https://registry.npmjs.org/@modelcontextprotocol/server-memory/-/server-memory-2.2.4.tgz",
+      "integrity": "sha512-8ltZxbSU3+dQKDB49UTfCMhSILKdvvTCtsGf8CKiLWq9Plq73fRmSKSJV9tS1Sa+OsKeexln+WXjWPkK9bg+Ow==",
+      "repo": "git+https://github.com/modelcontextprotocol/servers.git",
+      "node": ">=24",
+      "trials": {
+        "auto": {
+          "name": "@modelcontextprotocol/server-memory",
+          "version": "2.2.4",
+          "mode": "auto",
+          "status": 0,
+          "wallMs": 419,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2026-07-28",
+            "tools": [
+              "add_observations",
+              "create_entities",
+              "create_relations",
+              "delete_entities",
+              "delete_observations",
+              "delete_relations",
+              "open_nodes",
+              "read_graph",
+              "search_nodes"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 7 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2026-07-28 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "9 discovered · add_observations, create_entities, create_relations, delete_entities, delete_observations, delete_relations, open_nodes, read_graph, search_nodes"
+              }
+            ],
+            "durationMs": 339
+          }
+        },
+        "auto2": {
+          "name": "@modelcontextprotocol/server-memory",
+          "version": "2.2.4",
+          "mode": "auto",
+          "status": 0,
+          "wallMs": 415,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2026-07-28",
+            "tools": [
+              "add_observations",
+              "create_entities",
+              "create_relations",
+              "delete_entities",
+              "delete_observations",
+              "delete_relations",
+              "open_nodes",
+              "read_graph",
+              "search_nodes"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 7 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2026-07-28 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "9 discovered · add_observations, create_entities, create_relations, delete_entities, delete_observations, delete_relations, open_nodes, read_graph, search_nodes"
+              }
+            ],
+            "durationMs": 332
+          }
+        },
+        "auto3": {
+          "name": "@modelcontextprotocol/server-memory",
+          "version": "2.2.4",
+          "mode": "auto",
+          "status": 0,
+          "wallMs": 404,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2026-07-28",
+            "tools": [
+              "add_observations",
+              "create_entities",
+              "create_relations",
+              "delete_entities",
+              "delete_observations",
+              "delete_relations",
+              "open_nodes",
+              "read_graph",
+              "search_nodes"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 7 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2026-07-28 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "9 discovered · add_observations, create_entities, create_relations, delete_entities, delete_observations, delete_relations, open_nodes, read_graph, search_nodes"
+              }
+            ],
+            "durationMs": 327
+          }
+        },
+        "modern": {
+          "name": "@modelcontextprotocol/server-memory",
+          "version": "2.2.4",
+          "mode": "modern",
+          "status": 0,
+          "wallMs": 475,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2026-07-28",
+            "tools": [
+              "add_observations",
+              "create_entities",
+              "create_relations",
+              "delete_entities",
+              "delete_observations",
+              "delete_relations",
+              "open_nodes",
+              "read_graph",
+              "search_nodes"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 7 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2026-07-28 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "9 discovered · add_observations, create_entities, create_relations, delete_entities, delete_observations, delete_relations, open_nodes, read_graph, search_nodes"
+              }
+            ],
+            "durationMs": 383
+          }
+        },
+        "legacy": {
+          "name": "@modelcontextprotocol/server-memory",
+          "version": "2.2.4",
+          "mode": "legacy",
+          "status": 0,
+          "wallMs": 544,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2025-11-25",
+            "tools": [
+              "add_observations",
+              "create_entities",
+              "create_relations",
+              "delete_entities",
+              "delete_observations",
+              "delete_relations",
+              "open_nodes",
+              "read_graph",
+              "search_nodes"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 7 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2025-11-25 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "9 discovered · add_observations, create_entities, create_relations, delete_entities, delete_observations, delete_relations, open_nodes, read_graph, search_nodes"
+              }
+            ],
+            "durationMs": 441
+          }
+        }
+      },
+      "medianWallMs": 415,
+      "adapter": {
+        "manifest_version": "0.3",
+        "name": "server-memory",
+        "version": "2.2.4",
+        "description": "Local test of the published npm entry point",
+        "author": {
+          "name": "compatibility test"
+        },
+        "server": {
+          "type": "node",
+          "entry_point": "dist/index.js",
+          "mcp_config": {
+            "command": "node",
+            "args": [
+              "--permission",
+              "--allow-fs-read=<TEST_ROOT>",
+              "--allow-fs-write=<TEST_ROOT>\\profile",
+              "${__dirname}/dist/index.js"
+            ],
+            "env": {
+              "CI": "true",
+              "DO_NOT_TRACK": "1",
+              "NO_COLOR": "1",
+              "OTEL_SDK_DISABLED": "true",
+              "MEMORY_FILE_PATH": "<TEST_ROOT>\\profile\\memory.jsonl",
+              "CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS": "1"
+            }
+          }
+        }
+      },
+      "page": "https://www.npmjs.com/package/@modelcontextprotocol/server-memory/v/2.2.4"
+    },
+    {
+      "name": "@modelcontextprotocol/server-sequential-thinking",
+      "version": "2.2.2",
+      "bin": {
+        "mcp-server-sequential-thinking": "dist/index.js"
+      },
+      "url": "https://registry.npmjs.org/@modelcontextprotocol/server-sequential-thinking/-/server-sequential-thinking-2.2.2.tgz",
+      "integrity": "sha512-FcVD6RQVKQ0Pn80eb4Ju/5jxFVW4nRoa9OXT5RXht2EurhOlAauHkFi6v14/DPyFSqJWxA9Mv2kRCIOaoz7wOg==",
+      "repo": "git+https://github.com/modelcontextprotocol/servers.git",
+      "node": ">=24",
+      "trials": {
+        "auto": {
+          "name": "@modelcontextprotocol/server-sequential-thinking",
+          "version": "2.2.2",
+          "mode": "auto",
+          "status": 0,
+          "wallMs": 505,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2026-07-28",
+            "tools": [
+              "sequentialthinking"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 8 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2026-07-28 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "1 discovered · sequentialthinking"
+              }
+            ],
+            "durationMs": 424
+          }
+        },
+        "auto2": {
+          "name": "@modelcontextprotocol/server-sequential-thinking",
+          "version": "2.2.2",
+          "mode": "auto",
+          "status": 0,
+          "wallMs": 396,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2026-07-28",
+            "tools": [
+              "sequentialthinking"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 8 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2026-07-28 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "1 discovered · sequentialthinking"
+              }
+            ],
+            "durationMs": 321
+          }
+        },
+        "auto3": {
+          "name": "@modelcontextprotocol/server-sequential-thinking",
+          "version": "2.2.2",
+          "mode": "auto",
+          "status": 0,
+          "wallMs": 400,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2026-07-28",
+            "tools": [
+              "sequentialthinking"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 8 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2026-07-28 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "1 discovered · sequentialthinking"
+              }
+            ],
+            "durationMs": 323
+          }
+        },
+        "modern": {
+          "name": "@modelcontextprotocol/server-sequential-thinking",
+          "version": "2.2.2",
+          "mode": "modern",
+          "status": 0,
+          "wallMs": 471,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2026-07-28",
+            "tools": [
+              "sequentialthinking"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 8 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2026-07-28 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "1 discovered · sequentialthinking"
+              }
+            ],
+            "durationMs": 377
+          }
+        },
+        "legacy": {
+          "name": "@modelcontextprotocol/server-sequential-thinking",
+          "version": "2.2.2",
+          "mode": "legacy",
+          "status": 0,
+          "wallMs": 517,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2025-11-25",
+            "tools": [
+              "sequentialthinking"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 8 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2025-11-25 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "1 discovered · sequentialthinking"
+              }
+            ],
+            "durationMs": 415
+          }
+        }
+      },
+      "medianWallMs": 400,
+      "adapter": {
+        "manifest_version": "0.3",
+        "name": "server-sequential-thinking",
+        "version": "2.2.2",
+        "description": "Local test of the published npm entry point",
+        "author": {
+          "name": "compatibility test"
+        },
+        "server": {
+          "type": "node",
+          "entry_point": "dist/index.js",
+          "mcp_config": {
+            "command": "node",
+            "args": [
+              "--permission",
+              "--allow-fs-read=<TEST_ROOT>",
+              "--allow-fs-write=<TEST_ROOT>\\profile",
+              "${__dirname}/dist/index.js"
+            ],
+            "env": {
+              "CI": "true",
+              "DO_NOT_TRACK": "1",
+              "NO_COLOR": "1",
+              "OTEL_SDK_DISABLED": "true",
+              "MEMORY_FILE_PATH": "<TEST_ROOT>\\profile\\memory.jsonl",
+              "CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS": "1"
+            }
+          }
+        }
+      },
+      "page": "https://www.npmjs.com/package/@modelcontextprotocol/server-sequential-thinking/v/2.2.2"
+    },
+    {
+      "name": "@playwright/mcp",
+      "version": "0.0.88",
+      "bin": {
+        "playwright-mcp": "cli.js"
+      },
+      "url": "https://registry.npmjs.org/@playwright/mcp/-/mcp-0.0.88.tgz",
+      "integrity": "sha512-NvUihuqaANa3zfMz3wS5NmbqfgH+ZPEYOkdydz6fIeQaKXgzIZrxEE9tSjUl3JPeuLVwbo0s5LLPWPEDGjz3qQ==",
+      "repo": "git+https://github.com/microsoft/playwright-mcp.git",
+      "node": ">=20",
+      "trials": {
+        "auto": {
+          "name": "@playwright/mcp",
+          "version": "0.0.88",
+          "mode": "auto",
+          "status": 0,
+          "wallMs": 522,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2025-11-25",
+            "tools": [
+              "browser_click",
+              "browser_close",
+              "browser_console_messages",
+              "browser_drag",
+              "browser_drop",
+              "browser_emulate_media",
+              "browser_evaluate",
+              "browser_file_upload",
+              "browser_fill_form",
+              "browser_find",
+              "browser_handle_dialog",
+              "browser_hover",
+              "browser_navigate",
+              "browser_navigate_back",
+              "browser_network_request",
+              "browser_network_requests",
+              "browser_press_key",
+              "browser_resize",
+              "browser_run_code_unsafe",
+              "browser_select_option",
+              "browser_snapshot",
+              "browser_tabs",
+              "browser_take_screenshot",
+              "browser_type",
+              "browser_wait_for"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 8 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2025-11-25 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "25 discovered · browser_click, browser_close, browser_console_messages, browser_drag, browser_drop, browser_emulate_media, browser_evaluate, browser_file_upload, browser_fill_form, browser_find, browser_handle_dialog, browser_hover, browser_navigate, browser_navigate_back, browser_network_request, browser_network_requests, browser_press_key, browser_resize, browser_run_code_unsafe, browser_select_option, browser_snapshot, browser_tabs, browser_take_screenshot, browser_type, browser_wait_for"
+              }
+            ],
+            "durationMs": 441
+          }
+        },
+        "auto2": {
+          "name": "@playwright/mcp",
+          "version": "0.0.88",
+          "mode": "auto",
+          "status": 0,
+          "wallMs": 490,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2025-11-25",
+            "tools": [
+              "browser_click",
+              "browser_close",
+              "browser_console_messages",
+              "browser_drag",
+              "browser_drop",
+              "browser_emulate_media",
+              "browser_evaluate",
+              "browser_file_upload",
+              "browser_fill_form",
+              "browser_find",
+              "browser_handle_dialog",
+              "browser_hover",
+              "browser_navigate",
+              "browser_navigate_back",
+              "browser_network_request",
+              "browser_network_requests",
+              "browser_press_key",
+              "browser_resize",
+              "browser_run_code_unsafe",
+              "browser_select_option",
+              "browser_snapshot",
+              "browser_tabs",
+              "browser_take_screenshot",
+              "browser_type",
+              "browser_wait_for"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 8 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2025-11-25 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "25 discovered · browser_click, browser_close, browser_console_messages, browser_drag, browser_drop, browser_emulate_media, browser_evaluate, browser_file_upload, browser_fill_form, browser_find, browser_handle_dialog, browser_hover, browser_navigate, browser_navigate_back, browser_network_request, browser_network_requests, browser_press_key, browser_resize, browser_run_code_unsafe, browser_select_option, browser_snapshot, browser_tabs, browser_take_screenshot, browser_type, browser_wait_for"
+              }
+            ],
+            "durationMs": 414
+          }
+        },
+        "auto3": {
+          "name": "@playwright/mcp",
+          "version": "0.0.88",
+          "mode": "auto",
+          "status": 0,
+          "wallMs": 469,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2025-11-25",
+            "tools": [
+              "browser_click",
+              "browser_close",
+              "browser_console_messages",
+              "browser_drag",
+              "browser_drop",
+              "browser_emulate_media",
+              "browser_evaluate",
+              "browser_file_upload",
+              "browser_fill_form",
+              "browser_find",
+              "browser_handle_dialog",
+              "browser_hover",
+              "browser_navigate",
+              "browser_navigate_back",
+              "browser_network_request",
+              "browser_network_requests",
+              "browser_press_key",
+              "browser_resize",
+              "browser_run_code_unsafe",
+              "browser_select_option",
+              "browser_snapshot",
+              "browser_tabs",
+              "browser_take_screenshot",
+              "browser_type",
+              "browser_wait_for"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 8 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2025-11-25 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "25 discovered · browser_click, browser_close, browser_console_messages, browser_drag, browser_drop, browser_emulate_media, browser_evaluate, browser_file_upload, browser_fill_form, browser_find, browser_handle_dialog, browser_hover, browser_navigate, browser_navigate_back, browser_network_request, browser_network_requests, browser_press_key, browser_resize, browser_run_code_unsafe, browser_select_option, browser_snapshot, browser_tabs, browser_take_screenshot, browser_type, browser_wait_for"
+              }
+            ],
+            "durationMs": 397
+          }
+        },
+        "modern": {
+          "name": "@playwright/mcp",
+          "version": "0.0.88",
+          "mode": "modern",
+          "status": 1,
+          "wallMs": 551,
+          "report": {
+            "ok": false,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": null,
+            "tools": null,
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 8 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "fail",
+                "message": "server/discover failed (JSON-RPC -32601)."
+              }
+            ],
+            "durationMs": 456
+          }
+        },
+        "legacy": {
+          "name": "@playwright/mcp",
+          "version": "0.0.88",
+          "mode": "legacy",
+          "status": 0,
+          "wallMs": 596,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2025-11-25",
+            "tools": [
+              "browser_click",
+              "browser_close",
+              "browser_console_messages",
+              "browser_drag",
+              "browser_drop",
+              "browser_emulate_media",
+              "browser_evaluate",
+              "browser_file_upload",
+              "browser_fill_form",
+              "browser_find",
+              "browser_handle_dialog",
+              "browser_hover",
+              "browser_navigate",
+              "browser_navigate_back",
+              "browser_network_request",
+              "browser_network_requests",
+              "browser_press_key",
+              "browser_resize",
+              "browser_run_code_unsafe",
+              "browser_select_option",
+              "browser_snapshot",
+              "browser_tabs",
+              "browser_take_screenshot",
+              "browser_type",
+              "browser_wait_for"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 8 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2025-11-25 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "25 discovered · browser_click, browser_close, browser_console_messages, browser_drag, browser_drop, browser_emulate_media, browser_evaluate, browser_file_upload, browser_fill_form, browser_find, browser_handle_dialog, browser_hover, browser_navigate, browser_navigate_back, browser_network_request, browser_network_requests, browser_press_key, browser_resize, browser_run_code_unsafe, browser_select_option, browser_snapshot, browser_tabs, browser_take_screenshot, browser_type, browser_wait_for"
+              }
+            ],
+            "durationMs": 485
+          }
+        }
+      },
+      "medianWallMs": 490,
+      "adapter": {
+        "manifest_version": "0.3",
+        "name": "mcp",
+        "version": "0.0.88",
+        "description": "Local test of the published npm entry point",
+        "author": {
+          "name": "compatibility test"
+        },
+        "server": {
+          "type": "node",
+          "entry_point": "cli.js",
+          "mcp_config": {
+            "command": "node",
+            "args": [
+              "--permission",
+              "--allow-fs-read=<TEST_ROOT>",
+              "--allow-fs-write=<TEST_ROOT>\\profile",
+              "${__dirname}/cli.js",
+              "--headless",
+              "--isolated"
+            ],
+            "env": {
+              "CI": "true",
+              "DO_NOT_TRACK": "1",
+              "NO_COLOR": "1",
+              "OTEL_SDK_DISABLED": "true",
+              "MEMORY_FILE_PATH": "<TEST_ROOT>\\profile\\memory.jsonl",
+              "CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS": "1"
+            }
+          }
+        }
+      },
+      "page": "https://www.npmjs.com/package/@playwright/mcp/v/0.0.88"
+    },
+    {
+      "name": "chrome-devtools-mcp",
+      "version": "1.17.0",
+      "bin": {
+        "chrome-devtools": "out/Default/gen/src/bin/chrome-devtools.js",
+        "chrome-devtools-mcp": "out/Default/gen/src/bin/chrome-devtools-mcp.js"
+      },
+      "url": "https://registry.npmjs.org/chrome-devtools-mcp/-/chrome-devtools-mcp-1.17.0.tgz",
+      "integrity": "sha512-ak40ip3Q5hp9U45Dta4nKM1rmG1PhKO66JoQvR1jCdfqK8m/HWPxEhXC9LZT4VVenAUkNjkfnYCjrisX53rHPg==",
+      "repo": "git+https://github.com/ChromeDevTools/chrome-devtools-mcp.git",
+      "node": "^20.19.0 || ^22.12.0 || >=23",
+      "trials": {
+        "auto": {
+          "name": "chrome-devtools-mcp",
+          "version": "1.17.0",
+          "mode": "auto",
+          "status": 0,
+          "wallMs": 867,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2025-11-25",
+            "tools": [
+              "click",
+              "close_page",
+              "drag",
+              "emulate",
+              "evaluate_script",
+              "fill",
+              "fill_form",
+              "get_console_message",
+              "get_css_styles",
+              "get_devtools_comments",
+              "get_network_request",
+              "handle_dialog",
+              "hover",
+              "lighthouse_audit",
+              "list_console_messages",
+              "list_network_requests",
+              "list_pages",
+              "navigate_page",
+              "new_page",
+              "open_devtools",
+              "performance_analyze_custom_track",
+              "performance_analyze_insight",
+              "performance_start_trace",
+              "performance_stop_trace",
+              "press_key",
+              "resize_page",
+              "resolve_devtools_comment",
+              "reveal_in_devtools",
+              "screencast_start",
+              "screencast_stop",
+              "select_page",
+              "set_logpoints",
+              "take_heapsnapshot",
+              "take_screenshot",
+              "take_snapshot",
+              "type_text",
+              "upload_file",
+              "wait_for"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 409 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2025-11-25 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "38 discovered · click, close_page, drag, emulate, evaluate_script, fill, fill_form, get_console_message, get_css_styles, get_devtools_comments, get_network_request, handle_dialog, hover, lighthouse_audit, list_console_messages, list_network_requests, list_pages, navigate_page, new_page, open_devtools, performance_analyze_custom_track, performance_analyze_insight, performance_start_trace, performance_stop_trace, press_key, resize_page, resolve_devtools_comment, reveal_in_devtools, screencast_star"
+              }
+            ],
+            "durationMs": 778
+          }
+        },
+        "auto2": {
+          "name": "chrome-devtools-mcp",
+          "version": "1.17.0",
+          "mode": "auto",
+          "status": 0,
+          "wallMs": 468,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2025-11-25",
+            "tools": [
+              "click",
+              "close_page",
+              "drag",
+              "emulate",
+              "evaluate_script",
+              "fill",
+              "fill_form",
+              "get_console_message",
+              "get_css_styles",
+              "get_devtools_comments",
+              "get_network_request",
+              "handle_dialog",
+              "hover",
+              "lighthouse_audit",
+              "list_console_messages",
+              "list_network_requests",
+              "list_pages",
+              "navigate_page",
+              "new_page",
+              "open_devtools",
+              "performance_analyze_custom_track",
+              "performance_analyze_insight",
+              "performance_start_trace",
+              "performance_stop_trace",
+              "press_key",
+              "resize_page",
+              "resolve_devtools_comment",
+              "reveal_in_devtools",
+              "screencast_start",
+              "screencast_stop",
+              "select_page",
+              "set_logpoints",
+              "take_heapsnapshot",
+              "take_screenshot",
+              "take_snapshot",
+              "type_text",
+              "upload_file",
+              "wait_for"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 409 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2025-11-25 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "38 discovered · click, close_page, drag, emulate, evaluate_script, fill, fill_form, get_console_message, get_css_styles, get_devtools_comments, get_network_request, handle_dialog, hover, lighthouse_audit, list_console_messages, list_network_requests, list_pages, navigate_page, new_page, open_devtools, performance_analyze_custom_track, performance_analyze_insight, performance_start_trace, performance_stop_trace, press_key, resize_page, resolve_devtools_comment, reveal_in_devtools, screencast_star"
+              }
+            ],
+            "durationMs": 389
+          }
+        },
+        "auto3": {
+          "name": "chrome-devtools-mcp",
+          "version": "1.17.0",
+          "mode": "auto",
+          "status": 0,
+          "wallMs": 458,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2025-11-25",
+            "tools": [
+              "click",
+              "close_page",
+              "drag",
+              "emulate",
+              "evaluate_script",
+              "fill",
+              "fill_form",
+              "get_console_message",
+              "get_css_styles",
+              "get_devtools_comments",
+              "get_network_request",
+              "handle_dialog",
+              "hover",
+              "lighthouse_audit",
+              "list_console_messages",
+              "list_network_requests",
+              "list_pages",
+              "navigate_page",
+              "new_page",
+              "open_devtools",
+              "performance_analyze_custom_track",
+              "performance_analyze_insight",
+              "performance_start_trace",
+              "performance_stop_trace",
+              "press_key",
+              "resize_page",
+              "resolve_devtools_comment",
+              "reveal_in_devtools",
+              "screencast_start",
+              "screencast_stop",
+              "select_page",
+              "set_logpoints",
+              "take_heapsnapshot",
+              "take_screenshot",
+              "take_snapshot",
+              "type_text",
+              "upload_file",
+              "wait_for"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 409 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2025-11-25 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "38 discovered · click, close_page, drag, emulate, evaluate_script, fill, fill_form, get_console_message, get_css_styles, get_devtools_comments, get_network_request, handle_dialog, hover, lighthouse_audit, list_console_messages, list_network_requests, list_pages, navigate_page, new_page, open_devtools, performance_analyze_custom_track, performance_analyze_insight, performance_start_trace, performance_stop_trace, press_key, resize_page, resolve_devtools_comment, reveal_in_devtools, screencast_star"
+              }
+            ],
+            "durationMs": 381
+          }
+        },
+        "modern": {
+          "name": "chrome-devtools-mcp",
+          "version": "1.17.0",
+          "mode": "modern",
+          "status": 1,
+          "wallMs": 529,
+          "report": {
+            "ok": false,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": null,
+            "tools": null,
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 409 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "fail",
+                "message": "server/discover failed (JSON-RPC -32601)."
+              }
+            ],
+            "durationMs": 434
+          }
+        },
+        "legacy": {
+          "name": "chrome-devtools-mcp",
+          "version": "1.17.0",
+          "mode": "legacy",
+          "status": 0,
+          "wallMs": 550,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2025-11-25",
+            "tools": [
+              "click",
+              "close_page",
+              "drag",
+              "emulate",
+              "evaluate_script",
+              "fill",
+              "fill_form",
+              "get_console_message",
+              "get_css_styles",
+              "get_devtools_comments",
+              "get_network_request",
+              "handle_dialog",
+              "hover",
+              "lighthouse_audit",
+              "list_console_messages",
+              "list_network_requests",
+              "list_pages",
+              "navigate_page",
+              "new_page",
+              "open_devtools",
+              "performance_analyze_custom_track",
+              "performance_analyze_insight",
+              "performance_start_trace",
+              "performance_stop_trace",
+              "press_key",
+              "resize_page",
+              "resolve_devtools_comment",
+              "reveal_in_devtools",
+              "screencast_start",
+              "screencast_stop",
+              "select_page",
+              "set_logpoints",
+              "take_heapsnapshot",
+              "take_screenshot",
+              "take_snapshot",
+              "type_text",
+              "upload_file",
+              "wait_for"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 409 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2025-11-25 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "38 discovered · click, close_page, drag, emulate, evaluate_script, fill, fill_form, get_console_message, get_css_styles, get_devtools_comments, get_network_request, handle_dialog, hover, lighthouse_audit, list_console_messages, list_network_requests, list_pages, navigate_page, new_page, open_devtools, performance_analyze_custom_track, performance_analyze_insight, performance_start_trace, performance_stop_trace, press_key, resize_page, resolve_devtools_comment, reveal_in_devtools, screencast_star"
+              }
+            ],
+            "durationMs": 454
+          }
+        }
+      },
+      "medianWallMs": 468,
+      "adapter": {
+        "manifest_version": "0.3",
+        "name": "chrome-devtools-mcp",
+        "version": "1.17.0",
+        "description": "Local test of the published npm entry point",
+        "author": {
+          "name": "compatibility test"
+        },
+        "server": {
+          "type": "node",
+          "entry_point": "out/Default/gen/src/bin/chrome-devtools-mcp.js",
+          "mcp_config": {
+            "command": "node",
+            "args": [
+              "--permission",
+              "--allow-fs-read=<TEST_ROOT>",
+              "--allow-fs-write=<TEST_ROOT>\\profile",
+              "${__dirname}/out/Default/gen/src/bin/chrome-devtools-mcp.js",
+              "--no-usage-statistics",
+              "--no-performance-crux",
+              "--headless",
+              "--isolated"
+            ],
+            "env": {
+              "CI": "true",
+              "DO_NOT_TRACK": "1",
+              "NO_COLOR": "1",
+              "OTEL_SDK_DISABLED": "true",
+              "MEMORY_FILE_PATH": "<TEST_ROOT>\\profile\\memory.jsonl",
+              "CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS": "1"
+            }
+          }
+        }
+      },
+      "page": "https://www.npmjs.com/package/chrome-devtools-mcp/v/1.17.0"
+    },
+    {
+      "name": "@upstash/context7-mcp",
+      "version": "4.9.20",
+      "bin": {
+        "context7-mcp": "dist/index.js"
+      },
+      "url": "https://registry.npmjs.org/@upstash/context7-mcp/-/context7-mcp-4.9.20.tgz",
+      "integrity": "sha512-8+3Nciy1kE/MP+YFNWea2ZFRmAICtg92EpwA5gfO30gjfsRfE+zd2kCP9qZ1qFnS7VZQ+//E3zLFd5YsIrW0bQ==",
+      "repo": "git+https://github.com/upstash/context7.git",
+      "node": ">=20.18.1",
+      "trials": {
+        "auto": {
+          "name": "@upstash/context7-mcp",
+          "version": "4.9.20",
+          "mode": "auto",
+          "status": 0,
+          "wallMs": 2600,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2026-07-28",
+            "tools": [
+              "query-docs",
+              "resolve-library-id"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 226 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2026-07-28 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "2 discovered · query-docs, resolve-library-id"
+              }
+            ],
+            "durationMs": 2527
+          }
+        },
+        "auto2": {
+          "name": "@upstash/context7-mcp",
+          "version": "4.9.20",
+          "mode": "auto",
+          "status": 0,
+          "wallMs": 779,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2026-07-28",
+            "tools": [
+              "query-docs",
+              "resolve-library-id"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 226 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2026-07-28 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "2 discovered · query-docs, resolve-library-id"
+              }
+            ],
+            "durationMs": 701
+          }
+        },
+        "auto3": {
+          "name": "@upstash/context7-mcp",
+          "version": "4.9.20",
+          "mode": "auto",
+          "status": 0,
+          "wallMs": 796,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2026-07-28",
+            "tools": [
+              "query-docs",
+              "resolve-library-id"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 226 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2026-07-28 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "2 discovered · query-docs, resolve-library-id"
+              }
+            ],
+            "durationMs": 718
+          }
+        },
+        "modern": {
+          "name": "@upstash/context7-mcp",
+          "version": "4.9.20",
+          "mode": "modern",
+          "status": 0,
+          "wallMs": 1075,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2026-07-28",
+            "tools": [
+              "query-docs",
+              "resolve-library-id"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 226 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2026-07-28 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "2 discovered · query-docs, resolve-library-id"
+              }
+            ],
+            "durationMs": 976
+          }
+        },
+        "legacy": {
+          "name": "@upstash/context7-mcp",
+          "version": "4.9.20",
+          "mode": "legacy",
+          "status": 0,
+          "wallMs": 941,
+          "report": {
+            "ok": true,
+            "platform": "win32",
+            "arch": "x64",
+            "version": "0.1.0",
+            "mode": "run",
+            "protocol": "2025-11-25",
+            "tools": [
+              "query-docs",
+              "resolve-library-id"
+            ],
+            "checks": [
+              {
+                "stage": "bundle",
+                "status": "pass",
+                "message": "MCPB 0.3 · 226 files · node"
+              },
+              {
+                "stage": "files",
+                "status": "warn",
+                "message": "Check the packed archive to verify Unix permissions on Windows."
+              },
+              {
+                "stage": "files",
+                "status": "pass",
+                "message": "Launch paths checked for linux, darwin, win32"
+              },
+              {
+                "stage": "runtime",
+                "status": "pass",
+                "message": "Negotiated MCP 2025-11-25 on win32/x64"
+              },
+              {
+                "stage": "tools",
+                "status": "pass",
+                "message": "2 discovered · query-docs, resolve-library-id"
+              }
+            ],
+            "durationMs": 839
+          }
+        }
+      },
+      "medianWallMs": 796,
+      "adapter": {
+        "manifest_version": "0.3",
+        "name": "context7-mcp",
+        "version": "4.9.20",
+        "description": "Local test of the published npm entry point",
+        "author": {
+          "name": "compatibility test"
+        },
+        "server": {
+          "type": "node",
+          "entry_point": "dist/index.js",
+          "mcp_config": {
+            "command": "node",
+            "args": [
+              "--permission",
+              "--allow-fs-read=<TEST_ROOT>",
+              "--allow-fs-write=<TEST_ROOT>\\profile",
+              "${__dirname}/dist/index.js",
+              "--transport",
+              "stdio"
+            ],
+            "env": {
+              "CI": "true",
+              "DO_NOT_TRACK": "1",
+              "NO_COLOR": "1",
+              "OTEL_SDK_DISABLED": "true",
+              "MEMORY_FILE_PATH": "<TEST_ROOT>\\profile\\memory.jsonl",
+              "CHROME_DEVTOOLS_MCP_NO_USAGE_STATISTICS": "1"
+            }
+          }
+        }
+      },
+      "page": "https://www.npmjs.com/package/@upstash/context7-mcp/v/4.9.20"
+    }
+  ]
+}

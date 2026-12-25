@@ -1,0 +1,71 @@
+1
+00:00:00,300 --> 00:00:04,800
+Will Azure MCP start on Ubuntu?
+First, let's check version 3.0.3.
+
+2
+00:00:05,000 --> 00:00:07,200
+The archive matches Microsoft's checksum.
+
+3
+00:00:07,300 --> 00:00:10,250
+MCP Compat flags a missing execute bit
+before we even start the server.
+
+4
+00:00:10,350 --> 00:00:12,100
+The unpacker preserves mode 0644.
+
+5
+00:00:12,250 --> 00:00:15,250
+We try to start the server directly.
+Linux denies permission.
+
+6
+00:00:15,450 --> 00:00:18,450
+We give the owner permission
+to run the file.
+
+7
+00:00:18,550 --> 00:00:20,600
+The binary itself hasn't changed.
+
+8
+00:00:20,800 --> 00:00:23,650
+The server starts and lists 69 tools.
+
+9
+00:00:23,900 --> 00:00:25,950
+MCP Compat finds the same 69 tools.
+
+10
+00:00:26,200 --> 00:00:30,800
+Does the beta have the same problem?
+Let's check version 4.0.0-beta.14.
+
+11
+00:00:31,200 --> 00:00:35,250
+MCP Compat flags the missing bit again.
+The unpacked launcher has mode 0644.
+
+12
+00:00:35,950 --> 00:00:38,650
+Linux blocks this launch too.
+
+13
+00:00:38,900 --> 00:00:43,700
+We add the same execute permission.
+Again, the binary's hash stays the same.
+
+14
+00:00:44,200 --> 00:00:47,150
+This time the server lists 74 tools.
+
+15
+00:00:47,500 --> 00:00:49,450
+MCP Compat confirms all 74.
+
+16
+00:00:49,800 --> 00:00:54,400
+One permission change fixed both launches.
+We didn't call any Azure tools.

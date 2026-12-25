@@ -6,13 +6,17 @@
 
 MCP Compat checks the files in an MCP bundle, then optionally starts its stdio server and verifies the tools it advertises. Run it locally or test the same release archive across Windows, Linux and macOS using GitHub Actions. It never invokes a tool.
 
-~~~text
-MCP Compat  win32/x64  ·  run
-  PASS  bundle    MCPB 0.3 · 2 files · node
-  PASS  files     Launch paths checked for linux, darwin, win32
-  PASS  runtime   Negotiated MCP 2026-07-28 on win32/x64
-  PASS  tools     1 discovered · hello
-~~~
+## A real failure caught before launch
+
+MCP Compat flagged a missing execute bit in Microsoft’s **Azure MCP 3.0.3** and **4.0.0-beta.14** Linux x64 bundles. On two clean Ubuntu runners, the official MCPB unpacker preserved mode `0644`. Launching either server directly returned `Permission denied`.
+
+Giving the owner permission to run the launcher (`chmod u+x`, mode `0744`) let both servers start. The binary hashes stayed identical. The stable release listed **69 tools** and the beta listed **74**. No tools were called.
+
+[![Azure MCP on Ubuntu. Both launchers failed as shipped and started after chmod u+x.](docs/field-tests/2026-12-25/azure-results.png)](https://github.com/flaterth/mcp-compat/raw/refs/heads/main/docs/field-tests/2026-12-25/azure-linux.mp4)
+
+**[Download the 55-second demo](https://github.com/flaterth/mcp-compat/raw/refs/heads/main/docs/field-tests/2026-12-25/azure-linux.mp4)** · [Transcript](docs/field-tests/2026-12-25/transcript.txt) · [Ubuntu run](https://github.com/flaterth/mcp-compat/actions/runs/51799523778) · [All findings and raw data](docs/field-tests/2026-12-25/)
+
+The [Windows survey](docs/field-tests/2026-12-25/#original-windows-survey) checked 19 publisher archives from 16 projects. Five raised findings, including a Kubernetes manifest error and two warnings that need context. All seven additional npm servers passed automatic discovery. Playwright and Chrome DevTools needed the fallback to legacy initialization.
 
 ## Try the CLI
 

@@ -1,0 +1,30 @@
+  Ubuntu 24.04.5 LTS    /    x86_64    /    MCPB 2.1.2
+  Azure MCP 3.0.3    /    Linux x64
+  SHA-256 verified    /    ZIP mode 0644
+$ mcp-compat check Azure.Mcp.Server-linux-x64.mcpb
+  darwin command: "server/azmcp" lacks the Unix owner execute bit. Pack with executable permissions.
+  linux command: "server/azmcp" lacks the Unix owner execute bit. Pack with executable permissions.
+  MCPB unpack    /    -rw-r--r--    0644    server/azmcp
+$ ./server/azmcp server start
+  Linux errno 13    /    Permission denied
+$ chmod u+x server/azmcp
+  -rwxr--r--    0744    server/azmcp    /    Binary SHA-256 unchanged
+$ ./server/azmcp server start
+  initialize    /    MCP 2025-11-25    /    tools/list    69 on first page
+$ mcp-compat check unpacked --run --timeout 45000
+  Exit 0    /    MCP 2026-07-28    /    69 tools discovered
+  Azure MCP 4.0.0-beta.14    /    Linux x64
+  SHA-256 verified    /    ZIP mode 0644
+$ mcp-compat check Azure.Mcp.Server-linux-x64.mcpb
+  darwin command: "server/azmcp" lacks the Unix owner execute bit. Pack with executable permissions.
+  linux command: "server/azmcp" lacks the Unix owner execute bit. Pack with executable permissions.
+  MCPB unpack    /    -rw-r--r--    0644    server/azmcp
+$ ./server/azmcp server start
+  Linux errno 13    /    Permission denied
+$ chmod u+x server/azmcp
+  -rwxr--r--    0744    server/azmcp    /    Binary SHA-256 unchanged
+$ ./server/azmcp server start
+  initialize    /    MCP 2025-11-25    /    tools/list    74 on first page
+$ mcp-compat check unpacked --run --timeout 45000
+  Exit 0    /    MCP 2026-07-28    /    74 tools discovered
+  Both tests finished. No Azure tools were invoked.
