@@ -1,26 +1,21 @@
 # <img src="docs/mark.svg" width="28" alt=""> MCP Compat
 
-Check an MCP server bundle for packaging errors before release. Run it locally or in GitHub Actions on Linux, macOS and Windows.
+Check MCP server bundles (`.mcpb`) for missing files, filename case mismatches and Unix permission errors on Windows, macOS and Linux.
 
 ## Quick start
 
-With Node.js 22 or later, [download the CLI](https://github.com/flaterth/mcp-compat/releases/download/v0.2.0/mcp-compat-0.2.0.tgz) and run these commands from the download folder.
+Install [mcp-bundle-checker](https://www.npmjs.com/package/mcp-bundle-checker) with Node.js 22 or later.
 
 ~~~sh
-npm install -g ./mcp-compat-0.2.0.tgz
+npm install -g mcp-bundle-checker
 mcp-compat check server.mcpb
 ~~~
 
-The default check only inspects files. For a **trusted bundle**, add `--run` to start the server and list its tools.
-
-~~~sh
-mcp-compat check server.mcpb --run --interactive
-mcp-compat check server.mcpb --report checks.html
-~~~
+The default check reads files without starting the server. Add `--run` **only for trusted bundles** to test startup and tool discovery.
 
 ## GitHub Action
 
-After checkout, add this step to your workflow.
+Add this step after checkout.
 
 ~~~yaml
 - uses: flaterth/mcp-compat@v0.2.0
@@ -28,10 +23,6 @@ After checkout, add this step to your workflow.
     bundle: server.mcpb
 ~~~
 
-## Field tests
+MCP Compat caught a missing execute bit in [two Azure MCP bundles](docs/field-tests/azure-linux/) that failed to start on Ubuntu. [Watch the 38-second demo](https://github.com/flaterth/mcp-compat/raw/refs/heads/main/docs/field-tests/azure-linux/azure-linux.mp4).
 
-MCP Compat caught a missing execute bit in two Azure MCP Linux bundles. Both failed to start on Ubuntu until we restored that permission.
-
-[Terminal demo](https://github.com/flaterth/mcp-compat/raw/refs/heads/main/docs/field-tests/azure-linux/azure-linux.mp4) · [Linux results](docs/field-tests/azure-linux/) · [Windows survey](docs/field-tests/2026-12-25/#original-windows-survey)
-
-[Guide](docs/guide.md) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+[Guide](docs/guide.md) · [Field tests](docs/field-tests/2026-12-25/#original-windows-survey) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)

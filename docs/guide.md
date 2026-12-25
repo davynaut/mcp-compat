@@ -4,13 +4,16 @@
 
 ## Try the CLI
 
-Use Node.js 22 or newer and npm. Download [mcp-compat-0.2.0.tgz](https://github.com/flaterth/mcp-compat/releases/download/v0.2.0/mcp-compat-0.2.0.tgz) from GitHub Releases. Install from the folder containing the download. This also works when npm blocks direct URL installs.
+Use Node.js 22 or newer and npm. The `mcp-bundle-checker` package installs the `mcp-compat` command.
 
 ~~~sh
-npm install -g ./mcp-compat-0.2.0.tgz
+npm install -g mcp-bundle-checker
 mcp-compat check ./server.mcpb
-mcp-compat check ./server.mcpb --run --require-tool search --json
 ~~~
+
+For a one-time check, run `npx mcp-bundle-checker check ./server.mcpb`.
+
+For an offline install, download [mcp-compat-0.2.0.tgz](https://github.com/flaterth/mcp-compat/releases/download/v0.2.0/mcp-compat-0.2.0.tgz) from GitHub Releases and run `npm install -g ./mcp-compat-0.2.0.tgz` from the download folder.
 
 For a working offline example, clone the repository and run the committed CLI. No dependency installation is needed.
 
@@ -27,6 +30,7 @@ node dist/cli.cjs check examples/hello --run --require-tool hello
 ~~~sh
 mcp-compat check server.mcpb --interactive
 mcp-compat check server.mcpb --json --report checks.html
+mcp-compat check server.mcpb --run --require-tool search --json
 ~~~
 
 Interactive mode prints a UTC timestamp as each check finishes. In a local terminal, enter `d` for the full diagnostics or `t` for all discovered tool names. Press Enter to exit. The inspector never waits for input in CI or with redirected streams. Set `NO_COLOR=1` for plain output. Use `--json` separately from `--interactive`.
