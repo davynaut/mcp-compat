@@ -1,3 +1,5 @@
 * text=auto eol=lf
 *.mcpb binary
 *.tgz binary
+*.png binary
+*.mp4 binary

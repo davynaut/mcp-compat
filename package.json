@@ -1,10 +1,10 @@
 {
   "name": "mcp-compat",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Check MCP bundles and smoke-test trusted stdio servers on Windows, macOS and Linux.",
   "type": "module",
   "bin": { "mcp-compat": "dist/cli.cjs" },
-  "files": ["dist/cli.cjs", "THIRD_PARTY.md", "examples/hello", "LICENSE"],
+  "files": ["dist/cli.cjs", "THIRD_PARTY.md", "examples/hello", "docs/guide.md", "docs/mark.svg", "LICENSE"],
   "engines": { "node": ">=22" },
   "scripts": {
     "build": "node scripts/build.js",

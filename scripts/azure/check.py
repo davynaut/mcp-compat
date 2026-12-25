@@ -98,18 +98,18 @@ def launch(root, env):
     return result
 
 
-def check(path, env, run=False):
-    cmd = [NODE, str(CLI), 'check', str(path), '--json']
+def check(path, env, report, run=False):
+    cmd = [NODE, str(CLI), 'check', str(path), '--json', '--report', str(report)]
     if run:
         cmd.extend(['--run', '--timeout', '45000'])
     proc = subprocess.run(cmd, env=env, text=True, stdout=subprocess.PIPE, timeout=75)
     data = json.loads(proc.stdout)
-    return {'exit': proc.returncode, 'protocol': data['protocol'],
+    return {'exit': proc.returncode, 'protocol': data['protocol'], 'durationMs': data['durationMs'],
             'toolCount': len(data['tools']) if data['tools'] is not None else None,
             'findings': [c['message'] for c in data['checks'] if c['status'] == 'fail']}
 
 
-def test(version, sha, tmp, env, emit):
+def test(version, sha, tmp, env, emit, output):
     url = f'https://github.com/microsoft/mcp/releases/download/Azure.Mcp.Server-{version}/{BUNDLE}'
     archive = tmp / BUNDLE
     target = tmp / 'unpacked'
@@ -122,7 +122,7 @@ def test(version, sha, tmp, env, emit):
         mode = (bundle.getinfo('server/azmcp').external_attr >> 16) & 0o777
     emit('verified', f'SHA-256 verified    /    ZIP mode {mode:04o}', mode=mode)
     emit('static', 'mcp-compat check Azure.Mcp.Server-linux-x64.mcpb', command=True)
-    detect = check(archive, env)
+    detect = check(archive, env, output / f'{version}-archive.html')
     for finding in detect['findings']:
         emit('finding', finding)
     subprocess.run([NODE, str(UNPACK), 'unpack', str(archive), str(target)], env=env,
@@ -148,7 +148,7 @@ def test(version, sha, tmp, env, emit):
     emit('after', f"initialize    /    MCP {changed.get('protocol', 'unconfirmed')}    /    "
          f"tools/list    {changed.get('firstPageTools', 'unconfirmed')} on first page", result=changed)
     emit('check', 'mcp-compat check unpacked --run --timeout 45000', command=True)
-    runtime = check(target, env, True)
+    runtime = check(target, env, output / f'{version}-runtime.html', True)
     emit('runtime', f"Exit {runtime['exit']}    /    MCP {runtime['protocol']}    /    "
          f"{runtime['toolCount']} tools discovered", result=runtime)
     return {'version': version, 'url': url, 'sha256': sha, 'zipMode': f'{mode:04o}',
@@ -161,7 +161,7 @@ def test(version, sha, tmp, env, emit):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path)
-    parser.add_argument('--record', action='store_true', help='Capture a live test panel on a dedicated X11 display')
+    parser.add_argument('--record', action='store_true', help='Repeat the checks in a recorded X11 terminal')
     args = parser.parse_args()
     if sys.platform != 'linux' or platform.machine() != 'x86_64' or not NODE or not UNPACK.exists():
         sys.exit('Use an isolated Linux x64 runner with Node 24 and npm ci --ignore-scripts.')
@@ -176,41 +176,39 @@ def main():
         'mcpb': json.loads((UNPACK.parents[2] / 'package.json').read_text())['version'],
         'commit': os.getenv('GITHUB_SHA'), 'runId': os.getenv('GITHUB_RUN_ID'), 'tests': [],
     }
-    panel = None
-    if args.record:
-        from panel import Panel
-        panel = Panel(output, summary, list(ARCHIVES))
-    with (output / 'transcript.txt').open('w', encoding='utf-8') as log, \
-         (output / 'terminal.cast').open('w', encoding='utf-8') as cast:
-        cast.write(json.dumps({'version': 2, 'width': 112, 'height': 38,
-                               'title': 'MCP Compat | Azure MCP on Linux'}) + '\n')
+    with tempfile.TemporaryDirectory() as folder, (output / 'probe.log').open('w', encoding='utf-8') as log:
+        root = Path(folder)
         def emit(stage, text, command=False, **data):
-            line = ('$ ' if command else '  ') + text
+            line = f'{time.monotonic() - started:7.3f}s  {stage:10}  {text}'
             print(line, flush=True)
             log.write(line + '\n')
-            cast.write(json.dumps([round(time.monotonic() - started, 3), 'o', line + '\r\n']) + '\n')
-            if panel:
-                panel.event(stage, text, command, data)
 
-        try:
-            emit('host', f"{summary['os']}    /    {summary['architecture']}    /    MCPB {summary['mcpb']}")
-            for version, sha in ARCHIVES.items():
-                with tempfile.TemporaryDirectory() as folder:
-                    tmp = Path(folder)
-                    env = {'PATH': os.environ['PATH'], 'HOME': folder, 'TMPDIR': folder,
-                           'LANG': 'C.UTF-8', 'DOTNET_CLI_TELEMETRY_OPTOUT': '1',
-                           'AZURE_MCP_COLLECT_TELEMETRY': 'false', 'AZURE_CORE_COLLECT_TELEMETRY': 'false'}
-                    summary['tests'].append(test(version, sha, tmp, env, emit))
-                    (output / 'linux.json').write_text(json.dumps(summary, indent=2) + '\n')
-            emit('done', 'Both tests finished. No Azure tools were invoked.')
-        finally:
-            if panel:
-                panel.close()
-    for item in summary['tests']:
-        if (item['original'].get('errno') != 13 or item['static']['exit'] != 1 or
-                item['runtime']['exit'] != 0 or not item['ownerExecute']['sameBinary'] or
-                not item['ownerExecute'].get('firstPageTools') or not item['runtime']['toolCount']):
-            sys.exit('The results differ from the reference run. Review linux.json.')
+        emit('host', f"{summary['os']}    /    {summary['architecture']}    /    MCPB {summary['mcpb']}")
+        for version, sha in ARCHIVES.items():
+            tmp = root / version
+            tmp.mkdir()
+            env = {'PATH': os.environ['PATH'], 'HOME': str(tmp), 'TMPDIR': str(tmp),
+                   'LANG': 'C.UTF-8', 'DOTNET_CLI_TELEMETRY_OPTOUT': '1',
+                   'AZURE_MCP_COLLECT_TELEMETRY': 'false', 'AZURE_CORE_COLLECT_TELEMETRY': 'false'}
+            item = test(version, sha, tmp, env, emit, output)
+            summary['tests'].append(item)
+            (output / 'linux.json').write_text(json.dumps(summary, indent=2) + '\n')
+            fixed = item['ownerExecute']
+            if (item['zipMode'] != '0644' or item['original']['mode'] != '0644' or
+                    item['original'].get('errno') != 13 or item['static']['exit'] != 1 or
+                    not any('linux command' in s and 'execute bit' in s for s in item['static']['findings']) or
+                    fixed['mode'] != '0744' or not fixed['sameBinary'] or fixed.get('hasMore', True) or
+                    not fixed.get('firstPageTools') or fixed['firstPageTools'] != item['runtime']['toolCount'] or
+                    item['runtime']['exit'] != 0):
+                sys.exit('The results differ from the reference run. Review linux.json.')
+            if args.record:
+                # Use a fresh extraction for the terminal. Never reuse the chmod'ed launcher.
+                subprocess.run([NODE, str(UNPACK), 'unpack', BUNDLE, 'bundle'], cwd=tmp, env=env,
+                               check=True, stdout=subprocess.DEVNULL, timeout=60)
+                (tmp / 'launcher.sha256').write_text(item['launcherSha256'] + '  bundle/server/azmcp\n')
+        if args.record:
+            from record import record
+            record(root, output, CLI, list(ARCHIVES))
 
 
 if __name__ == '__main__':

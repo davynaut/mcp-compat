@@ -30,7 +30,7 @@ try {
   const result = spawnSync(process.execPath, ['dist/cli.cjs', 'check', broken], { encoding: 'utf8' });
   assert.equal(result.status, 1, result.stdout);
   for (const os of ['linux', 'darwin']) {
-    assert.match(result.stdout, new RegExp(os + ' command: .*lacks the Unix owner execute bit'));
+    assert.match(result.stdout, new RegExp(os + '.*launch.sh.*owner execute bit'));
   }
   console.log('Expected failure for a direct launcher without the execute bit:');
   console.log(result.stdout);

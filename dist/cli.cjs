@@ -547,34 +547,34 @@ var require_yauzl = __commonJS({
     exports2.LocalFileHeader = LocalFileHeader;
     exports2.RandomAccessReader = RandomAccessReader;
     function openPromise2(path, options2) {
-      return new Promise((resolve2, reject) => {
+      return new Promise((resolve3, reject) => {
         open(path, { ...options2, lazyEntries: true }, function(err, zipfile) {
           if (err) return reject(err);
-          resolve2(zipfile);
+          resolve3(zipfile);
         });
       });
     }
     function fromFdPromise(fd, options2) {
-      return new Promise((resolve2, reject) => {
+      return new Promise((resolve3, reject) => {
         fromFd(fd, { ...options2, lazyEntries: true }, function(err, zipfile) {
           if (err) return reject(err);
-          resolve2(zipfile);
+          resolve3(zipfile);
         });
       });
     }
     function fromBufferPromise(buffer, options2) {
-      return new Promise((resolve2, reject) => {
+      return new Promise((resolve3, reject) => {
         fromBuffer(buffer, { ...options2, lazyEntries: true }, function(err, zipfile) {
           if (err) return reject(err);
-          resolve2(zipfile);
+          resolve3(zipfile);
         });
       });
     }
     function fromRandomAccessReaderPromise(reader, totalSize, options2) {
-      return new Promise((resolve2, reject) => {
+      return new Promise((resolve3, reject) => {
         fromRandomAccessReader(reader, totalSize, { ...options2, lazyEntries: true }, function(err, zipfile) {
           if (err) return reject(err);
-          resolve2(zipfile);
+          resolve3(zipfile);
         });
       });
     }
@@ -858,15 +858,15 @@ var require_yauzl = __commonJS({
         if (self.autoClose) self.close();
       }
       function onEntry(entry) {
-        let { resolve: resolve2 } = pendingResolveReject;
+        let { resolve: resolve3 } = pendingResolveReject;
         pendingResolveReject = null;
-        resolve2({ value: entry });
+        resolve3({ value: entry });
       }
       function onEnd() {
-        let { resolve: resolve2 } = pendingResolveReject;
+        let { resolve: resolve3 } = pendingResolveReject;
         pendingResolveReject = null;
         cleanup();
-        resolve2({ done: true });
+        resolve3({ done: true });
       }
       function onError(err) {
         let { reject } = pendingResolveReject;
@@ -879,9 +879,9 @@ var require_yauzl = __commonJS({
           return this;
         },
         next() {
-          const promise = new Promise((resolve2, reject) => {
+          const promise = new Promise((resolve3, reject) => {
             if (pendingResolveReject != null) throw new Error("next() called before previous Promise was resolved.");
-            pendingResolveReject = { resolve: resolve2, reject };
+            pendingResolveReject = { resolve: resolve3, reject };
           });
           self.readEntry();
           return promise;
@@ -1070,26 +1070,26 @@ var require_yauzl = __commonJS({
       });
     };
     ZipFile.prototype.openReadStreamPromise = function(entry, options2) {
-      return new Promise((resolve2, reject) => {
+      return new Promise((resolve3, reject) => {
         this.openReadStream(entry, options2, function(err, readStream) {
           if (err) return reject(err);
-          resolve2(readStream);
+          resolve3(readStream);
         });
       });
     };
     ZipFile.prototype.openReadStreamLowLevelPromise = function(fileDataStart, compressedSize, relativeStart, relativeEnd, decompress, uncompressedSize) {
-      return new Promise((resolve2, reject) => {
+      return new Promise((resolve3, reject) => {
         this.openReadStream(fileDataStart, compressedSize, relativeStart, relativeEnd, decompress, uncompressedSize, function(err, readStream) {
           if (err) return reject(err);
-          resolve2(readStream);
+          resolve3(readStream);
         });
       });
     };
     ZipFile.prototype.readLocalFileHeaderPromise = function(entry, options2) {
-      return new Promise((resolve2, reject) => {
+      return new Promise((resolve3, reject) => {
         this.readLocalFileHeader(entry, options2, function(err, localFileHeader) {
           if (err) return reject(err);
-          resolve2(localFileHeader);
+          resolve3(localFileHeader);
         });
       });
     };
@@ -1384,7 +1384,7 @@ __export(cli_exports, {
 });
 module.exports = __toCommonJS(cli_exports);
 var import_node_util = require("node:util");
-var import_promises4 = require("node:fs/promises");
+var import_promises5 = require("node:fs/promises");
 var import_node_perf_hooks = require("node:perf_hooks");
 
 // src/bundle.js
@@ -1591,8 +1591,8 @@ var ZodError = class _ZodError extends Error {
           let i = 0;
           while (i < issue.path.length) {
             const el = issue.path[i];
-            const terminal = i === issue.path.length - 1;
-            if (!terminal) {
+            const terminal2 = i === issue.path.length - 1;
+            if (!terminal2) {
               curr[el] = curr[el] || { _errors: [] };
             } else {
               curr[el] = curr[el] || { _errors: [] };
@@ -5771,12 +5771,17 @@ function checkFiles(bundle) {
   const platforms = manifest.compatibility?.platforms ?? targets;
   const warnings = [];
   const errors = [];
+  const permissions = /* @__PURE__ */ new Map();
   function inspect(path, label, executable) {
     path = path.replace(/^\$\{__dirname\}[\\/]/, "").replaceAll("\\", "/").replace(/^\.\//, "");
     if (!portablePath(path) || !entries.has(path)) {
       errors.push(`${label}: missing file "${path}". Check spelling, case and pack exclusions.`);
     } else if (executable && (bundle.archive || process.platform !== "win32") && !(entries.get(path) & 64)) {
-      errors.push(`${label}: "${path}" lacks the Unix owner execute bit. Pack with executable permissions.`);
+      const issue = `${label}: "${path}" lacks the Unix owner execute bit. Pack with executable permissions.`;
+      errors.push(issue);
+      const bits = entries.get(path) & 4095;
+      const octal = (mode) => mode.toString(8).padStart(4, "0");
+      if (entries.get(path)) permissions.set(issue, { path, actual: octal(bits), suggested: octal(bits | 64) });
     }
   }
   inspect(server.entry_point, "server.entry_point", false);
@@ -5800,7 +5805,7 @@ function checkFiles(bundle) {
   if (!bundle.archive && process.platform === "win32" && platforms.some((os) => os !== "win32")) {
     warnings.push("Check the packed archive to verify Unix permissions on Windows.");
   }
-  return { errors: [...new Set(errors)], warnings, platforms };
+  return { errors: [...new Set(errors)], warnings, platforms, permissions };
 }
 
 // src/protocol.js
@@ -5812,11 +5817,11 @@ var import_node_path2 = require("node:path");
 // package.json
 var package_default = {
   name: "mcp-compat",
-  version: "0.1.0",
+  version: "0.2.0",
   description: "Check MCP bundles and smoke-test trusted stdio servers on Windows, macOS and Linux.",
   type: "module",
   bin: { "mcp-compat": "dist/cli.cjs" },
-  files: ["dist/cli.cjs", "THIRD_PARTY.md", "examples/hello", "LICENSE"],
+  files: ["dist/cli.cjs", "THIRD_PARTY.md", "examples/hello", "docs/guide.md", "docs/mark.svg", "LICENSE"],
   engines: { node: ">=22" },
   scripts: {
     build: "node scripts/build.js",
@@ -5941,7 +5946,7 @@ function connect(child) {
     if (failure) child.stdout.pause();
   });
   function request(method, params, ms) {
-    return new Promise((resolve2, reject) => {
+    return new Promise((resolve3, reject) => {
       if (failure) return reject(failure);
       if (ms <= 0) return reject(new Problem(`Timed out before ${method}. Increase --timeout.`));
       const id = ++seq;
@@ -5953,7 +5958,7 @@ function connect(child) {
         clearTimeout(timer);
         pending = void 0;
         if (error) reject(error);
-        else resolve2(value);
+        else resolve3(value);
       } };
       send({ id, method, params });
     });
@@ -6013,15 +6018,15 @@ async function listTools(rpc, version, remaining) {
 }
 async function stop(child) {
   if (child.pid && child.exitCode === null && child.signalCode === null) {
-    await new Promise((resolve2) => {
+    await new Promise((resolve3) => {
       const kill = setTimeout(() => {
         if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
       }, 300);
-      const limit = setTimeout(resolve2, 1e3);
+      const limit = setTimeout(resolve3, 1e3);
       child.once("close", () => {
         clearTimeout(kill);
         clearTimeout(limit);
-        resolve2();
+        resolve3();
       });
       child.stdin.end();
     });
@@ -6055,6 +6060,197 @@ async function probe(bundle, options2, report, onHandshake) {
   }
 }
 
+// src/terminal.js
+var import_node_path3 = require("node:path");
+var import_promises4 = require("node:readline/promises");
+var plain = (text) => String(text).replace(/[\x00-\x1f\x7f-\x9f\u2028-\u202e\u2066-\u2069]/g, " ").slice(0, 500);
+function presentation(path) {
+  return { name: plain((0, import_node_path3.basename)((0, import_node_path3.resolve)(path))), started: (/* @__PURE__ */ new Date()).toISOString(), events: /* @__PURE__ */ new Map() };
+}
+function detail(check2, report) {
+  if (check2.stage === "tools" && check2.status === "pass" && report.tools) {
+    const n = report.tools.length;
+    return `${n} tool${n === 1 ? "" : "s"} discovered`;
+  }
+  return check2.message;
+}
+function terminal(view, { color = false, live = false } = {}) {
+  const paint = (code, s) => color ? `\x1B[${code}m${s}\x1B[0m` : s;
+  const tone = { pass: 32, fail: 31, skip: 90, warn: 33 };
+  const time = (iso) => paint(90, iso.slice(11, 23) + "  ");
+  function header(report) {
+    const host2 = `${report.platform}/${report.arch}  ${report.mode}`;
+    return `${paint("1;34", "MCP Compat")} ${paint(90, report.version)}    ${view.name}    ${host2}`;
+  }
+  function row(c, report) {
+    const event = view.events.get(c);
+    const stamp = live ? time(event.at) : "";
+    let message = detail(c, report);
+    if (event.permission) {
+      const { path, actual, suggested } = event.permission;
+      message = `${c.message.split(" ")[0]}  ${plain(path)}  ${actual} -> ${suggested}  missing owner execute bit`;
+    }
+    return stamp + paint(tone[c.status], c.status.toUpperCase().padEnd(5)) + "  " + c.stage.padEnd(9) + message;
+  }
+  function footer(report) {
+    const verdict = report.ok ? "PASS" : "FAIL";
+    return paint(report.ok ? "1;32" : "1;31", verdict) + `  ${report.durationMs} ms` + (live ? "  " + view.started.slice(0, 10) + " UTC" : "");
+  }
+  if (live) {
+    return {
+      start: (report) => console.log(header(report)),
+      step: (check2, report) => console.log(row(check2, report)),
+      finish: (report) => console.log(footer(report))
+    };
+  }
+  return {
+    format: (report) => [
+      header(report),
+      ...report.checks.map((c) => row(c, report)),
+      footer(report)
+    ].join("\n")
+  };
+}
+async function inspectResult(view, report) {
+  if (!process.stdin.isTTY || !process.stdout.isTTY || process.env.CI) return;
+  const rl = (0, import_promises4.createInterface)({ input: process.stdin, output: process.stdout });
+  try {
+    for await (const line of promptLines(rl)) {
+      if (line === "" || line === "q") break;
+      if (line === "d") {
+        for (const c of report.checks) {
+          const event = view.events.get(c);
+          console.log(`${event.at}  ${c.stage}  ${detail(c, report)}`);
+          if (event.permission) console.log("  Restore the execute bit in the archive before distribution.");
+        }
+      } else if (line === "t") {
+        console.log(report.tools?.map(plain).join("\n") || "No tools listed.");
+      }
+    }
+  } finally {
+    rl.close();
+  }
+}
+async function* promptLines(rl) {
+  rl.setPrompt("d details   t tools   Enter quit  > ");
+  rl.prompt();
+  for await (const line of rl) {
+    yield line.trim().toLowerCase();
+    rl.prompt();
+  }
+}
+
+// docs/mark.svg
+var mark_default = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none" role="img" aria-label="MCP Compat">\n  <path stroke="#427bdb" stroke-width="3" stroke-linejoin="round" d="M10 4H4v24h6M22 4h6v24h-6"/>\n  <path stroke="#427bdb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m10 16 4 4 8-9"/>\n</svg>\n';
+
+// src/report.js
+var escape = (s) => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+var safe = (s) => escape(plain(s));
+var count = (report) => report.tools === null ? "\u2014" : String(report.tools.length);
+var host = (report) => `${report.platform}/${report.arch}`;
+var clock = (view, check2) => view.events.get(check2).at.slice(11, 23);
+function actionSummary(view, report) {
+  const status = report.ok ? "pass" : "fail";
+  const checks = report.checks.map((c) => `| ${clock(view, c)} | ${c.stage} | **${c.status}** |`);
+  const messages = report.checks.map((c) => {
+    const perm = view.events.get(c).permission;
+    return `${c.stage.padEnd(9)}${detail(c, report)}` + (perm ? `
+         ${perm.actual} -> ${perm.suggested} (add owner execute)` : "");
+  });
+  const text = escape(messages.join("\n").slice(0, 3e4));
+  return [
+    `### MCP Compat \xB7 ${status}`,
+    "",
+    `${host(report)} \xB7 ${report.mode} \xB7 ${report.durationMs} ms \xB7 MCP ${report.protocol ?? "\u2014"} \xB7 Tools ${count(report)}`,
+    "",
+    "| UTC | Check | Result |",
+    "| --- | --- | --- |",
+    ...checks.slice(0, 50),
+    ...checks.length > 50 ? ["", "See the job log for additional checks."] : [],
+    "",
+    `<details${report.ok ? "" : " open"}><summary>Diagnostics</summary>`,
+    "",
+    `<pre>${text}</pre>`,
+    "",
+    "</details>",
+    ""
+  ].join("\n");
+}
+var css = `
+:root{color-scheme:light dark;--paper:#fff;--ink:#192331;--dim:#556477;--line:#d7dfe9;--bg:#f5f7fa;--pass:#157044;--fail:#b2262e;--warn:#975207;--blue:#245dae}
+@media(prefers-color-scheme:dark){:root{--paper:#101419;--ink:#edf1f7;--dim:#a0acbd;--line:#323c48;--bg:#171e26;--pass:#67d397;--fail:#ff9188;--warn:#edbd70;--blue:#83b4ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+main{max-width:980px;padding:0 32px;margin:auto}
+header,footer,.heading,nav,header span{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.heading{justify-content:space-between}
+header{padding:24px 0;border-bottom:1px solid var(--line)}
+header strong{font-size:17px;letter-spacing:-.04em}
+header svg{width:27px;height:27px}
+code,time,.state,summary,li{font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+time,small,footer,dt,.skip{color:var(--dim);font-size:13px}
+h1{font-size:clamp(22px,4vw,32px);line-height:1.2;letter-spacing:-.04em;margin:0;overflow-wrap:anywhere;min-width:0}
+.heading{margin:40px 0 24px}
+h2{font-size:18px;letter-spacing:-.025em;margin:32px 0 12px}
+dl{margin:0;display:grid;grid-template-columns:repeat(5,1fr);gap:18px;background:var(--bg);padding:18px 20px;border-radius:5px}
+dd{margin:3px 0 0}
+.row{display:grid;grid-template-columns:128px 100px 84px 1fr;align-items:baseline;gap:8px;padding:14px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.row small{font-size:13px;font-family:system-ui,sans-serif}
+.state{font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.pass{color:var(--pass)}.fail{color:var(--fail)}.warn{color:var(--warn)}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+summary{color:var(--blue);cursor:pointer;font-weight:600}
+summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+p,li{overflow-wrap:anywhere}
+details p{margin:12px 0}
+ul{columns:2;list-style:none;padding:0}
+li{break-inside:avoid;padding:3px 0}
+footer{border-top:1px solid var(--line);margin:44px 0 24px;padding-top:16px}
+@media(max-width:760px){main{padding:0 18px}dl{grid-template-columns:1fr 1fr}.row{grid-template-columns:112px 1fr 60px}.row>div{grid-column:1/-1}.labels{display:none}ul{columns:1}}
+@media print{.row{break-inside:avoid}main{padding:0}}
+`;
+function htmlReport(view, report) {
+  const outcome = report.ok ? "pass" : "fail";
+  const fields = [
+    ["Host", host(report)],
+    ["Mode", report.mode],
+    ["Duration", report.durationMs + " ms"],
+    ["MCP revision", report.protocol ?? "\u2014"],
+    ["Tools", count(report)]
+  ];
+  const rows = report.checks.map((c) => `<div class="row" role="row">
+    <time role="cell">${clock(view, c)}</time><code role="cell">${c.stage}</code>
+    <span role="cell" class="state ${c.status}">${c.status}</span><div role="cell">${safe(detail(c, report))}</div>
+  </div>`);
+  const fixes = /* @__PURE__ */ new Map();
+  for (const { permission: p } of view.events.values()) if (p) fixes.set(p.path, p);
+  const modes = [...fixes.values()].map((p) => `<details open><summary>Launcher permissions</summary>
+    <p><code>${safe(p.path)}</code></p>
+    <p>Observed <code class="fail">${p.actual}</code> &nbsp; Suggested <code class="pass">${p.suggested}</code></p>
+    <p>Set the owner execute bit when packing the launcher. Recheck the new archive before distributing it.</p></details>`);
+  const tools = report.tools?.length ? `<details><summary>Discovered tools (${count(report)})</summary>
+    <ul>${report.tools.map((name) => `<li>${safe(name)}</li>`).join("")}</ul></details>` : "";
+  return `<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${safe(view.name)} \xB7 MCP Compat \xB7 ${outcome}</title><style>${css}</style></head>
+<body><main>
+<header><span>${mark_default}<strong>MCP Compat</strong><small>v${report.version}</small></span>
+<time>${view.started.slice(0, 19).replace("T", " ")} UTC</time></header>
+<div class="heading"><h1>${safe(view.name)}</h1><span class="state ${outcome}">${outcome}</span></div>
+<dl>${fields.map(([k, v]) => `<div><dt>${k}</dt><dd><code>${safe(v)}</code></dd></div>`).join("")}</dl>
+<h2>Checks</h2><section role="table" aria-label="Check results">
+<div class="row labels" role="row">${["Time (UTC)", "Stage", "Result", "Details"].map((label) => `<small role="columnheader">${label}</small>`).join("")}</div>
+${rows.join("\n")}</section>
+${modes.join("\n")}${tools}
+<details><summary>Run details</summary><p>${report.mode === "static" ? "Only the package was inspected. The server was not run." : "Runtime checks apply only to the host shown above. Tool discovery does not call tools."}</p>
+<p>Started <code>${view.started}</code></p></details>
+<footer><span>MCP Compat \xB7 Local report</span><span>${report.checks.length} check results</span></footer>
+</main></body></html>
+`;
+}
+
 // src/cli.js
 var usage = `MCP Compat ${package_default.version}  |  Test an MCP bundle on this machine
 
@@ -6066,6 +6262,8 @@ var usage = `MCP Compat ${package_default.version}  |  Test an MCP bundle on thi
   --protocol MODE       auto (default), modern, or legacy
   --timeout MS          Total handshake and tool budget, 10000 by default
   --json                Write a machine-readable report
+  --interactive         Stream checks with UTC times and inspect results in a TTY
+  --report FILE.html    Create a standalone HTML report without overwriting files
   --help, -h            Show this message
   --version, -v         Print the CLI version
 
@@ -6075,6 +6273,8 @@ function optionsFor(args) {
   const { values, positionals } = (0, import_node_util.parseArgs)({ args, allowPositionals: true, options: {
     run: { type: "boolean" },
     json: { type: "boolean" },
+    interactive: { type: "boolean" },
+    report: { type: "string" },
     "require-tool": { type: "string", multiple: true },
     config: { type: "string" },
     protocol: { type: "string" },
@@ -6084,6 +6284,10 @@ function optionsFor(args) {
     throw new Problem("Use mcp-compat check <bundle.mcpb | directory>.");
   }
   const timeout = Number(values.timeout ?? 1e4);
+  if (values.interactive && values.json) throw new Problem("Choose --interactive or --json.");
+  if (values.report !== void 0 && !/\.html?$/i.test(values.report)) {
+    throw new Problem("Use --report with a new .html file.");
+  }
   if (!Number.isSafeInteger(timeout) || timeout < 100 || timeout > 12e4) {
     throw new Problem("Timeout must be an integer between 100 and 120000 ms.");
   }
@@ -6098,12 +6302,14 @@ function optionsFor(args) {
     protocol,
     timeout,
     require: values["require-tool"] ?? [],
-    config: values.config
+    config: values.config,
+    interactive: values.interactive,
+    report: values.report,
+    json: values.json
   };
 }
-var plain = (text) => String(text).replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029]/g, " ").slice(0, 500);
 var explain = (error) => error instanceof Problem ? plain(error.message) : "Check failed unexpectedly. Check launch arguments and file permissions.";
-async function check(options2) {
+async function check(options2, view, live) {
   const start = import_node_perf_hooks.performance.now();
   const report = {
     ok: false,
@@ -6116,15 +6322,21 @@ async function check(options2) {
     checks: []
   };
   let stage = "bundle", bundle;
-  const add = (status, message) => report.checks.push({ stage, status, message: plain(message) });
+  live?.start(report);
+  const add = (status, message, permission) => {
+    const c = { stage, status, message: plain(message) };
+    report.checks.push(c);
+    view.events.set(c, { at: (/* @__PURE__ */ new Date()).toISOString(), permission });
+    live?.step(c, report);
+  };
   try {
     bundle = await openBundle(options2.path);
     add("pass", `MCPB ${bundle.version} \xB7 ${bundle.entries.size} files \xB7 ${bundle.manifest.server.type}`);
     stage = "files";
-    const { errors, warnings, platforms } = checkFiles(bundle);
+    const { errors, warnings, platforms, permissions } = checkFiles(bundle);
     for (const message of warnings) add("warn", message);
     if (errors.length) {
-      for (const message of errors.slice(0, 20)) add("fail", message);
+      for (const message of errors.slice(0, 20)) add("fail", message, permissions.get(message));
       return report;
     }
     add("pass", "Launch paths checked for " + platforms.join(", "));
@@ -6156,13 +6368,6 @@ async function check(options2) {
   }
   return report;
 }
-function lines(report) {
-  return [
-    `MCP Compat  ${report.platform}/${report.arch}  \xB7  ${report.mode}`,
-    ...report.checks.map((c) => `  ${c.status.toUpperCase().padEnd(5)} ${c.stage.padEnd(9)} ${c.message}`),
-    `${report.ok ? "PASS" : "FAIL"}  ${report.durationMs} ms`
-  ].join("\n");
-}
 async function runAction() {
   const input = (key) => process.env["INPUT_" + key.toUpperCase()]?.trim();
   try {
@@ -6173,10 +6378,12 @@ async function runAction() {
     for (const tool of (input("require-tools") ?? "").split(/[,\n]/)) {
       if (tool.trim()) args.push("--require-tool=" + tool.trim());
     }
-    const report = await check(optionsFor(args));
-    console.log(lines(report).replaceAll("##[", "# ["));
+    const options2 = optionsFor(args);
+    const view = presentation(options2.path);
+    const report = await check(options2, view);
+    console.log(terminal(view).format(report).replaceAll("##[", "# ["));
     const result2 = report.ok ? "pass" : "fail";
-    if (process.env.GITHUB_OUTPUT) await (0, import_promises4.appendFile)(
+    if (process.env.GITHUB_OUTPUT) await (0, import_promises5.appendFile)(
       process.env.GITHUB_OUTPUT,
       `result=${result2}
 protocol=${report.protocol ?? ""}
@@ -6184,11 +6391,7 @@ tool-count=${report.tools?.length ?? ""}
 `
     );
     if (process.env.GITHUB_STEP_SUMMARY) {
-      const safe = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-      await (0, import_promises4.appendFile)(process.env.GITHUB_STEP_SUMMARY, `### MCP Compat \xB7 ${result2}
-
-<pre>${safe(lines(report))}</pre>
-`);
+      await (0, import_promises5.appendFile)(process.env.GITHUB_STEP_SUMMARY, actionSummary(view, report));
     }
     process.exitCode = report.ok ? 0 : 1;
   } catch (error) {
@@ -6209,8 +6412,27 @@ async function main(args) {
     process.exitCode = 2;
     return;
   }
-  const report = await check(options2);
-  console.log(args.includes("--json") ? JSON.stringify(report, null, 2) : lines(report));
+  const view = presentation(options2.path);
+  const color = process.stdout.isTTY && process.env.TERM !== "dumb" && !("NO_COLOR" in process.env);
+  const display = terminal(view, { color, live: options2.interactive });
+  const report = await check(options2, view, options2.interactive ? display : void 0);
+  if (options2.report) {
+    try {
+      await (0, import_promises5.writeFile)(options2.report, htmlReport(view, report), { flag: "wx", mode: 384 });
+    } catch (error) {
+      const message = error.code === "EEXIST" ? "Report already exists. Choose a new filename." : "Could not write report. Check the directory and permissions.";
+      if (options2.json) console.log(JSON.stringify({ ok: false, error: message, report }));
+      else console.error("MCP Compat: " + message);
+      process.exitCode = 2;
+      return;
+    }
+  }
+  if (options2.interactive) {
+    display.finish(report);
+    await inspectResult(view, report);
+  } else {
+    console.log(options2.json ? JSON.stringify(report, null, 2) : display.format(report));
+  }
   process.exitCode = report.ok ? 0 : 1;
 }
 if (require.main === module) main(process.argv.slice(2));

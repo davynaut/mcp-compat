@@ -4,6 +4,7 @@ import { chmod, readFile, writeFile } from 'node:fs/promises';
 const result = await build({
   entryPoints: ['src/cli.js'], platform: 'node', format: 'cjs', bundle: true,
   target: 'node22', outfile: 'dist/cli.cjs', metafile: true,
+  loader: { '.svg': 'text' },
   banner: { js: '#!/usr/bin/env node' }, legalComments: 'inline',
 });
 await chmod('dist/cli.cjs', 0o755);

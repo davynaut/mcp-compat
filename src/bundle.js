@@ -124,12 +124,17 @@ export function checkFiles(bundle) {
   const platforms = manifest.compatibility?.platforms ?? targets;
   const warnings = [];
   const errors = [];
+  const permissions = new Map();
   function inspect(path, label, executable) {
     path = path.replace(/^\$\{__dirname\}[\\/]/, '').replaceAll('\\', '/').replace(/^\.\//, '');
     if (!portablePath(path) || !entries.has(path)) {
       errors.push(`${label}: missing file "${path}". Check spelling, case and pack exclusions.`);
     } else if (executable && (bundle.archive || process.platform !== 'win32') && !(entries.get(path) & 0o100)) {
-      errors.push(`${label}: "${path}" lacks the Unix owner execute bit. Pack with executable permissions.`);
+      const issue = `${label}: "${path}" lacks the Unix owner execute bit. Pack with executable permissions.`;
+      errors.push(issue);
+      const bits = entries.get(path) & 0o7777;
+      const octal = mode => mode.toString(8).padStart(4, '0');
+      if (entries.get(path)) permissions.set(issue, { path, actual: octal(bits), suggested: octal(bits | 0o100) });
     }
   }
   inspect(server.entry_point, 'server.entry_point', false);
@@ -155,5 +160,5 @@ export function checkFiles(bundle) {
   if (!bundle.archive && process.platform === 'win32' && platforms.some(os => os !== 'win32')) {
     warnings.push('Check the packed archive to verify Unix permissions on Windows.');
   }
-  return { errors: [...new Set(errors)], warnings, platforms };
+  return { errors: [...new Set(errors)], warnings, platforms, permissions };
 }

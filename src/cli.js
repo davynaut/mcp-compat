@@ -1,8 +1,10 @@
 import { parseArgs } from 'node:util';
-import { appendFile } from 'node:fs/promises';
+import { appendFile, writeFile } from 'node:fs/promises';
 import { performance } from 'node:perf_hooks';
 import { checkFiles, openBundle, Problem } from './bundle.js';
 import { probe } from './protocol.js';
+import { plain, presentation, terminal, inspectResult } from './terminal.js';
+import { htmlReport, actionSummary } from './report.js';
 import pkg from '../package.json' with { type: 'json' };
 
 const usage = `MCP Compat ${pkg.version}  |  Test an MCP bundle on this machine
@@ -15,6 +17,8 @@ const usage = `MCP Compat ${pkg.version}  |  Test an MCP bundle on this machine
   --protocol MODE       auto (default), modern, or legacy
   --timeout MS          Total handshake and tool budget, 10000 by default
   --json                Write a machine-readable report
+  --interactive         Stream checks with UTC times and inspect results in a TTY
+  --report FILE.html    Create a standalone HTML report without overwriting files
   --help, -h            Show this message
   --version, -v         Print the CLI version
 
@@ -24,6 +28,7 @@ const usage = `MCP Compat ${pkg.version}  |  Test an MCP bundle on this machine
 function optionsFor(args) {
   const { values, positionals } = parseArgs({ args, allowPositionals: true, options: {
     run: { type: 'boolean' }, json: { type: 'boolean' },
+    interactive: { type: 'boolean' }, report: { type: 'string' },
     'require-tool': { type: 'string', multiple: true }, config: { type: 'string' },
     protocol: { type: 'string' }, timeout: { type: 'string' }
   } });
@@ -31,6 +36,10 @@ function optionsFor(args) {
     throw new Problem('Use mcp-compat check <bundle.mcpb | directory>.');
   }
   const timeout = Number(values.timeout ?? 10000);
+  if (values.interactive && values.json) throw new Problem('Choose --interactive or --json.');
+  if (values.report !== undefined && !/\.html?$/i.test(values.report)) {
+    throw new Problem('Use --report with a new .html file.');
+  }
   if (!Number.isSafeInteger(timeout) || timeout < 100 || timeout > 120000) {
     throw new Problem('Timeout must be an integer between 100 and 120000 ms.');
   }
@@ -40,26 +49,32 @@ function optionsFor(args) {
     throw new Problem('Config, tool requirements and protocol selection require --run.');
   }
   return { path: positionals[1], run: Boolean(values.run), protocol, timeout,
-    require: values['require-tool'] ?? [], config: values.config };
+    require: values['require-tool'] ?? [], config: values.config,
+    interactive: values.interactive, report: values.report, json: values.json };
 }
 
-const plain = text => String(text).replace(/[\x00-\x1f\x7f-\x9f\u2028\u2029]/g, ' ').slice(0, 500);
 const explain = error => error instanceof Problem ? plain(error.message) : 'Check failed unexpectedly. Check launch arguments and file permissions.';
 
-async function check(options) {
+async function check(options, view, live) {
   const start = performance.now();
   const report = { ok: false, platform: process.platform, arch: process.arch, version: pkg.version,
     mode: options.run ? 'run' : 'static', protocol: null, tools: null, checks: [] };
   let stage = 'bundle', bundle;
-  const add = (status, message) => report.checks.push({ stage, status, message: plain(message) });
+  live?.start(report);
+  const add = (status, message, permission) => {
+    const c = { stage, status, message: plain(message) };
+    report.checks.push(c);
+    view.events.set(c, { at: new Date().toISOString(), permission });
+    live?.step(c, report);
+  };
   try {
     bundle = await openBundle(options.path);
     add('pass', `MCPB ${bundle.version} · ${bundle.entries.size} files · ${bundle.manifest.server.type}`);
     stage = 'files';
-    const { errors, warnings, platforms } = checkFiles(bundle);
+    const { errors, warnings, platforms, permissions } = checkFiles(bundle);
     for (const message of warnings) add('warn', message);
     if (errors.length) {
-      for (const message of errors.slice(0, 20)) add('fail', message);
+      for (const message of errors.slice(0, 20)) add('fail', message, permissions.get(message));
       return report;
     }
     add('pass', 'Launch paths checked for ' + platforms.join(', '));
@@ -87,12 +102,6 @@ async function check(options) {
   return report;
 }
 
-function lines(report) {
-  return [`MCP Compat  ${report.platform}/${report.arch}  ·  ${report.mode}`,
-    ...report.checks.map(c => `  ${c.status.toUpperCase().padEnd(5)} ${c.stage.padEnd(9)} ${c.message}`),
-    `${report.ok ? 'PASS' : 'FAIL'}  ${report.durationMs} ms`].join('\n');
-}
-
 export async function runAction() {
   const input = key => process.env['INPUT_' + key.toUpperCase()]?.trim();
   try {
@@ -103,14 +112,15 @@ export async function runAction() {
     for (const tool of (input('require-tools') ?? '').split(/[,\n]/)) {
       if (tool.trim()) args.push('--require-tool=' + tool.trim());
     }
-    const report = await check(optionsFor(args));
-    console.log(lines(report).replaceAll('##[', '# ['));
+    const options = optionsFor(args);
+    const view = presentation(options.path);
+    const report = await check(options, view);
+    console.log(terminal(view).format(report).replaceAll('##[', '# ['));
     const result = report.ok ? 'pass' : 'fail';
     if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT,
       `result=${result}\nprotocol=${report.protocol ?? ''}\ntool-count=${report.tools?.length ?? ''}\n`);
     if (process.env.GITHUB_STEP_SUMMARY) {
-      const safe = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-      await appendFile(process.env.GITHUB_STEP_SUMMARY, `### MCP Compat · ${result}\n\n<pre>${safe(lines(report))}</pre>\n`);
+      await appendFile(process.env.GITHUB_STEP_SUMMARY, actionSummary(view, report));
     }
     process.exitCode = report.ok ? 0 : 1;
   } catch (error) {
@@ -131,8 +141,28 @@ async function main(args) {
     process.exitCode = 2;
     return;
   }
-  const report = await check(options);
-  console.log(args.includes('--json') ? JSON.stringify(report, null, 2) : lines(report));
+  const view = presentation(options.path);
+  const color = process.stdout.isTTY && process.env.TERM !== 'dumb' && !('NO_COLOR' in process.env);
+  const display = terminal(view, { color, live: options.interactive });
+  const report = await check(options, view, options.interactive ? display : undefined);
+  if (options.report) {
+    try {
+      await writeFile(options.report, htmlReport(view, report), { flag: 'wx', mode: 0o600 });
+    } catch (error) {
+      const message = error.code === 'EEXIST' ? 'Report already exists. Choose a new filename.' :
+        'Could not write report. Check the directory and permissions.';
+      if (options.json) console.log(JSON.stringify({ ok: false, error: message, report }));
+      else console.error('MCP Compat: ' + message);
+      process.exitCode = 2;
+      return;
+    }
+  }
+  if (options.interactive) {
+    display.finish(report);
+    await inspectResult(view, report);
+  } else {
+    console.log(options.json ? JSON.stringify(report, null, 2) : display.format(report));
+  }
   process.exitCode = report.ok ? 0 : 1;
 }
 
