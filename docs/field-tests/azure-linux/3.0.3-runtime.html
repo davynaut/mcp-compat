@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>unpacked · MCP Compat · pass</title><style>
+:root{color-scheme:light dark;--paper:#fff;--ink:#192331;--dim:#556477;--line:#d7dfe9;--bg:#f5f7fa;--pass:#157044;--fail:#b2262e;--warn:#975207;--blue:#245dae}
+@media(prefers-color-scheme:dark){:root{--paper:#101419;--ink:#edf1f7;--dim:#a0acbd;--line:#323c48;--bg:#171e26;--pass:#67d397;--fail:#ff9188;--warn:#edbd70;--blue:#83b4ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+main{max-width:980px;padding:0 32px;margin:auto}
+header,footer,.heading,nav,header span{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.heading{justify-content:space-between}
+header{padding:24px 0;border-bottom:1px solid var(--line)}
+header strong{font-size:17px;letter-spacing:-.04em}
+header svg{width:27px;height:27px}
+code,time,.state,summary,li{font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+time,small,footer,dt,.skip{color:var(--dim);font-size:13px}
+h1{font-size:clamp(22px,4vw,32px);line-height:1.2;letter-spacing:-.04em;margin:0;overflow-wrap:anywhere;min-width:0}
+.heading{margin:40px 0 24px}
+h2{font-size:18px;letter-spacing:-.025em;margin:32px 0 12px}
+dl{margin:0;display:grid;grid-template-columns:repeat(5,1fr);gap:18px;background:var(--bg);padding:18px 20px;border-radius:5px}
+dd{margin:3px 0 0}
+.row{display:grid;grid-template-columns:128px 100px 84px 1fr;align-items:baseline;gap:8px;padding:14px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.row small{font-size:13px;font-family:system-ui,sans-serif}
+.state{font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.pass{color:var(--pass)}.fail{color:var(--fail)}.warn{color:var(--warn)}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+summary{color:var(--blue);cursor:pointer;font-weight:600}
+summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+p,li{overflow-wrap:anywhere}
+details p{margin:12px 0}
+ul{columns:2;list-style:none;padding:0}
+li{break-inside:avoid;padding:3px 0}
+footer{border-top:1px solid var(--line);margin:44px 0 24px;padding-top:16px}
+@media(max-width:760px){main{padding:0 18px}dl{grid-template-columns:1fr 1fr}.row{grid-template-columns:112px 1fr 60px}.row>div{grid-column:1/-1}.labels{display:none}ul{columns:1}}
+@media print{.row{break-inside:avoid}main{padding:0}}
+</style></head>
+<body><main>
+<header><span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none" role="img" aria-label="MCP Compat">
+  <path stroke="#427bdb" stroke-width="3" stroke-linejoin="round" d="M10 4H4v24h6M22 4h6v24h-6"/>
+  <path stroke="#427bdb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m10 16 4 4 8-9"/>
+</svg>
+<strong>MCP Compat</strong><small>v0.2.0</small></span>
+<time>2026-12-25 14:54:00 UTC</time></header>
+<div class="heading"><h1>unpacked</h1><span class="state pass">pass</span></div>
+<dl><div><dt>Host</dt><dd><code>linux/x64</code></dd></div><div><dt>Mode</dt><dd><code>run</code></dd></div><div><dt>Duration</dt><dd><code>1318 ms</code></dd></div><div><dt>MCP revision</dt><dd><code>2026-07-28</code></dd></div><div><dt>Tools</dt><dd><code>69</code></dd></div></dl>
+<h2>Checks</h2><section role="table" aria-label="Check results">
+<div class="row labels" role="row"><small role="columnheader">Time (UTC)</small><small role="columnheader">Stage</small><small role="columnheader">Result</small><small role="columnheader">Details</small></div>
+<div class="row" role="row">
+    <time role="cell">14:54:00.799</time><code role="cell">bundle</code>
+    <span role="cell" class="state pass">pass</span><div role="cell">MCPB 0.3 · 133 files · binary</div>
+  </div>
+<div class="row" role="row">
+    <time role="cell">14:54:00.799</time><code role="cell">files</code>
+    <span role="cell" class="state pass">pass</span><div role="cell">Launch paths checked for darwin, win32, linux</div>
+  </div>
+<div class="row" role="row">
+    <time role="cell">14:54:01.757</time><code role="cell">runtime</code>
+    <span role="cell" class="state pass">pass</span><div role="cell">Negotiated MCP 2026-07-28 on linux/x64</div>
+  </div>
+<div class="row" role="row">
+    <time role="cell">14:54:02.108</time><code role="cell">tools</code>
+    <span role="cell" class="state pass">pass</span><div role="cell">69 tools discovered</div>
+  </div></section>
+<details><summary>Discovered tools (69)</summary>
+    <ul><li>acr</li><li>advisor</li><li>aks</li><li>appconfig</li><li>applens</li><li>applicationinsights</li><li>appservice</li><li>arm</li><li>azd</li><li>azurebackup</li><li>azuremigrate</li><li>azureterraform</li><li>azureterraformbestpractices</li><li>bicepschema</li><li>cloudarchitect</li><li>communication</li><li>compute</li><li>confidentialledger</li><li>containerapps</li><li>cosmos</li><li>datadog</li><li>deploy</li><li>deviceregistry</li><li>documentation</li><li>eventgrid</li><li>eventhubs</li><li>extension_cli_generate</li><li>extension_cli_install</li><li>fileshares</li><li>foundry</li><li>foundryextensions</li><li>functionapp</li><li>functions</li><li>get_azure_bestpractices</li><li>grafana</li><li>group_list</li><li>group_resource_list</li><li>insights</li><li>iothub</li><li>iotoperations</li><li>keyvault</li><li>kusto</li><li>loadtesting</li><li>managedlustre</li><li>marketplace</li><li>monitor</li><li>mysql</li><li>optimization</li><li>policy</li><li>postgres</li><li>pricing</li><li>quota</li><li>redis</li><li>resiliency</li><li>resourcehealth</li><li>role</li><li>search</li><li>servicebus</li><li>servicefabric</li><li>signalr</li><li>speech</li><li>sql</li><li>sreagent</li><li>storage</li><li>storagesync</li><li>subscription_list</li><li>virtualdesktop</li><li>wellarchitectedframework</li><li>workbooks</li></ul></details>
+<details><summary>Run details</summary><p>Runtime checks apply only to the host shown above. Tool discovery does not call tools.</p>
+<p>Started <code>2026-12-25T14:54:00.790Z</code></p></details>
+<footer><span>MCP Compat · Local report</span><span>4 check results</span></footer>
+</main></body></html>

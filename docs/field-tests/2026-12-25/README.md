@@ -1,6 +1,6 @@
 # Azure MCP on Linux and the Windows field tests
 
-25 December 2026 · [MCP Compat v0.1.0](https://github.com/flaterth/mcp-compat/releases/tag/v0.1.0)
+[New terminal recording and Linux reports](../azure-linux/) · 25 December 2026 · [MCP Compat v0.1.0](https://github.com/flaterth/mcp-compat/releases/tag/v0.1.0)
 
 **Both Microsoft Azure MCP Linux x64 bundles failed to launch as unpacked.** After adding only the owner's execute bit, the same files started and responded to MCP discovery. We reproduced this twice on clean Ubuntu runners.
 
@@ -24,16 +24,9 @@ Both runs used the official `@anthropic-ai/mcpb` 2.1.2 unpacker. The recorded ru
 
 **Scope.** This reproduces a packaging problem in these two Linux x64 artifacts with this unpacker. A client that restores execute permissions itself may behave differently. No Azure account, subscription operation or tool invocation was involved. We did not test other Azure releases or launch its macOS or Windows binaries.
 
-### Repeat the check
+### Reproduction
 
-Use the [Azure MCP on Linux workflow](https://github.com/flaterth/mcp-compat/actions/workflows/azure-linux.yml) or a disposable Ubuntu x64 environment with Python 3.11+, Node 24, curl and npm. The [test script](../../../scripts/azure/check.py) downloads and executes the two pinned Microsoft binaries. Review the [workflow](../../../.github/workflows/azure-linux.yml) and the script before running them without credentials.
-
-~~~sh
-npm ci --ignore-scripts
-python3 scripts/azure/check.py reports/azure
-~~~
-
-The unrecorded command writes JSON, a terminal transcript and an asciinema v2 event stream. The workflow also records the live [test display](../../../scripts/azure/panel.py) with FFmpeg on a dedicated X11 screen. Commands are shown in readable shorthand. The display pauses between steps so the recording is readable. Video duration is not a benchmark.
+The [v0.1.0 recording script](https://github.com/flaterth/mcp-compat/blob/457a5fd9481ab99462c3860e5eecf789d110d3b2/scripts/azure/panel.py) showed the checks in a dedicated display with abbreviated commands and pauses. For a new run using the CLI in a real terminal, follow the [current instructions](../azure-linux/#reproduce).
 
 ## Original Windows survey
 

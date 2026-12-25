@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Azure.Mcp.Server-linux-x64.mcpb · MCP Compat · fail</title><style>
+:root{color-scheme:light dark;--paper:#fff;--ink:#192331;--dim:#556477;--line:#d7dfe9;--bg:#f5f7fa;--pass:#157044;--fail:#b2262e;--warn:#975207;--blue:#245dae}
+@media(prefers-color-scheme:dark){:root{--paper:#101419;--ink:#edf1f7;--dim:#a0acbd;--line:#323c48;--bg:#171e26;--pass:#67d397;--fail:#ff9188;--warn:#edbd70;--blue:#83b4ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 system-ui,sans-serif}
+main{max-width:980px;padding:0 32px;margin:auto}
+header,footer,.heading,nav,header span{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.heading{justify-content:space-between}
+header{padding:24px 0;border-bottom:1px solid var(--line)}
+header strong{font-size:17px;letter-spacing:-.04em}
+header svg{width:27px;height:27px}
+code,time,.state,summary,li{font:14px/1.65 ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",monospace}
+time,small,footer,dt,.skip{color:var(--dim);font-size:13px}
+h1{font-size:clamp(22px,4vw,32px);line-height:1.2;letter-spacing:-.04em;margin:0;overflow-wrap:anywhere;min-width:0}
+.heading{margin:40px 0 24px}
+h2{font-size:18px;letter-spacing:-.025em;margin:32px 0 12px}
+dl{margin:0;display:grid;grid-template-columns:repeat(5,1fr);gap:18px;background:var(--bg);padding:18px 20px;border-radius:5px}
+dd{margin:3px 0 0}
+.row{display:grid;grid-template-columns:128px 100px 84px 1fr;align-items:baseline;gap:8px;padding:14px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.row small{font-size:13px;font-family:system-ui,sans-serif}
+.state{font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.pass{color:var(--pass)}.fail{color:var(--fail)}.warn{color:var(--warn)}
+details{border-bottom:1px solid var(--line);padding:12px 0}
+summary{color:var(--blue);cursor:pointer;font-weight:600}
+summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+p,li{overflow-wrap:anywhere}
+details p{margin:12px 0}
+ul{columns:2;list-style:none;padding:0}
+li{break-inside:avoid;padding:3px 0}
+footer{border-top:1px solid var(--line);margin:44px 0 24px;padding-top:16px}
+@media(max-width:760px){main{padding:0 18px}dl{grid-template-columns:1fr 1fr}.row{grid-template-columns:112px 1fr 60px}.row>div{grid-column:1/-1}.labels{display:none}ul{columns:1}}
+@media print{.row{break-inside:avoid}main{padding:0}}
+</style></head>
+<body><main>
+<header><span><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" width="32" height="32" fill="none" role="img" aria-label="MCP Compat">
+  <path stroke="#427bdb" stroke-width="3" stroke-linejoin="round" d="M10 4H4v24h6M22 4h6v24h-6"/>
+  <path stroke="#427bdb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="m10 16 4 4 8-9"/>
+</svg>
+<strong>MCP Compat</strong><small>v0.2.0</small></span>
+<time>2026-12-25 14:53:57 UTC</time></header>
+<div class="heading"><h1>Azure.Mcp.Server-linux-x64.mcpb</h1><span class="state fail">fail</span></div>
+<dl><div><dt>Host</dt><dd><code>linux/x64</code></dd></div><div><dt>Mode</dt><dd><code>static</code></dd></div><div><dt>Duration</dt><dd><code>769 ms</code></dd></div><div><dt>MCP revision</dt><dd><code>—</code></dd></div><div><dt>Tools</dt><dd><code>—</code></dd></div></dl>
+<h2>Checks</h2><section role="table" aria-label="Check results">
+<div class="row labels" role="row"><small role="columnheader">Time (UTC)</small><small role="columnheader">Stage</small><small role="columnheader">Result</small><small role="columnheader">Details</small></div>
+<div class="row" role="row">
+    <time role="cell">14:53:57.776</time><code role="cell">bundle</code>
+    <span role="cell" class="state pass">pass</span><div role="cell">MCPB 0.3 · 133 files · binary</div>
+  </div>
+<div class="row" role="row">
+    <time role="cell">14:53:57.776</time><code role="cell">files</code>
+    <span role="cell" class="state fail">fail</span><div role="cell">darwin command: "server/azmcp" lacks the Unix owner execute bit. Pack with executable permissions.</div>
+  </div>
+<div class="row" role="row">
+    <time role="cell">14:53:57.776</time><code role="cell">files</code>
+    <span role="cell" class="state fail">fail</span><div role="cell">linux command: "server/azmcp" lacks the Unix owner execute bit. Pack with executable permissions.</div>
+  </div></section>
+<details open><summary>Launcher permissions</summary>
+    <p><code>server/azmcp</code></p>
+    <p>Observed <code class="fail">0644</code> &nbsp; Suggested <code class="pass">0744</code></p>
+    <p>Set the owner execute bit when packing the launcher. Recheck the new archive before distributing it.</p></details>
+<details><summary>Run details</summary><p>Only the package was inspected. The server was not run.</p>
+<p>Started <code>2026-12-25T14:53:57.016Z</code></p></details>
+<footer><span>MCP Compat · Local report</span><span>3 check results</span></footer>
+</main></body></html>

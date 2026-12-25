@@ -1,0 +1,70 @@
+Azure MCP Server  3.0.3    Ubuntu 24.04.5 LTS  x86_64    2026-12-25 14:54:11 UTC
+
+$ mcp-compat check Azure.Mcp.Server-linux-x64.mcpb --interactive
+MCP Compat 0.2.0    Azure.Mcp.Server-linux-x64.mcpb    linux/x64  static
+14:54:12.678  PASS   bundle   MCPB 0.3 · 133 files · binary
+14:54:12.678  FAIL   files    darwin  server/azmcp  0644 -> 0744  missing owner execute bit
+14:54:12.678  FAIL   files    linux   server/azmcp  0644 -> 0744  missing owner execute bit
+FAIL  822 ms  2026-12-25 UTC
+
+$ stat -c '%A  %a  %n' bundle/server/azmcp
+-rw-r--r--  644  bundle/server/azmcp
+
+$ ./bundle/server/azmcp server start
+bash: line 1: ./bundle/server/azmcp: Permission denied
+
+$ chmod u+x bundle/server/azmcp
+$ stat -c '%A  %a  %n' bundle/server/azmcp
+-rwxr--r--  744  bundle/server/azmcp
+$ sha256sum --check launcher.sha256
+bundle/server/azmcp: OK
+
+$ mcp-compat check bundle --run --timeout 45000 --interactive
+MCP Compat 0.2.0    bundle    linux/x64  run
+14:54:22.278  PASS   bundle   MCPB 0.3 · 133 files · binary
+14:54:22.278  PASS   files    Launch paths checked for darwin, win32, linux
+14:54:23.295  PASS   runtime  Negotiated MCP 2026-07-28 on linux/x64
+14:54:23.650  PASS   tools    69 tools discovered
+PASS  1382 ms  2026-12-25 UTC
+Azure MCP Server  4.0.0-beta.14    Ubuntu 24.04.5 LTS  x86_64    2026-12-25 14:54:28 UTC
+
+$ mcp-compat check Azure.Mcp.Server-linux-x64.mcpb --interactive
+MCP Compat 0.2.0    Azure.Mcp.Server-linux-x64.mcpb    linux/x64  static
+14:54:29.516  PASS   bundle   MCPB 0.3 · 137 files · binary
+14:54:29.517  FAIL   files    darwin  server/azmcp  0644 -> 0744  missing owner execute bit
+14:54:29.517  FAIL   files    linux   server/azmcp  0644 -> 0744  missing owner execute bit
+FAIL  839 ms  2026-12-25 UTC
+
+$ stat -c '%A  %a  %n' bundle/server/azmcp
+-rw-r--r--  644  bundle/server/azmcp
+
+$ ./bundle/server/azmcp server start
+bash: line 1: ./bundle/server/azmcp: Permission denied
+
+$ chmod u+x bundle/server/azmcp
+$ stat -c '%A  %a  %n' bundle/server/azmcp
+-rwxr--r--  744  bundle/server/azmcp
+$ sha256sum --check launcher.sha256
+bundle/server/azmcp: OK
+
+$ mcp-compat check bundle --run --timeout 45000 --interactive
+MCP Compat 0.2.0    bundle    linux/x64  run
+14:54:39.083  PASS   bundle   MCPB 0.3 · 137 files · binary
+14:54:39.084  PASS   files    Launch paths checked for darwin, win32, linux
+14:54:40.163  PASS   runtime  Negotiated MCP 2026-07-28 on linux/x64
+14:54:40.530  PASS   tools    74 tools discovered
+PASS  1459 ms  2026-12-25 UTC
+Azure MCP Server  /  Linux x64    Ubuntu 24.04.5 LTS  x86_64
+
+$ python3 summary.py linux.json
+
+Version            Original                 After chmod u+x         Tools
+─────────────────────────────────────────────────────────────────────────
+3.0.3              0644  Permission denied  0744  Started              69
+4.0.0-beta.14      0644  Permission denied  0744  Started              74
+─────────────────────────────────────────────────────────────────────────
+
+Binary SHA-256 unchanged after chmod. No tools invoked.
+
+MCP Compat 0.2.0   ·   MCPB 2.1.2   ·   2026-12-25 UTC
+github.com/flaterth/mcp-compat/actions/runs/51802751162

@@ -1,0 +1,55 @@
+1
+00:00:00,180 --> 00:00:02,730
+Will Azure MCP 3.0.3 start on Ubuntu?
+
+2
+00:00:02,850 --> 00:00:05,260
+MCP Compat flags a missing execute bit.
+The launcher has mode 0644.
+
+3
+00:00:05,490 --> 00:00:08,170
+We try the command directly.
+Linux denies permission.
+
+4
+00:00:08,400 --> 00:00:10,930
+We give the owner execute permission.
+The binary's checksum stays the same.
+
+5
+00:00:11,050 --> 00:00:13,130
+We retry with the same launcher.
+
+6
+00:00:13,240 --> 00:00:16,600
+The server starts and lists 69 tools.
+
+7
+00:00:17,000 --> 00:00:19,200
+Next we check 4.0.0-beta.14.
+
+8
+00:00:19,350 --> 00:00:22,100
+The beta has the same missing permission.
+
+9
+00:00:22,360 --> 00:00:25,050
+Linux blocks this launch too.
+
+10
+00:00:25,240 --> 00:00:27,720
+We change only the owner execute bit.
+
+11
+00:00:27,850 --> 00:00:29,950
+The server starts after the change.
+
+12
+00:00:30,050 --> 00:00:33,320
+This version lists 74 tools.
+
+13
+00:00:33,800 --> 00:00:37,800
+Both launches succeeded with mode 0744.
+No Azure tools were called.
