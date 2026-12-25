@@ -1,12 +1,43 @@
-name: Azure MCP on Linux
+name: Azure MCP launcher repair
 on:
   workflow_dispatch:
+    inputs:
+      record:
+        description: Also record the original manual chmod comparison on Linux
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
+  repair:
+    name: Verify Azure repair on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/azure/repair.js
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: azure-repair-${{ matrix.os }}
+          path: reports/repair/
+          if-no-files-found: error
+          retention-days: 14
+
   verify:
+    if: inputs.record
     name: Verify Microsoft Azure MCP launchers
     runs-on: ubuntu-24.04
     timeout-minutes: 12

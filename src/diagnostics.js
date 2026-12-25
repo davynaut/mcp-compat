@@ -2,7 +2,9 @@ import { relative, resolve, sep } from 'node:path';
 import { plain } from './terminal.js';
 
 export function repair(stage, message) {
-  if (/execute bit/.test(message)) return 'Set owner execute permission on the launcher before packing. Verify the mode in the final ZIP.';
+  if (stage === 'call') return 'Check the named case, advertised schemas and actual tool behavior in a trusted test environment.';
+  if (stage === 'repair') return 'Use a trusted, user-owned bundle on the matching Unix host. Rebuild unsafe or incompatible launchers.';
+  if (/execute bit/.test(message)) return 'Use --fix on the matching Unix host or pack the launcher with owner execute permission.';
   if (/missing file/.test(message)) return 'Match the manifest path and letter case to a file in the packed archive. Check ignore rules.';
   if (stage === 'binary') return 'Build for the indicated OS and CPU. Use platform_overrides for different launchers or limit compatibility.platforms.';
   if (/Invalid baseline/.test(message)) return 'Generate a new snapshot from the last known working release.';

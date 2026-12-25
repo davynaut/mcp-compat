@@ -29,7 +29,7 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts
       - run: npm run build
-      - run: git diff --exit-code -- dist/cli.cjs THIRD_PARTY.md
+      - run: git diff --exit-code -- dist/cli.cjs dist/schema.cjs THIRD_PARTY.md
       - run: node scripts/pack-example.js
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -61,10 +61,13 @@ jobs:
           bundle: hello.mcpb
           run: 'true'
           require-tools: hello
+          tool-tests: examples/hello.tests.json
+          require-all-tools: 'true'
+          junit: results.xml
           snapshot: hello.json
           badge: platform.svg
       - name: Check Action outputs
-        if: steps.compat.outputs.result != 'pass' || steps.compat.outputs.protocol != '2026-07-28' || steps.compat.outputs.tool-count != '1'
+        if: steps.compat.outputs.result != 'pass' || steps.compat.outputs.protocol != '2026-07-28' || steps.compat.outputs.tool-count != '1' || steps.compat.outputs.tests-passed != '1' || steps.compat.outputs.tools-covered != '1'
         run: exit 1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
@@ -76,7 +79,9 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: compatibility-${{ matrix.os }}
-          path: platform.svg
+          path: |
+            platform.svg
+            results.xml
           if-no-files-found: error
           retention-days: 14
       - run: npm pack --ignore-scripts
@@ -85,4 +90,4 @@ jobs:
         run: |
           set -eu
           npm install --ignore-scripts --prefix ./consumer ./mcp-bundle-checker-*.tgz
-          node ./consumer/node_modules/mcp-bundle-checker/dist/cli.cjs check hello.mcpb --run
+          node ./consumer/node_modules/mcp-bundle-checker/dist/cli.cjs check hello.mcpb --run --tool-tests examples/hello.tests.json --require-all-tools

@@ -82,6 +82,9 @@ jobs:
             fi
           done
           cmp package/dist/cli.cjs "consumer/node_modules/$SCOPE/mcp-bundle-checker/dist/cli.cjs"
+          if [ -f package/dist/schema.cjs ]; then
+            cmp package/dist/schema.cjs "consumer/node_modules/$SCOPE/mcp-bundle-checker/dist/schema.cjs"
+          fi
           gh api "users/$GITHUB_REPOSITORY_OWNER/packages/npm/mcp-bundle-checker" \
             --jq '{name, visibility, html_url, repository: .repository.full_name}' | tee registry.json
           jq -e --arg repo "$GITHUB_REPOSITORY" '.repository == $repo' registry.json

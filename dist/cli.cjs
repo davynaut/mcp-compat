@@ -530,7 +530,7 @@ var require_yauzl = __commonJS({
     var PassThrough = require("stream").PassThrough;
     var Writable = require("stream").Writable;
     var crc322 = typeof zlib.crc32 === "function" ? zlib.crc32 : require_crc32();
-    exports2.open = open3;
+    exports2.open = open5;
     exports2.fromFd = fromFd;
     exports2.fromBuffer = fromBuffer;
     exports2.fromRandomAccessReader = fromRandomAccessReader;
@@ -547,38 +547,38 @@ var require_yauzl = __commonJS({
     exports2.LocalFileHeader = LocalFileHeader;
     exports2.RandomAccessReader = RandomAccessReader;
     function openPromise2(path, options2) {
-      return new Promise((resolve4, reject) => {
-        open3(path, { ...options2, lazyEntries: true }, function(err, zipfile) {
+      return new Promise((resolve5, reject) => {
+        open5(path, { ...options2, lazyEntries: true }, function(err, zipfile) {
           if (err) return reject(err);
-          resolve4(zipfile);
+          resolve5(zipfile);
         });
       });
     }
     function fromFdPromise(fd, options2) {
-      return new Promise((resolve4, reject) => {
+      return new Promise((resolve5, reject) => {
         fromFd(fd, { ...options2, lazyEntries: true }, function(err, zipfile) {
           if (err) return reject(err);
-          resolve4(zipfile);
+          resolve5(zipfile);
         });
       });
     }
     function fromBufferPromise(buffer, options2) {
-      return new Promise((resolve4, reject) => {
+      return new Promise((resolve5, reject) => {
         fromBuffer(buffer, { ...options2, lazyEntries: true }, function(err, zipfile) {
           if (err) return reject(err);
-          resolve4(zipfile);
+          resolve5(zipfile);
         });
       });
     }
     function fromRandomAccessReaderPromise(reader, totalSize, options2) {
-      return new Promise((resolve4, reject) => {
+      return new Promise((resolve5, reject) => {
         fromRandomAccessReader(reader, totalSize, { ...options2, lazyEntries: true }, function(err, zipfile) {
           if (err) return reject(err);
-          resolve4(zipfile);
+          resolve5(zipfile);
         });
       });
     }
-    function open3(path, options2, callback) {
+    function open5(path, options2, callback) {
       if (typeof options2 === "function") {
         callback = options2;
         options2 = null;
@@ -858,15 +858,15 @@ var require_yauzl = __commonJS({
         if (self.autoClose) self.close();
       }
       function onEntry(entry) {
-        let { resolve: resolve4 } = pendingResolveReject;
+        let { resolve: resolve5 } = pendingResolveReject;
         pendingResolveReject = null;
-        resolve4({ value: entry });
+        resolve5({ value: entry });
       }
       function onEnd() {
-        let { resolve: resolve4 } = pendingResolveReject;
+        let { resolve: resolve5 } = pendingResolveReject;
         pendingResolveReject = null;
         cleanup();
-        resolve4({ done: true });
+        resolve5({ done: true });
       }
       function onError(err) {
         let { reject } = pendingResolveReject;
@@ -879,9 +879,9 @@ var require_yauzl = __commonJS({
           return this;
         },
         next() {
-          const promise = new Promise((resolve4, reject) => {
+          const promise = new Promise((resolve5, reject) => {
             if (pendingResolveReject != null) throw new Error("next() called before previous Promise was resolved.");
-            pendingResolveReject = { resolve: resolve4, reject };
+            pendingResolveReject = { resolve: resolve5, reject };
           });
           self.readEntry();
           return promise;
@@ -1070,26 +1070,26 @@ var require_yauzl = __commonJS({
       });
     };
     ZipFile.prototype.openReadStreamPromise = function(entry, options2) {
-      return new Promise((resolve4, reject) => {
+      return new Promise((resolve5, reject) => {
         this.openReadStream(entry, options2, function(err, readStream) {
           if (err) return reject(err);
-          resolve4(readStream);
+          resolve5(readStream);
         });
       });
     };
     ZipFile.prototype.openReadStreamLowLevelPromise = function(fileDataStart, compressedSize, relativeStart, relativeEnd, decompress, uncompressedSize) {
-      return new Promise((resolve4, reject) => {
+      return new Promise((resolve5, reject) => {
         this.openReadStream(fileDataStart, compressedSize, relativeStart, relativeEnd, decompress, uncompressedSize, function(err, readStream) {
           if (err) return reject(err);
-          resolve4(readStream);
+          resolve5(readStream);
         });
       });
     };
     ZipFile.prototype.readLocalFileHeaderPromise = function(entry, options2) {
-      return new Promise((resolve4, reject) => {
+      return new Promise((resolve5, reject) => {
         this.readLocalFileHeader(entry, options2, function(err, localFileHeader) {
           if (err) return reject(err);
-          resolve4(localFileHeader);
+          resolve5(localFileHeader);
         });
       });
     };
@@ -1383,8 +1383,8 @@ __export(cli_exports, {
   runAction: () => runAction
 });
 module.exports = __toCommonJS(cli_exports);
-var import_node_util = require("node:util");
-var import_promises7 = require("node:fs/promises");
+var import_node_util2 = require("node:util");
+var import_promises9 = require("node:fs/promises");
 var import_node_perf_hooks = require("node:perf_hooks");
 
 // src/bundle.js
@@ -1429,13 +1429,13 @@ var util;
     });
   };
   util2.objectKeys = typeof Object.keys === "function" ? (obj) => Object.keys(obj) : (object) => {
-    const keys = [];
+    const keys2 = [];
     for (const key in object) {
       if (Object.prototype.hasOwnProperty.call(object, key)) {
-        keys.push(key);
+        keys2.push(key);
       }
     }
-    return keys;
+    return keys2;
   };
   util2.find = (arr, checker) => {
     for (const item of arr) {
@@ -3655,8 +3655,8 @@ var ZodObject = class _ZodObject extends ZodType {
     if (this._cached !== null)
       return this._cached;
     const shape2 = this._def.shape();
-    const keys = util.objectKeys(shape2);
-    this._cached = { shape: shape2, keys };
+    const keys2 = util.objectKeys(shape2);
+    this._cached = { shape: shape2, keys: keys2 };
     return this._cached;
   }
   _parse(input) {
@@ -4066,9 +4066,9 @@ var ZodUnion = class extends ZodType {
     return this._def.options;
   }
 };
-ZodUnion.create = (types, params) => {
+ZodUnion.create = (types2, params) => {
   return new ZodUnion({
-    options: types,
+    options: types2,
     typeName: ZodFirstPartyTypeKind.ZodUnion,
     ...processCreateParams(params)
   });
@@ -5772,16 +5772,16 @@ function checkFiles(bundle) {
   const warnings = [];
   const errors = [];
   const permissions = /* @__PURE__ */ new Map();
-  function inspect(path, label, executable) {
+  function inspect(path, label2, executable) {
     path = path.replace(/^\$\{__dirname\}[\\/]/, "").replaceAll("\\", "/").replace(/^\.\//, "");
     if (!portablePath(path) || !entries.has(path)) {
-      errors.push(`${label}: missing file "${path}". Check spelling, case and pack exclusions.`);
+      errors.push(`${label2}: missing file "${path}". Check spelling, case and pack exclusions.`);
     } else if (executable && (bundle.archive || process.platform !== "win32") && !(entries.get(path) & 64)) {
-      const issue = `${label}: "${path}" lacks the Unix owner execute bit. Pack with executable permissions.`;
+      const issue = `${label2}: "${path}" lacks the Unix owner execute bit. Pack with executable permissions.`;
       errors.push(issue);
       const bits = entries.get(path) & 4095;
-      const octal = (mode) => mode.toString(8).padStart(4, "0");
-      if (entries.get(path)) permissions.set(issue, { path, actual: octal(bits), suggested: octal(bits | 64) });
+      const octal2 = (mode) => mode.toString(8).padStart(4, "0");
+      if (entries.get(path)) permissions.set(issue, { path, actual: octal2(bits), suggested: octal2(bits | 64) });
     }
   }
   inspect(server.entry_point, "server.entry_point", false);
@@ -5808,13 +5808,217 @@ function checkFiles(bundle) {
   return { errors: [...new Set(errors)], warnings, platforms, permissions };
 }
 
+// src/repair.js
+var import_node_fs2 = require("node:fs");
+var import_promises4 = require("node:fs/promises");
+var import_node_path3 = require("node:path");
+var import_node_crypto = require("node:crypto");
+
+// src/binary.js
+var import_promises3 = require("node:fs/promises");
+var import_node_path2 = require("node:path");
+var cpu = { 7: "ia32", 12: "arm", 16777223: "x64", 16777228: "arm64" };
+var elf = { 3: "ia32", 40: "arm", 62: "x64", 183: "arm64", 243: "riscv64" };
+var pe = { 332: "ia32", 452: "arm", 34404: "x64", 43620: "arm64" };
+var architectures = ["x64", "arm64", "ia32", "arm", "riscv64"];
+function identify(buf) {
+  if (buf.length < 20) return;
+  const magic = buf.readUInt32BE();
+  if (magic === 2135247942 && [1, 2].includes(buf[5])) {
+    const id = buf[5] === 1 ? buf.readUInt16LE(18) : buf.readUInt16BE(18);
+    return { format: "ELF", os: "linux", arch: [elf[id] || "unknown"] };
+  }
+  if (buf.readUInt16LE() === 23117 && buf.length >= 64) {
+    const offset = buf.readUInt32LE(60);
+    if (offset + 6 <= buf.length && buf.readUInt32LE(offset) === 17744) {
+      return { format: "PE", os: "win32", arch: [pe[buf.readUInt16LE(offset + 4)] || "unknown"] };
+    }
+  }
+  if ([4277009102, 4277009103, 3472551422, 3489328638].includes(magic)) {
+    const id = magic >= 4277009102 ? buf.readUInt32BE(4) : buf.readUInt32LE(4);
+    return { format: "Mach-O", os: "darwin", arch: [cpu[id] || "unknown"] };
+  }
+  if ([3405691582, 3405691583, 3199925962, 3216703178].includes(magic)) {
+    const read = magic >= 3405691582 ? (i) => buf.readUInt32BE(i) : (i) => buf.readUInt32LE(i);
+    const stride = [3405691583, 3216703178].includes(magic) ? 32 : 20;
+    const count2 = read(4);
+    if (!count2 || count2 > 64 || 8 + stride * count2 > buf.length) return;
+    const arch = Array.from({ length: count2 }, (_, i) => cpu[read(8 + i * stride)] || "unknown");
+    if (arch.some((a) => a !== "unknown")) return { format: "Mach-O", os: "darwin", arch: [...new Set(arch)] };
+  }
+}
+async function readHeader(path) {
+  const handle = await (0, import_promises3.open)(path, "r");
+  try {
+    const buffer = Buffer.alloc(65536);
+    const { bytesRead } = await handle.read(buffer);
+    return identify(buffer.subarray(0, bytesRead));
+  } finally {
+    await handle.close();
+  }
+}
+async function inspectLaunchers(bundle, platforms, options2) {
+  const headers = /* @__PURE__ */ new Map();
+  const findings = [];
+  for (const platform of platforms) {
+    const command = launchConfig(bundle.manifest.server, platform).command;
+    const path = command.replace(/^\$\{__dirname\}[\\/]/, "").replaceAll("\\", "/").replace(/^\.\//, "");
+    if (!bundle.entries.has(path)) continue;
+    if (!headers.has(path)) headers.set(path, await readHeader((0, import_node_path2.join)(bundle.root, path)));
+    const binary = headers.get(path);
+    if (!binary) {
+      if (bundle.manifest.server.type === "binary" && options2.arch)
+        findings.push({ status: "warn", message: `Cannot verify architecture of "${path}". Check its build target.` });
+      continue;
+    }
+    const target = options2.arch ?? (options2.run && platform === process.platform ? process.arch : null);
+    const info = `${platform} launcher "${path}" is ${binary.format} ${binary.arch.join("/")}`;
+    let status = "pass", message2 = info;
+    if (platform !== binary.os) {
+      status = (options2.run || options2.fix) && platform !== process.platform ? "warn" : "fail";
+      message2 += ` for ${binary.os}. The declared OS does not match.`;
+    } else if (target && !binary.arch.includes(target)) {
+      status = binary.arch.includes("unknown") ? "warn" : "fail";
+      message2 += `. Expected native ${target}.`;
+    }
+    findings.push({ status, message: message2, binary: { path, platform, ...binary } });
+  }
+  return findings;
+}
+
+// src/repair.js
+var octal = (mode) => (mode & 4095).toString(8).padStart(4, "0");
+var ensure = (value, message2) => {
+  if (!value) throw new Problem(message2);
+};
+async function hash(handle) {
+  const h = (0, import_node_crypto.createHash)("sha256");
+  for await (const chunk of handle.createReadStream({ start: 0, autoClose: false })) h.update(chunk);
+  return h.digest("hex");
+}
+async function setOwnerExecute(root, path, expected) {
+  const base = await (0, import_promises4.realpath)(root), target = (0, import_node_path3.join)(base, path);
+  ensure(await (0, import_promises4.realpath)(target) === target, "Refusing an indirect launcher path.");
+  const before = await (0, import_promises4.lstat)(target);
+  ensure(before.isFile(), "Expected a regular launcher.");
+  const handle = await (0, import_promises4.open)(target, import_node_fs2.constants.O_RDONLY | import_node_fs2.constants.O_NOFOLLOW | import_node_fs2.constants.O_NONBLOCK);
+  try {
+    const info = await handle.stat();
+    ensure(info.isFile() && info.nlink === 1 && info.dev === before.dev && info.ino === before.ino && info.uid === process.getuid() && (info.mode & 3666) === 0 && info.mode & 256 && octal(info.mode) === expected, "Refusing a linked, unowned, changed or unsafe launcher.");
+    const header = Buffer.alloc(65536);
+    const { bytesRead } = await handle.read(header, 0, header.length, 0);
+    const binary = identify(header.subarray(0, bytesRead));
+    ensure(
+      binary?.os === process.platform && binary.arch.includes(process.arch),
+      "Only a recognized native launcher for this OS and CPU can be repaired."
+    );
+    const sha256 = await hash(handle);
+    const original = info.mode & 511;
+    await handle.chmod(original | 64);
+    try {
+      const after = await (0, import_promises4.lstat)(target);
+      ensure(
+        after.dev === info.dev && after.ino === info.ino && after.nlink === 1 && (after.mode & 4095) === (original | 64) && await hash(handle) === sha256,
+        "Launcher verification failed."
+      );
+      return { path, before: octal(original), after: octal(after.mode), sha256 };
+    } catch (err) {
+      await handle.chmod(original);
+      throw err;
+    }
+  } finally {
+    await handle.close();
+  }
+}
+async function fixLauncher(bundle, files, binaries, input) {
+  ensure(["linux", "darwin"].includes(process.platform), "Use --fix on the matching macOS or Linux host.");
+  const match = binaries.find((b) => b.binary?.platform === process.platform && b.status === "pass")?.binary;
+  const candidate = [...files.permissions.values()].find((p) => p.path === match?.path);
+  const missing = files.errors.filter((e) => files.permissions.get(e)?.path === match?.path && files.permissions.has(e));
+  ensure(
+    bundle.manifest.server.type === "binary" && match && match.arch.includes(process.arch) && binaries.every((b) => b.status !== "fail") && missing.length === files.errors.length,
+    "Repair requires a compatible native launcher and no unrelated file errors."
+  );
+  if (!candidate) {
+    ensure(!bundle.archive, "Launcher needs no permission change. No copy was created.");
+    return;
+  }
+  const bits = parseInt(candidate.actual, 8);
+  ensure((bits & 3666) === 0 && bits & 256, "Refusing unsafe launcher permissions.");
+  let created = false;
+  const root = bundle.archive ? (0, import_node_path3.resolve)(input + ".fixed") : bundle.root;
+  try {
+    if (bundle.archive) {
+      await (0, import_promises4.mkdir)(root, { mode: 448 });
+      created = true;
+      await (0, import_promises4.cp)(bundle.root, root, { recursive: true, force: false, errorOnExist: true });
+      const h = await (0, import_promises4.open)((0, import_node_path3.join)(root, candidate.path), import_node_fs2.constants.O_RDONLY | import_node_fs2.constants.O_NOFOLLOW);
+      try {
+        await h.chmod(bits);
+      } finally {
+        await h.close();
+      }
+    }
+    const change = await setOwnerExecute(root, candidate.path, candidate.actual);
+    const verified = await openBundle(root);
+    const result2 = checkFiles(verified);
+    ensure(
+      !result2.errors.length && octal(verified.entries.get(candidate.path)) === change.after,
+      "Permission recheck failed. Inspect the installation before starting it."
+    );
+    return { bundle: verified, change: { ...change, copy: created } };
+  } catch (err) {
+    if (created) await (0, import_promises4.rm)(root, { recursive: true, force: true });
+    if (err instanceof Problem) throw err;
+    throw new Problem(err.code === "EEXIST" ? "The .fixed directory already exists. Check it directly or choose a new input path." : "Repair failed. Check permissions and available disk space.");
+  }
+}
+
 // src/protocol.js
 var import_node_child_process = require("node:child_process");
-var import_promises4 = require("node:fs/promises");
+var import_promises6 = require("node:fs/promises");
 var import_node_os2 = require("node:os");
-var import_node_path2 = require("node:path");
+var import_node_path4 = require("node:path");
 
 // src/http.js
+function headerValue(value) {
+  const s = String(value);
+  if (/[^\x20-\x7e]/.test(s) || s.trim() !== s || s.startsWith("=?base64?") && s.endsWith("?=")) {
+    return "=?base64?" + Buffer.from(s).toString("base64") + "?=";
+  }
+  return s;
+}
+function mirroredHeaders(name, schema, args) {
+  const headers = { "Mcp-Name": headerValue(name) };
+  const seen = /* @__PURE__ */ new Set();
+  const invalid = () => {
+    throw new Problem("Invalid or oversized x-mcp-header annotation or value.");
+  };
+  function walk(node, value, reachable, depth) {
+    if (!node || typeof node !== "object") return;
+    if (depth > 64) invalid();
+    if (Object.hasOwn(node, "x-mcp-header")) {
+      const suffix = node["x-mcp-header"];
+      if (!reachable || !depth || typeof suffix !== "string" || !/^[!#$%&'*+.^_`|~0-9a-z-]+$/i.test(suffix) || seen.has(suffix.toLowerCase()) || !["string", "boolean", "integer"].includes(node.type)) invalid();
+      seen.add(suffix.toLowerCase());
+      if (value !== void 0) {
+        if (node.type === "integer" ? !Number.isSafeInteger(value) : typeof value !== node.type) invalid();
+        headers["Mcp-Param-" + suffix] = headerValue(value);
+      }
+    }
+    for (const [k, child] of Object.entries(node)) {
+      if (k === "properties" && child && typeof child === "object") {
+        for (const [key, field] of Object.entries(child)) {
+          const next = value != null && Object.hasOwn(value, key) ? value[key] : void 0;
+          walk(field, next, reachable, depth + 1);
+        }
+      } else if (!["examples", "enum", "default", "const"].includes(k)) walk(child, void 0, false, depth + 1);
+    }
+  }
+  walk(schema, args, true, 0);
+  if (Buffer.byteLength(JSON.stringify(headers)) > 8192) invalid();
+  return headers;
+}
 function endpoint(raw) {
   let url;
   try {
@@ -5867,7 +6071,7 @@ function httpTransport(url, mode) {
     if (session) h["Mcp-Session-Id"] = session;
     return h;
   }
-  async function post(method, params, ms, notification = false) {
+  async function post(method, params, ms, extra, notification = false) {
     if (ms <= 0) throw new Problem(`Timed out before ${method}. Increase --timeout.`);
     const id = notification ? void 0 : ++sequence;
     const discovering = method === "server/discover";
@@ -5878,7 +6082,7 @@ function httpTransport(url, mode) {
     try {
       response = await fetch(url, {
         method: "POST",
-        headers: headers(method, revision),
+        headers: { ...headers(method, revision), ...extra },
         redirect: "manual",
         signal,
         body: JSON.stringify({ jsonrpc: "2.0", id, method, params })
@@ -5909,7 +6113,7 @@ function httpTransport(url, mode) {
   }
   return {
     request: post,
-    send: ({ method }, ms) => post(method, void 0, ms, true),
+    send: ({ method }, ms) => post(method, void 0, ms, void 0, true),
     async close() {
       if (!session) return;
       try {
@@ -5927,8 +6131,8 @@ function httpTransport(url, mode) {
 }
 
 // src/contracts.js
-var import_node_crypto = require("node:crypto");
-var import_promises3 = require("node:fs/promises");
+var import_node_crypto2 = require("node:crypto");
+var import_promises5 = require("node:fs/promises");
 var limit = 8 * 1024 * 1024;
 var record = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var own = (v, key) => Object.hasOwn(v, key);
@@ -5944,7 +6148,7 @@ function shape(schema, depth = 0) {
   if (schema.items) node.items = shape(schema.items, depth + 1);
   if (schema.additionalProperties === false) node.closed = true;
   const choices = own(schema, "const") ? [schema.const] : schema.enum;
-  if (Array.isArray(choices)) node.choices = unique(choices.map((v) => (0, import_node_crypto.createHash)("sha256").update(JSON.stringify(v)).digest("hex")));
+  if (Array.isArray(choices)) node.choices = unique(choices.map((v) => (0, import_node_crypto2.createHash)("sha256").update(JSON.stringify(v)).digest("hex")));
   for (const key of ["minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems"]) {
     if (Number.isFinite(schema[key])) node[key] = schema[key];
   }
@@ -5966,7 +6170,7 @@ function valid(s, depth = 0) {
 }
 async function readBaseline(file) {
   try {
-    const handle = await (0, import_promises3.open)(file, "r");
+    const handle = await (0, import_promises5.open)(file, "r");
     try {
       const stat = await handle.stat();
       if (!stat.isFile() || stat.size > limit) throw new Error();
@@ -6018,25 +6222,52 @@ async function compareBaseline(file, contracts, protocol) {
 // package.json
 var package_default = {
   name: "mcp-bundle-checker",
-  version: "0.3.1",
-  description: "Check MCP bundles, test stdio and Streamable HTTP servers, and detect breaking changes in tool inputs.",
+  version: "0.4.0-rc.1",
+  description: "Check MCP bundles, test individual tools over stdio or Streamable HTTP, and detect breaking changes.",
   type: "module",
-  bin: { "mcp-compat": "dist/cli.cjs" },
-  files: ["dist/cli.cjs", "THIRD_PARTY.md", "examples/hello", "docs/guide.md", "docs/mark.svg", "LICENSE"],
-  engines: { node: ">=22" },
+  bin: {
+    "mcp-compat": "dist/cli.cjs"
+  },
+  files: [
+    "dist/cli.cjs",
+    "dist/schema.cjs",
+    "THIRD_PARTY.md",
+    "examples/hello",
+    "examples/hello.tests.json",
+    "examples/everything.tests.json",
+    "docs/guide.md",
+    "docs/mark.svg",
+    "LICENSE"
+  ],
+  engines: {
+    node: ">=22"
+  },
   scripts: {
     build: "node scripts/build.js",
     test: "node --test test/*.test.js",
     prepack: "node scripts/build.js"
   },
-  keywords: ["mcp", "mcpb", "cli", "compatibility", "stdio", "streamable-http", "github-actions"],
+  keywords: [
+    "mcp",
+    "mcpb",
+    "cli",
+    "compatibility",
+    "stdio",
+    "streamable-http",
+    "github-actions"
+  ],
   author: "davynaut",
   license: "MIT",
   homepage: "https://github.com/davynaut/mcp-compat#readme",
-  repository: { type: "git", url: "git+https://github.com/davynaut/mcp-compat.git" },
+  repository: {
+    type: "git",
+    url: "git+https://github.com/davynaut/mcp-compat.git"
+  },
   bugs: "https://github.com/davynaut/mcp-compat/issues",
   devDependencies: {
     "@anthropic-ai/mcpb": "2.1.2",
+    ajv: "8.20.0",
+    "ajv-formats": "3.0.1",
     esbuild: "0.28.2",
     yauzl: "3.4.0",
     yazl: "3.3.1"
@@ -6059,13 +6290,13 @@ async function resolveLaunch(bundle, file) {
   let input = {};
   if (file) {
     try {
-      input = JSON.parse(await (0, import_promises4.readFile)(file, "utf8"));
+      input = JSON.parse(await (0, import_promises6.readFile)(file, "utf8"));
     } catch {
       throw new Problem("Could not read --config as JSON.");
     }
     if (!record2(input)) throw new Problem("--config must contain a JSON object.");
   }
-  const vars = /* @__PURE__ */ new Map([["__dirname", root], ["/", import_node_path2.sep], ["pathSeparator", import_node_path2.sep], ["HOME", (0, import_node_os2.homedir)()]]);
+  const vars = /* @__PURE__ */ new Map([["__dirname", root], ["/", import_node_path4.sep], ["pathSeparator", import_node_path4.sep], ["HOME", (0, import_node_os2.homedir)()]]);
   for (const [key, option] of Object.entries(manifest.user_config ?? {})) {
     const value = Object.hasOwn(input, key) ? input[key] : option.default;
     if (option.required && (value == null || value === "" || Array.isArray(value) && !value.length)) {
@@ -6104,7 +6335,7 @@ async function resolveLaunch(bundle, file) {
   }
   for (const [key, value] of Object.entries(config.env)) env[key] = expand(value);
   let command = expand(config.command);
-  if (bundle.entries.has(command)) command = (0, import_node_path2.join)(root, command);
+  if (bundle.entries.has(command)) command = (0, import_node_path4.join)(root, command);
   if (command === "node" || process.platform === "win32" && command === "node.exe") command = process.execPath;
   return { command, args, env };
 }
@@ -6149,7 +6380,7 @@ function connect(child) {
     if (failure) child.stdout.pause();
   });
   function request(method, params, ms) {
-    return new Promise((resolve4, reject) => {
+    return new Promise((resolve5, reject) => {
       if (failure) return reject(failure);
       if (ms <= 0) return reject(new Problem(`Timed out before ${method}. Increase --timeout.`));
       const id = ++seq;
@@ -6161,7 +6392,7 @@ function connect(child) {
         clearTimeout(timer);
         pending = void 0;
         if (error) reject(error);
-        else resolve4(value);
+        else resolve5(value);
       } };
       send({ id, method, params });
     });
@@ -6196,7 +6427,7 @@ async function negotiate(rpc, remaining, mode) {
   await rpc.send({ method: "notifications/initialized" }, remaining());
   return { version: data.protocolVersion, capabilities: data.capabilities };
 }
-async function listTools(rpc, version, remaining, contracts) {
+async function listTools(rpc, version, remaining, contracts, wanted, definitions) {
   const names = /* @__PURE__ */ new Set(), cursors = /* @__PURE__ */ new Set();
   let contractBytes = 0;
   let cursor;
@@ -6211,6 +6442,14 @@ async function listTools(rpc, version, remaining, contracts) {
       }
       if (names.has(tool.name)) throw new Problem("Duplicate tool name in tools/list.");
       names.add(tool.name);
+      if (wanted?.has(tool.name)) {
+        const { inputSchema, annotations: annotations2 } = tool;
+        const def = { inputSchema, annotations: annotations2 };
+        if (Object.hasOwn(tool, "outputSchema")) def.outputSchema = tool.outputSchema;
+        contractBytes += Buffer.byteLength(JSON.stringify(def));
+        if (contractBytes > 8 * 1024 * 1024) throw new Problem("Selected schemas and contracts exceed 8 MiB.");
+        definitions.set(tool.name, def);
+      }
       if (contracts) {
         const fields = shape(tool.inputSchema);
         contractBytes += Buffer.byteLength(tool.name) + Buffer.byteLength(JSON.stringify(fields));
@@ -6228,15 +6467,15 @@ async function listTools(rpc, version, remaining, contracts) {
 }
 async function stop(child) {
   if (child.pid && child.exitCode === null && child.signalCode === null) {
-    await new Promise((resolve4) => {
+    await new Promise((resolve5) => {
       const kill = setTimeout(() => {
         if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
       }, 300);
-      const limit2 = setTimeout(resolve4, 1e3);
+      const limit2 = setTimeout(resolve5, 1e3);
       child.once("close", () => {
         clearTimeout(kill);
         clearTimeout(limit2);
-        resolve4();
+        resolve5();
       });
       child.stdin.end();
     });
@@ -6245,7 +6484,7 @@ async function stop(child) {
   child.stdout.destroy();
   child.stderr.destroy();
 }
-async function probe(bundle, options2, report, onHandshake, contracts) {
+async function probe(bundle, options2, report, onHandshake, contracts, onDiscovery) {
   const deadline = Date.now() + options2.timeout;
   let child, rpc;
   try {
@@ -6260,15 +6499,26 @@ async function probe(bundle, options2, report, onHandshake, contracts) {
     if (!record2(capabilities)) throw new Problem("Handshake is missing server capabilities.");
     report.protocol = version;
     onHandshake(version);
+    const wanted = options2.tests && new Set(options2.tests.map((t) => t.tool));
+    const definitions = /* @__PURE__ */ new Map();
     report.tools = null;
     if (Object.hasOwn(capabilities, "tools")) {
       if (!record2(capabilities.tools)) throw new Problem("Invalid tools capability.");
-      report.tools = await listTools(rpc, version, remaining, contracts);
+      report.tools = await listTools(rpc, version, remaining, contracts, wanted, definitions);
     }
     const required = /* @__PURE__ */ new Set([...(bundle?.manifest.tools ?? []).map((t) => t.name), ...options2.require]);
     for (const name of required) {
       if (!report.tools?.includes(name)) throw new Problem(`Missing required tool: ${name}`);
     }
+    await onDiscovery({
+      definitions,
+      remaining,
+      call: (test, ms, headers) => rpc.request("tools/call", {
+        ...version === modern ? { _meta } : {},
+        name: test.tool,
+        arguments: test.arguments
+      }, ms, headers)
+    });
   } finally {
     if (child) await stop(child);
     else await rpc?.close();
@@ -6276,11 +6526,11 @@ async function probe(bundle, options2, report, onHandshake, contracts) {
 }
 
 // src/terminal.js
-var import_node_path3 = require("node:path");
-var import_promises5 = require("node:readline/promises");
+var import_node_path5 = require("node:path");
+var import_promises7 = require("node:readline/promises");
 var plain = (text) => String(text).replace(/[\x00-\x1f\x7f-\x9f\u2028-\u202e\u2066-\u2069]/g, " ").slice(0, 500);
 function presentation(path) {
-  return { name: plain((0, import_node_path3.basename)((0, import_node_path3.resolve)(path))), started: (/* @__PURE__ */ new Date()).toISOString(), events: /* @__PURE__ */ new Map() };
+  return { name: plain((0, import_node_path5.basename)((0, import_node_path5.resolve)(path))), started: (/* @__PURE__ */ new Date()).toISOString(), events: /* @__PURE__ */ new Map() };
 }
 function detail(check2, report) {
   if (check2.stage === "tools" && check2.status === "pass" && report.tools) {
@@ -6288,6 +6538,12 @@ function detail(check2, report) {
     return `${n} tool${n === 1 ? "" : "s"} discovered`;
   }
   return check2.message + (check2.fix ? " Fix: " + check2.fix : "");
+}
+function suiteSummary(report) {
+  const s = report.toolTests;
+  if (!s) return "";
+  if (s.dryRun) return "Dry run \xB7 " + s.failed + " invalid \xB7 no tool calls";
+  return s.passed + " passed \xB7 " + s.failed + " failed \xB7 " + s.skipped + " skipped \xB7 " + s.covered + "/" + (report.tools?.length ?? "\u2014") + " tools with passing tests";
 }
 function terminal(view, { color = false, live = false } = {}) {
   const paint = (code, s) => color ? `\x1B[${code}m${s}\x1B[0m` : s;
@@ -6304,13 +6560,13 @@ function terminal(view, { color = false, live = false } = {}) {
     if (event.permission) {
       const { path, actual, suggested } = event.permission;
       const target = c.message.split(" ")[0].padEnd(6);
-      message2 = `${target}  ${plain(path)}  ${actual} -> ${suggested}  missing owner execute bit. ${c.fix}`;
+      message2 = `${target}  ${plain(path)}  ${actual} -> ${suggested}  missing owner execute bit.` + (c.fix ? " " + c.fix : "");
     }
     return stamp + paint(tone[c.status], c.status.toUpperCase().padEnd(5)) + "  " + c.stage.padEnd(9) + message2;
   }
   function footer(report) {
     const verdict = report.ok ? "PASS" : "FAIL";
-    return paint(report.ok ? "1;32" : "1;31", verdict) + `  ${report.durationMs} ms` + (live ? "  " + view.started.slice(0, 10) + " UTC" : "");
+    return (report.toolTests ? suiteSummary(report) + "\n" : "") + paint(report.ok ? "1;32" : "1;31", verdict) + `  ${report.durationMs} ms` + (live ? "  " + view.started.slice(0, 10) + " UTC" : "");
   }
   if (live) {
     return {
@@ -6329,7 +6585,7 @@ function terminal(view, { color = false, live = false } = {}) {
 }
 async function inspectResult(view, report) {
   if (!process.stdin.isTTY || !process.stdout.isTTY || process.env.CI) return;
-  const rl = (0, import_promises5.createInterface)({ input: process.stdin, output: process.stdout });
+  const rl = (0, import_promises7.createInterface)({ input: process.stdin, output: process.stdout });
   try {
     for await (const line of promptLines(rl)) {
       if (line === "" || line === "q") break;
@@ -6365,6 +6621,20 @@ var safe = (s) => escape(plain(s));
 var count = (report) => report.tools === null ? "\u2014" : String(report.tools.length);
 var host = (report) => `${report.platform}/${report.arch}`;
 var clock = (view, check2) => view.events.get(check2).at.slice(11, 23);
+function junitReport(view, report) {
+  const xml = (value) => safe(value).toWellFormed().replace(/[\ufffe\uffff]/g, "").replaceAll('"', "&quot;");
+  const cases = (report.toolTests?.cases ?? []).map((c) => ({ ...c, group: c.tool }));
+  for (const c of report.checks) {
+    if (c.caseIndex !== void 0 || report.toolTests && c.status !== "fail") continue;
+    cases.push({ name: c.stage + " " + (cases.length + 1), group: "compat", status: c.status, reason: c.message });
+  }
+  const count2 = (status) => cases.filter((c) => c.status === status).length;
+  const lines = cases.map((c) => {
+    const result2 = c.status === "fail" ? '<failure message="' + xml(c.reason) + '"/>' : c.status === "skip" ? "<skipped/>" : "";
+    return '  <testcase classname="' + xml(c.group) + '" name="' + xml(c.name) + '" time="' + (c.durationMs ?? 0) / 1e3 + '">' + result2 + "</testcase>";
+  });
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<testsuite name="' + xml(view.name) + '" tests="' + cases.length + '" failures="' + count2("fail") + '" skipped="' + count2("skip") + '" time="' + report.durationMs / 1e3 + '">\n' + lines.join("\n") + "\n</testsuite>\n";
+}
 function actionSummary(view, report) {
   const status = report.ok ? "pass" : "fail";
   const checks = report.checks.map((c) => `| ${clock(view, c)} | ${c.stage} | **${c.status}** |`);
@@ -6379,6 +6649,7 @@ function actionSummary(view, report) {
     "",
     `${host(report)} \xB7 ${report.mode} \xB7 ${report.durationMs} ms \xB7 MCP ${report.protocol ?? "\u2014"} \xB7 Tools ${count(report)}`,
     "",
+    ...report.toolTests ? [suiteSummary(report), ""] : [],
     "| UTC | Check | Result |",
     "| --- | --- | --- |",
     ...checks.slice(0, 50),
@@ -6443,7 +6714,7 @@ function htmlReport(view, report) {
   const modes = [...fixes.values()].map((p) => `<details open><summary>Launcher permissions</summary>
     <p><code>${safe(p.path)}</code></p>
     <p>Observed <code class="fail">${p.actual}</code> &nbsp; Suggested <code class="pass">${p.suggested}</code></p>
-    <p>Set the owner execute bit when packing the launcher. Recheck the new archive before distributing it.</p></details>`);
+    <p>${report.repair?.path === p.path ? "Owner execute restored and SHA-256 verified. The publisher should preserve this permission in future builds." : "Use --fix on the matching Unix host or set owner execute when packing the launcher."}</p></details>`);
   const tools = report.tools?.length ? `<details><summary>Discovered tools (${count(report)})</summary>
     <ul>${report.tools.map((name) => `<li>${safe(name)}</li>`).join("")}</ul></details>` : "";
   return `<!doctype html>
@@ -6456,93 +6727,243 @@ function htmlReport(view, report) {
 <time>${view.started.slice(0, 19).replace("T", " ")} UTC</time></header>
 <div class="heading"><h1>${safe(view.name)}</h1><span class="state ${outcome}">${outcome}</span></div>
 <dl>${fields.map(([k, v]) => `<div><dt>${k}</dt><dd><code>${safe(v)}</code></dd></div>`).join("")}</dl>
+${report.toolTests ? "<p>" + safe(suiteSummary(report)) + "</p>" : ""}
 <h2>Checks</h2><section role="table" aria-label="Check results">
-<div class="row labels" role="row">${["Time (UTC)", "Stage", "Result", "Details"].map((label) => `<small role="columnheader">${label}</small>`).join("")}</div>
+<div class="row labels" role="row">${["Time (UTC)", "Stage", "Result", "Details"].map((label2) => `<small role="columnheader">${label2}</small>`).join("")}</div>
 ${rows.join("\n")}</section>
 ${modes.join("\n")}${tools}
-<details><summary>Run details</summary><p>${report.mode === "static" ? "Only the package was inspected. The server was not run." : "Runtime checks apply only to the host shown above. Tool discovery does not call tools."}</p>
+<details><summary>Run details</summary><p>${report.mode === "static" ? "The server was not run." : report.toolTests ? "Tool calls attempted " + report.toolTests.called + ". Only the specified cases were checked." : "Runtime checks apply only to the host shown above. Tool discovery does not call tools."}</p>
 <p>Started <code>${view.started}</code></p></details>
 <footer><span>MCP Compat \xB7 Local report</span><span>${report.checks.length} check results</span></footer>
 </main></body></html>
 `;
 }
 
-// src/binary.js
-var import_promises6 = require("node:fs/promises");
-var import_node_path4 = require("node:path");
-var cpu = { 7: "ia32", 12: "arm", 16777223: "x64", 16777228: "arm64" };
-var elf = { 3: "ia32", 40: "arm", 62: "x64", 183: "arm64", 243: "riscv64" };
-var pe = { 332: "ia32", 452: "arm", 34404: "x64", 43620: "arm64" };
-var architectures = ["x64", "arm64", "ia32", "arm", "riscv64"];
-function identify(buf) {
-  if (buf.length < 20) return;
-  const magic = buf.readUInt32BE();
-  if (magic === 2135247942 && [1, 2].includes(buf[5])) {
-    const id = buf[5] === 1 ? buf.readUInt16LE(18) : buf.readUInt16BE(18);
-    return { format: "ELF", os: "linux", arch: [elf[id] || "unknown"] };
-  }
-  if (buf.readUInt16LE() === 23117 && buf.length >= 64) {
-    const offset = buf.readUInt32LE(60);
-    if (offset + 6 <= buf.length && buf.readUInt32LE(offset) === 17744) {
-      return { format: "PE", os: "win32", arch: [pe[buf.readUInt16LE(offset + 4)] || "unknown"] };
-    }
-  }
-  if ([4277009102, 4277009103, 3472551422, 3489328638].includes(magic)) {
-    const id = magic >= 4277009102 ? buf.readUInt32BE(4) : buf.readUInt32LE(4);
-    return { format: "Mach-O", os: "darwin", arch: [cpu[id] || "unknown"] };
-  }
-  if ([3405691582, 3405691583, 3199925962, 3216703178].includes(magic)) {
-    const read = magic >= 3405691582 ? (i) => buf.readUInt32BE(i) : (i) => buf.readUInt32LE(i);
-    const stride = [3405691583, 3216703178].includes(magic) ? 32 : 20;
-    const count2 = read(4);
-    if (!count2 || count2 > 64 || 8 + stride * count2 > buf.length) return;
-    const arch = Array.from({ length: count2 }, (_, i) => cpu[read(8 + i * stride)] || "unknown");
-    if (arch.some((a) => a !== "unknown")) return { format: "Mach-O", os: "darwin", arch: [...new Set(arch)] };
-  }
-}
-async function readHeader(path) {
-  const handle = await (0, import_promises6.open)(path, "r");
+// src/tool-tests.js
+var import_promises8 = require("node:fs/promises");
+var import_node_path6 = require("node:path");
+var import_node_util = require("node:util");
+var import_node_worker_threads = require("node:worker_threads");
+var record3 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var keys = (v, allowed) => record3(v) && Object.keys(v).every((k) => allowed.includes(k));
+var label = (s) => typeof s === "string" && s.length <= 128 && s.trim() === s && s && !/[\x00-\x1f\x7f-\x9f\u2028-\u202e\u2066-\u2069]/.test(s);
+var types = ["text", "image", "audio", "resource", "resource_link"];
+var positive = (n) => Number.isSafeInteger(n) && n > 0 && n <= 12e4;
+async function loadSuite(path) {
+  let suite;
   try {
-    const buffer = Buffer.alloc(65536);
-    const { bytesRead } = await handle.read(buffer);
-    return identify(buffer.subarray(0, bytesRead));
-  } finally {
-    await handle.close();
+    const file = await (0, import_promises8.open)(path, "r");
+    try {
+      const stat = await file.stat();
+      if (!stat.isFile() || stat.size > 1024 * 1024) throw Error();
+      suite = JSON.parse(await file.readFile("utf8"), (_, value) => {
+        if (typeof value === "number" && !Number.isFinite(value)) throw Error();
+        return value;
+      });
+    } finally {
+      await file.close();
+    }
+  } catch {
+    throw new Problem("Provide --tool-tests with a valid JSON file of at most 1 MiB.");
+  }
+  if (!keys(suite, ["version", "tests"]) || suite.version !== 1 || !Array.isArray(suite.tests) || !suite.tests.length || suite.tests.length > 100) {
+    throw new Problem("Expected a version 1 test suite with 1 to 100 tests.");
+  }
+  const seen = /* @__PURE__ */ new Set();
+  for (const [i, t] of suite.tests.entries()) {
+    const prefix = "Tool test " + (i + 1) + ". ";
+    if (!keys(t, ["name", "tool", "arguments", "expect", "allowSideEffects", "timeoutMs", "maxDurationMs"]) || !label(t.name) || !label(t.tool) || seen.has(t.name) || !record3(t.arguments) || "allowSideEffects" in t && typeof t.allowSideEffects !== "boolean" || "timeoutMs" in t && !positive(t.timeoutMs) || "maxDurationMs" in t && !positive(t.maxDurationMs)) {
+      throw new Problem(prefix + "Check the unique name, tool, arguments object, time limits and case keys.");
+    }
+    seen.add(t.name);
+    const e = t.expect;
+    if (!keys(e, ["text", "textContains", "structuredContent", "json", "isError", "contentType"]) || !Object.keys(e).length || "text" in e && typeof e.text !== "string" || "textContains" in e && (typeof e.textContains !== "string" || !e.textContains.length) || "isError" in e && typeof e.isError !== "boolean" || "contentType" in e && !types.includes(e.contentType)) {
+      throw new Problem(prefix + "Provide an expect object with valid assertions.");
+    }
+  }
+  return suite.tests;
+}
+function validator(remaining) {
+  const worker = new import_node_worker_threads.Worker((0, import_node_path6.join)(__dirname, "schema.cjs"), {
+    env: {},
+    execArgv: [],
+    resourceLimits: { maxOldGenerationSizeMb: 96, stackSizeMb: 4 }
+  });
+  let pending, stopped = false;
+  const failed = () => {
+    stopped = true;
+    pending?.(new Problem("Schema validation failed or exceeded its time limit."));
+  };
+  worker.on("error", failed);
+  worker.on("exit", failed);
+  worker.on("message", (result2) => pending?.(null, result2));
+  return {
+    validate(job) {
+      return new Promise((resolve5, reject) => {
+        const ms = Math.min(3e3, remaining());
+        if (stopped || ms <= 0) return reject(new Problem("No time left for schema validation."));
+        const timer = setTimeout(failed, ms);
+        pending = (err, message2) => {
+          clearTimeout(timer);
+          pending = void 0;
+          if (err) reject(err);
+          else resolve5(message2);
+        };
+        try {
+          worker.postMessage(job);
+        } catch {
+          failed();
+        }
+      });
+    },
+    close: () => worker.terminate()
+  };
+}
+function validBlock(block) {
+  if (!record3(block)) return false;
+  switch (block.type) {
+    case "text":
+      return typeof block.text === "string";
+    case "image":
+    case "audio":
+      return typeof block.data === "string" && typeof block.mimeType === "string";
+    case "resource_link":
+      return typeof block.uri === "string" && typeof block.name === "string";
+    case "resource":
+      return typeof block.resource?.uri === "string" && (typeof block.resource.text === "string" || typeof block.resource.blob === "string");
+    default:
+      return false;
   }
 }
-async function inspectLaunchers(bundle, platforms, options2) {
-  const headers = /* @__PURE__ */ new Map();
-  const findings = [];
-  for (const platform of platforms) {
-    const command = launchConfig(bundle.manifest.server, platform).command;
-    const path = command.replace(/^\$\{__dirname\}[\\/]/, "").replaceAll("\\", "/").replace(/^\.\//, "");
-    if (!bundle.entries.has(path)) continue;
-    if (!headers.has(path)) headers.set(path, await readHeader((0, import_node_path4.join)(bundle.root, path)));
-    const binary = headers.get(path);
-    if (!binary) {
-      if (bundle.manifest.server.type === "binary" && options2.arch)
-        findings.push({ status: "warn", message: `Cannot verify architecture of "${path}". Check its build target.` });
-      continue;
-    }
-    const target = options2.arch ?? (options2.run && platform === process.platform ? process.arch : null);
-    const info = `${platform} launcher "${path}" is ${binary.format} ${binary.arch.join("/")}`;
-    let status = "pass", message2 = info;
-    if (platform !== binary.os) {
-      status = options2.run && platform !== process.platform ? "warn" : "fail";
-      message2 += ` for ${binary.os}. The declared OS does not match.`;
-    } else if (target && !binary.arch.includes(target)) {
-      status = binary.arch.includes("unknown") ? "warn" : "fail";
-      message2 += `. Expected native ${target}.`;
-    }
-    findings.push({ status, message: message2, binary: { path, platform, ...binary } });
+async function assertResult(t, reply, schema, worker, elapsed) {
+  if (reply.error) return "tools/call failed (JSON-RPC " + reply.error.code + ").";
+  const r = reply.result, e = t.expect;
+  if (r?.resultType === "input_required") return "Tool requires additional input. No retry was sent.";
+  if (!record3(r) || "resultType" in r && r.resultType !== "complete" || "isError" in r && typeof r.isError !== "boolean" || !Array.isArray(r.content) || !r.content.every(validBlock)) return "Malformed tool result.";
+  if ((r.isError ?? false) !== (e.isError ?? false)) {
+    return r.isError ? "Tool returned isError." : "Expected a tool error but the call succeeded.";
   }
-  return findings;
+  if (!r.isError && Object.hasOwn(schema, "outputSchema")) {
+    if (!Object.hasOwn(r, "structuredContent")) return "Missing structuredContent for the advertised output schema.";
+    const error = await worker.validate({ tool: t.tool, output: true, value: r.structuredContent });
+    if (error) return error;
+  }
+  if ("contentType" in e && !r.content.some((b) => b.type === e.contentType)) return "Missing expected content type.";
+  if ("structuredContent" in e && !(0, import_node_util.isDeepStrictEqual)(r.structuredContent, e.structuredContent)) {
+    return "Structured content differs from the expected value.";
+  }
+  if ("text" in e || "textContains" in e || "json" in e) {
+    const blocks = r.content.filter((b) => b.type === "text");
+    if (!blocks.length) return "Missing text content.";
+    const text = blocks.map((b) => b.text).join("\n");
+    if ("text" in e && text !== e.text) return "Text differs from the expected value.";
+    if ("textContains" in e && !text.includes(e.textContains)) return "Text is missing the expected substring.";
+    if ("json" in e) {
+      try {
+        if (!(0, import_node_util.isDeepStrictEqual)(JSON.parse(text), e.json)) return "JSON text differs from the expected value.";
+      } catch {
+        return "Expected valid JSON in text content.";
+      }
+    }
+  }
+  if (elapsed > t.maxDurationMs) return "Call exceeded the expected " + t.maxDurationMs + " ms.";
+  return null;
+}
+function initTests(options2) {
+  return {
+    dryRun: options2.dryRun,
+    cases: options2.tests.map(({ name, tool }) => ({ name, tool, status: "skip", durationMs: 0 })),
+    passed: 0,
+    failed: 0,
+    skipped: options2.tests.length,
+    called: 0,
+    covered: 0
+  };
+}
+async function testTools({ options: options2, report, definitions, call, remaining, add }) {
+  const tests = options2.tests, summary = report.toolTests;
+  const worker = validator(remaining);
+  const compiled = /* @__PURE__ */ new Set(), planned = new Set(tests.map((t) => t.tool)), covered = /* @__PURE__ */ new Set();
+  const headers = [];
+  const finish = (i, error) => {
+    const c = summary.cases[i];
+    c.status = error ? "fail" : "pass";
+    if (error) c.reason = error;
+    summary[error ? "failed" : "passed"]++;
+    summary.skipped--;
+    add(c.status, c.name + " [" + c.tool + "] \xB7 " + c.durationMs + " ms" + (error ? " \xB7 " + error : ""), void 0, i);
+  };
+  async function preflight(t, i) {
+    const definition = definitions.get(t.tool);
+    if (!definition) return "Tool was not discovered.";
+    const hints = definition.annotations;
+    if (!t.allowSideEffects && (hints?.readOnlyHint !== true || hints.destructiveHint === true || hints.openWorldHint === true)) return "Review side effects. This case needs explicit allowSideEffects approval.";
+    if (options2.url && report.protocol === "2026-07-28") {
+      headers[i] = mirroredHeaders(t.tool, definition.inputSchema, t.arguments);
+    }
+    const error = await worker.validate({
+      tool: t.tool,
+      schema: compiled.has(t.tool) ? void 0 : definition,
+      value: t.arguments
+    });
+    if (!error) compiled.add(t.tool);
+    return error;
+  }
+  try {
+    for (const [i, t] of tests.entries()) {
+      try {
+        const error = await preflight(t, i);
+        if (error) finish(i, error);
+      } catch (err) {
+        finish(i, err instanceof Problem ? err.message : "Could not prepare the tool test.");
+        break;
+      }
+    }
+    const missing = report.tools?.filter((name) => !planned.has(name)) ?? [];
+    if (missing.length && options2.requireAll) {
+      add("fail", missing.length + " discovered tools have no test case.");
+      return;
+    }
+    if (summary.failed) return;
+    if (options2.dryRun) {
+      add("pass", tests.length + " cases validated. Dry run, no tools called.");
+      return;
+    }
+    for (const [i, t] of tests.entries()) {
+      const ms = Math.min(remaining(), t.timeoutMs ?? options2.timeout);
+      if (ms <= 0) {
+        add("fail", "Suite deadline reached. Remaining cases were skipped.");
+        break;
+      }
+      const start = performance.now();
+      const c = summary.cases[i];
+      summary.called++;
+      try {
+        const reply = await call(t, ms, headers[i]);
+        c.durationMs = Math.round(performance.now() - start);
+        const error = await assertResult(t, reply, definitions.get(t.tool), worker, c.durationMs);
+        finish(i, error);
+        if (!error) {
+          covered.add(t.tool);
+          summary.covered = covered.size;
+        }
+      } catch (err) {
+        c.durationMs = Math.round(performance.now() - start);
+        finish(i, err instanceof Problem ? err.message : "Tool call could not be verified.");
+        break;
+      }
+    }
+  } finally {
+    await worker.close();
+  }
 }
 
 // src/diagnostics.js
-var import_node_path5 = require("node:path");
+var import_node_path7 = require("node:path");
 function repair(stage, message2) {
-  if (/execute bit/.test(message2)) return "Set owner execute permission on the launcher before packing. Verify the mode in the final ZIP.";
+  if (stage === "call") return "Check the named case, advertised schemas and actual tool behavior in a trusted test environment.";
+  if (stage === "repair") return "Use a trusted, user-owned bundle on the matching Unix host. Rebuild unsafe or incompatible launchers.";
+  if (/execute bit/.test(message2)) return "Use --fix on the matching Unix host or pack the launcher with owner execute permission.";
   if (/missing file/.test(message2)) return "Match the manifest path and letter case to a file in the packed archive. Check ignore rules.";
   if (stage === "binary") return "Build for the indicated OS and CPU. Use platform_overrides for different launchers or limit compatibility.platforms.";
   if (/Invalid baseline/.test(message2)) return "Generate a new snapshot from the last known working release.";
@@ -6564,7 +6985,7 @@ function annotations(options2, report) {
   let file = "";
   if (!options2.url) {
     const root = process.env.GITHUB_WORKSPACE || process.cwd();
-    const path = (0, import_node_path5.relative)(root, (0, import_node_path5.resolve)(options2.path)).split(import_node_path5.sep).join("/");
+    const path = (0, import_node_path7.relative)(root, (0, import_node_path7.resolve)(options2.path)).split(import_node_path7.sep).join("/");
     if (path && !path.startsWith("..") && !path.includes(":") && path.length < 480) {
       file = ",file=" + property(path.endsWith(".mcpb") ? path : path + "/manifest.json");
     } else if (!path) file = ",file=manifest.json";
@@ -6577,17 +6998,17 @@ function annotations(options2, report) {
 }
 function badge(report) {
   const os = { win32: "Windows", darwin: "macOS", linux: "Linux" }[report.platform] ?? "host";
-  const label = report.mode === "http" ? "MCP HTTP" : report.mode === "static" ? "MCP package" : `MCP ${os} ${report.arch}`;
+  const label2 = report.mode === "http" ? "MCP HTTP" : report.mode === "static" ? "MCP package" : `MCP ${os} ${report.arch}`;
   const warning = report.checks.some((c) => c.status === "warn");
   const state = !report.ok ? "failed" : warning ? "review" : "passed";
   const color = !report.ok ? "#bb3344" : warning ? "#935900" : "#11764c";
-  const left = label.length * 7 + 16, width = left + 60;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="22" role="img" aria-label="${label} ${state}">
-  <title>${label} ${state}</title>
+  const left = label2.length * 7 + 16, width = left + 60;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="22" role="img" aria-label="${label2} ${state}">
+  <title>${label2} ${state}</title>
   <clipPath id="r"><rect width="${width}" height="22" rx="4"/></clipPath>
   <g clip-path="url(#r)"><rect width="${left}" height="22" fill="#324154"/><rect x="${left}" width="60" height="22" fill="${color}"/></g>
   <g fill="white" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="11">
-    <text x="${left / 2}" y="15">${label}</text><text x="${left + 30}" y="15">${state}</text>
+    <text x="${left / 2}" y="15">${label2}</text><text x="${left + 30}" y="15">${state}</text>
   </g>
 </svg>
 `;
@@ -6604,6 +7025,12 @@ var usage = `MCP Compat ${package_default.version}  |  Check a bundle or MCP end
   --baseline FILE.json  Compare discovery with an earlier snapshot
   --badge FILE.svg      Write a status badge for this check
   --run                 Launch a trusted stdio server (off by default)
+  --fix                 Repair owner execute on a trusted native launcher and recheck
+                        In place for directories, new .fixed folder for archives
+  --tool-tests FILE     Call only tools in a trusted JSON test suite (local needs --run)
+  --dry-run             Validate the suite after discovery without calling tools
+  --require-all-tools   Fail before calls if any discovered tool lacks a case
+  --junit FILE.xml      Write JUnit results for CI
   --require-tool NAME   Require a discovered tool, repeatable (needs --run)
   --config FILE         JSON object of test user_config values (needs --run)
   --protocol MODE       auto (default), modern, or legacy
@@ -6616,14 +7043,19 @@ var usage = `MCP Compat ${package_default.version}  |  Check a bundle or MCP end
 
   Exit 0 = passed, 1 = incompatible or check failed, 2 = invalid options.
   --run executes the bundle with your OS permissions. It is not a sandbox.`;
-function optionsFor(args) {
-  const { values, positionals } = (0, import_node_util.parseArgs)({ args, allowPositionals: true, options: {
+async function optionsFor(args) {
+  const { values, positionals } = (0, import_node_util2.parseArgs)({ args, allowPositionals: true, options: {
     arch: { type: "string" },
     snapshot: { type: "string" },
     baseline: { type: "string" },
     badge: { type: "string" },
+    "tool-tests": { type: "string" },
+    "dry-run": { type: "boolean" },
+    "require-all-tools": { type: "boolean" },
+    junit: { type: "string" },
     run: { type: "boolean" },
     json: { type: "boolean" },
+    fix: { type: "boolean" },
     interactive: { type: "boolean" },
     report: { type: "string" },
     "require-tool": { type: "string", multiple: true },
@@ -6636,11 +7068,18 @@ function optionsFor(args) {
     throw new Problem("Use mcp-compat check <bundle.mcpb | directory> or mcp-compat http <URL>.");
   }
   if (http && (values.arch || values.config || values.run)) throw new Problem("Use --arch, --config and --run only with local bundles.");
+  if (values.fix && (http || values["dry-run"] || values.arch && values.arch !== process.arch)) {
+    throw new Problem("Use --fix only with a trusted local bundle for this host, outside of dry runs.");
+  }
   if (values.arch !== void 0 && !architectures.includes(values.arch)) throw new Problem("Invalid --arch. Use " + architectures.join(", ") + ".");
   if (values.run && values.arch && values.arch !== process.arch) throw new Problem("Use a static check for a different CPU architecture.");
   if (values.badge !== void 0 && !/\.svg$/i.test(values.badge)) throw new Problem("Use --badge with a new .svg file.");
   if (values.snapshot !== void 0 && !/\.json$/i.test(values.snapshot)) throw new Problem("Use --snapshot with a new .json file.");
   if (values.baseline === "") throw new Problem("Provide a snapshot for --baseline.");
+  if (values.junit !== void 0 && !/\.xml$/i.test(values.junit)) throw new Problem("Use --junit with a new .xml file.");
+  if (values["tool-tests"] === "" || (values["dry-run"] || values["require-all-tools"]) && !values["tool-tests"]) {
+    throw new Problem("Provide --tool-tests with a JSON suite.");
+  }
   const timeout = Number(values.timeout ?? 1e4);
   if (values.interactive && values.json) throw new Problem("Choose --interactive or --json.");
   if (values.report !== void 0 && !/\.html?$/i.test(values.report)) {
@@ -6651,17 +7090,22 @@ function optionsFor(args) {
   }
   const protocol = values.protocol ?? "auto";
   if (!["auto", "modern", "legacy"].includes(protocol)) throw new Problem("Protocol must be auto, modern or legacy.");
-  if (!http && !values.run && (values.config || values["require-tool"] || protocol !== "auto" || values.baseline || values.snapshot)) {
+  if (!http && !values.run && (values.config || values["require-tool"] || protocol !== "auto" || values.baseline || values.snapshot || values["tool-tests"])) {
     throw new Problem("Config, tool checks and protocol selection require --run on local bundles.");
   }
   return {
     path: http ? "HTTP endpoint" : positionals[1],
     url: http ? endpoint(positionals[1]) : null,
+    tests: values["tool-tests"] ? await loadSuite(values["tool-tests"]) : void 0,
+    dryRun: Boolean(values["dry-run"]),
+    requireAll: Boolean(values["require-all-tools"]),
+    junit: values.junit,
     arch: values.arch,
     snapshot: values.snapshot,
     baseline: values.baseline,
     badge: values.badge,
     run: http || Boolean(values.run),
+    fix: Boolean(values.fix),
     protocol,
     timeout,
     require: values["require-tool"] ?? [],
@@ -6685,10 +7129,12 @@ async function check(options2, view, live) {
     checks: []
   };
   const contracts = options2.snapshot || options2.baseline ? /* @__PURE__ */ new Map() : null;
+  if (options2.tests) report.toolTests = initTests(options2);
   let stage = "bundle", bundle;
   live?.start(report);
-  const add = (status, message2, permission) => {
+  const add = (status, message2, permission, caseIndex) => {
     const c = { stage, status, message: plain(message2) };
+    if (caseIndex !== void 0) c.caseIndex = caseIndex;
     if (status === "fail") c.fix = repair(stage, c.message);
     report.checks.push(c);
     view.events.set(c, { at: (/* @__PURE__ */ new Date()).toISOString(), permission });
@@ -6699,13 +7145,28 @@ async function check(options2, view, live) {
       bundle = await openBundle(options2.path);
       add("pass", `MCPB ${bundle.version} \xB7 ${bundle.entries.size} files \xB7 ${bundle.manifest.server.type}`);
       stage = "files";
-      const { errors, warnings, platforms, permissions } = checkFiles(bundle);
+      const files = checkFiles(bundle);
+      const { errors, warnings, platforms, permissions } = files;
       for (const message2 of warnings) add("warn", message2);
       stage = "binary";
       const binaries = await inspectLaunchers(bundle, platforms, options2);
       for (const { status, message: message2 } of binaries) add(status, message2);
       stage = "files";
-      for (const message2 of errors.slice(0, 20)) add("fail", message2, permissions.get(message2));
+      if (options2.fix) {
+        for (const message2 of errors.slice(0, 20)) add(permissions.has(message2) ? "warn" : "fail", message2, permissions.get(message2));
+        stage = "repair";
+        const result2 = await fixLauncher(bundle, files, binaries, options2.path);
+        if (result2) {
+          const { change } = result2;
+          report.repair = change;
+          await bundle.dispose();
+          bundle = result2.bundle;
+          add("pass", change.path + " " + change.before + " -> " + change.after + " \xB7 verified unchanged SHA-256" + (change.copy ? " \xB7 extracted to " + view.name + ".fixed" : " \xB7 in place"));
+        } else add("pass", "Owner execute already set. No changes needed.");
+        stage = "files";
+      } else {
+        for (const message2 of errors.slice(0, 20)) add("fail", message2, permissions.get(message2));
+      }
       if (report.checks.some((c) => c.status === "fail")) return;
       add("pass", "Launch paths checked for " + platforms.join(", "));
       if (options2.run && !platforms.includes(process.platform)) throw new Problem("The manifest does not support this operating system.");
@@ -6718,19 +7179,26 @@ async function check(options2, view, live) {
       await probe(bundle, options2, report, (version) => {
         add("pass", `Negotiated MCP ${version} on ${process.platform}/${process.arch}`);
         stage = "tools";
-      }, contracts);
-      if (report.tools === null) add("skip", "Server does not advertise tools.");
-      else add("pass", `${report.tools.length} discovered${report.tools.length ? " \xB7 " + report.tools.join(", ") : ""}`);
-      if (options2.baseline) {
-        stage = "contract";
-        const changes = await compareBaseline(options2.baseline, contracts, report.protocol);
-        for (const c of changes.slice(0, 50)) add(c.status, c.message);
-        if (changes.length > 50) add("warn", "Showing the first 50 changes.");
-        if (changes.some((c) => c.status === "fail")) return;
-        add("pass", "No breaking changes found in the checked input fields.");
-      }
+      }, contracts, async (session) => {
+        if (report.tools === null) add("skip", "Server does not advertise tools.");
+        else add("pass", `${report.tools.length} discovered${report.tools.length ? " \xB7 " + report.tools.join(", ") : ""}`);
+        if (options2.baseline) {
+          stage = "contract";
+          const changes = await compareBaseline(options2.baseline, contracts, report.protocol);
+          for (const c of changes.filter((c2) => c2.status === "fail").concat(changes.filter((c2) => c2.status !== "fail")).slice(0, 50)) {
+            add(c.status, c.message);
+          }
+          if (changes.length > 50) add("warn", "Showing up to 50 changes, failures first.");
+          if (changes.some((c) => c.status === "fail")) return;
+          add("pass", "No breaking changes found in the checked input fields.");
+        }
+        if (options2.tests) {
+          stage = "call";
+          await testTools({ options: options2, report, add, ...session });
+        }
+      });
     }
-    report.ok = true;
+    report.ok = !report.checks.some((c) => c.status === "fail");
   }
   try {
     await inspect();
@@ -6746,16 +7214,23 @@ async function check(options2, view, live) {
     }
     report.durationMs = Math.round(import_node_perf_hooks.performance.now() - start);
   }
+  if (options2.junit) {
+    try {
+      await (0, import_promises9.writeFile)(options2.junit, junitReport(view, report), { flag: "wx", mode: 384 });
+    } catch {
+      throw new Problem("Could not write JUnit report. Use a new .xml file in an existing directory.");
+    }
+  }
   if (report.ok && options2.snapshot) {
     try {
-      await (0, import_promises7.writeFile)(options2.snapshot, snapshot(contracts, report.protocol), { flag: "wx", mode: 384 });
+      await (0, import_promises9.writeFile)(options2.snapshot, snapshot(contracts, report.protocol), { flag: "wx", mode: 384 });
     } catch {
       throw new Problem("Could not write snapshot. Use a new file in an existing directory and keep it under 8 MiB.");
     }
   }
   if (options2.badge) {
     try {
-      await (0, import_promises7.writeFile)(options2.badge, badge(report), { flag: "wx", mode: 420 });
+      await (0, import_promises9.writeFile)(options2.badge, badge(report), { flag: "wx", mode: 420 });
     } catch {
       throw new Problem("Could not write badge. Use a new file in an existing directory.");
     }
@@ -6767,15 +7242,17 @@ async function runAction() {
   try {
     if (Boolean(input("bundle")) === Boolean(input("endpoint"))) throw new Problem("Set exactly one of bundle or endpoint.");
     const args = input("endpoint") ? ["http", input("endpoint")] : ["check", input("bundle")];
-    if (!["true", "false"].includes(input("run") ?? "false")) throw new Problem("run must be true or false.");
-    if (input("run") === "true") args.push("--run");
-    for (const key of ["timeout", "protocol", "config", "badge", "baseline", "snapshot", "arch"]) {
+    for (const flag of ["run", "fix", "dry-run", "require-all-tools"]) {
+      if (!["true", "false"].includes(input(flag) ?? "false")) throw new Problem(flag + " must be true or false.");
+      if (input(flag) === "true") args.push("--" + flag);
+    }
+    for (const key of ["timeout", "protocol", "config", "badge", "baseline", "snapshot", "arch", "tool-tests", "junit"]) {
       if (input(key)) args.push("--" + key + "=" + input(key));
     }
     for (const tool of (input("require-tools") ?? "").split(/[,\n]/)) {
       if (tool.trim()) args.push("--require-tool=" + tool.trim());
     }
-    const options2 = optionsFor(args);
+    const options2 = await optionsFor(args);
     const view = presentation(options2.path);
     const report = await check(options2, view);
     console.log(terminal(view).format(report).replaceAll("##[", "# ["));
@@ -6783,15 +7260,20 @@ async function runAction() {
       for (const line of annotations(options2, report)) console.log(line);
     }
     const result2 = report.ok ? "pass" : "fail";
-    if (process.env.GITHUB_OUTPUT) await (0, import_promises7.appendFile)(
+    const suite = report.toolTests;
+    if (process.env.GITHUB_OUTPUT) await (0, import_promises9.appendFile)(
       process.env.GITHUB_OUTPUT,
       `result=${result2}
 protocol=${report.protocol ?? ""}
 tool-count=${report.tools?.length ?? ""}
-`
+` + (suite ? `tests-passed=${suite.passed}
+tests-failed=${suite.failed}
+tests-skipped=${suite.skipped}
+tools-covered=${suite.covered}
+` : "")
     );
     if (process.env.GITHUB_STEP_SUMMARY) {
-      await (0, import_promises7.appendFile)(process.env.GITHUB_STEP_SUMMARY, actionSummary(view, report));
+      await (0, import_promises9.appendFile)(process.env.GITHUB_STEP_SUMMARY, actionSummary(view, report));
     }
     process.exitCode = report.ok ? 0 : 1;
   } catch (error) {
@@ -6804,7 +7286,7 @@ async function main(args) {
   if (args.includes("-v") || args.includes("--version")) return console.log(package_default.version);
   let options2;
   try {
-    options2 = optionsFor(args);
+    options2 = await optionsFor(args);
   } catch (error) {
     const message2 = error instanceof Problem ? explain(error) : "Invalid option. See --help.";
     if (args.includes("--json")) console.log(JSON.stringify({ ok: false, error: message2 }));
@@ -6826,7 +7308,7 @@ async function main(args) {
   }
   if (options2.report) {
     try {
-      await (0, import_promises7.writeFile)(options2.report, htmlReport(view, report), { flag: "wx", mode: 384 });
+      await (0, import_promises9.writeFile)(options2.report, htmlReport(view, report), { flag: "wx", mode: 384 });
     } catch (error) {
       const message2 = error.code === "EEXIST" ? "Report already exists. Choose a new filename." : "Could not write report. Check the directory and permissions.";
       if (options2.json) console.log(JSON.stringify({ ok: false, error: message2, report }));

@@ -2,9 +2,11 @@ import { parseArgs } from 'node:util';
 import { appendFile, writeFile } from 'node:fs/promises';
 import { performance } from 'node:perf_hooks';
 import { checkFiles, openBundle, Problem } from './bundle.js';
+import { fixLauncher } from './repair.js';
 import { probe } from './protocol.js';
 import { plain, presentation, terminal, inspectResult } from './terminal.js';
-import { htmlReport, actionSummary } from './report.js';
+import { htmlReport, actionSummary, junitReport } from './report.js';
+import { initTests, loadSuite, testTools } from './tool-tests.js';
 import { endpoint } from './http.js';
 import { compareBaseline, snapshot } from './contracts.js';
 import { architectures, inspectLaunchers } from './binary.js';
@@ -21,6 +23,12 @@ const usage = `MCP Compat ${pkg.version}  |  Check a bundle or MCP endpoint
   --baseline FILE.json  Compare discovery with an earlier snapshot
   --badge FILE.svg      Write a status badge for this check
   --run                 Launch a trusted stdio server (off by default)
+  --fix                 Repair owner execute on a trusted native launcher and recheck
+                        In place for directories, new .fixed folder for archives
+  --tool-tests FILE     Call only tools in a trusted JSON test suite (local needs --run)
+  --dry-run             Validate the suite after discovery without calling tools
+  --require-all-tools   Fail before calls if any discovered tool lacks a case
+  --junit FILE.xml      Write JUnit results for CI
   --require-tool NAME   Require a discovered tool, repeatable (needs --run)
   --config FILE         JSON object of test user_config values (needs --run)
   --protocol MODE       auto (default), modern, or legacy
@@ -34,11 +42,13 @@ const usage = `MCP Compat ${pkg.version}  |  Check a bundle or MCP endpoint
   Exit 0 = passed, 1 = incompatible or check failed, 2 = invalid options.
   --run executes the bundle with your OS permissions. It is not a sandbox.`;
 
-function optionsFor(args) {
+async function optionsFor(args) {
   const { values, positionals } = parseArgs({ args, allowPositionals: true, options: {
     arch: { type: 'string' }, snapshot: { type: 'string' },
     baseline: { type: 'string' }, badge: { type: 'string' },
-    run: { type: 'boolean' }, json: { type: 'boolean' },
+    'tool-tests': { type: 'string' }, 'dry-run': { type: 'boolean' },
+    'require-all-tools': { type: 'boolean' }, junit: { type: 'string' },
+    run: { type: 'boolean' }, json: { type: 'boolean' }, fix: { type: 'boolean' },
     interactive: { type: 'boolean' }, report: { type: 'string' },
     'require-tool': { type: 'string', multiple: true }, config: { type: 'string' },
     protocol: { type: 'string' }, timeout: { type: 'string' }
@@ -48,11 +58,18 @@ function optionsFor(args) {
     throw new Problem('Use mcp-compat check <bundle.mcpb | directory> or mcp-compat http <URL>.');
   }
   if (http && (values.arch || values.config || values.run)) throw new Problem('Use --arch, --config and --run only with local bundles.');
+  if (values.fix && (http || values['dry-run'] || (values.arch && values.arch !== process.arch))) {
+    throw new Problem('Use --fix only with a trusted local bundle for this host, outside of dry runs.');
+  }
   if (values.arch !== undefined && !architectures.includes(values.arch)) throw new Problem('Invalid --arch. Use ' + architectures.join(', ') + '.');
   if (values.run && values.arch && values.arch !== process.arch) throw new Problem('Use a static check for a different CPU architecture.');
   if (values.badge !== undefined && !/\.svg$/i.test(values.badge)) throw new Problem('Use --badge with a new .svg file.');
   if (values.snapshot !== undefined && !/\.json$/i.test(values.snapshot)) throw new Problem('Use --snapshot with a new .json file.');
   if (values.baseline === '') throw new Problem('Provide a snapshot for --baseline.');
+  if (values.junit !== undefined && !/\.xml$/i.test(values.junit)) throw new Problem('Use --junit with a new .xml file.');
+  if (values['tool-tests'] === '' || ((values['dry-run'] || values['require-all-tools']) && !values['tool-tests'])) {
+    throw new Problem('Provide --tool-tests with a JSON suite.');
+  }
   const timeout = Number(values.timeout ?? 10000);
   if (values.interactive && values.json) throw new Problem('Choose --interactive or --json.');
   if (values.report !== undefined && !/\.html?$/i.test(values.report)) {
@@ -63,12 +80,14 @@ function optionsFor(args) {
   }
   const protocol = values.protocol ?? 'auto';
   if (!['auto', 'modern', 'legacy'].includes(protocol)) throw new Problem('Protocol must be auto, modern or legacy.');
-  if (!http && !values.run && (values.config || values['require-tool'] || protocol !== 'auto' || values.baseline || values.snapshot)) {
+  if (!http && !values.run && (values.config || values['require-tool'] || protocol !== 'auto' || values.baseline || values.snapshot || values['tool-tests'])) {
     throw new Problem('Config, tool checks and protocol selection require --run on local bundles.');
   }
   return { path: http ? 'HTTP endpoint' : positionals[1], url: http ? endpoint(positionals[1]) : null,
+    tests: values['tool-tests'] ? await loadSuite(values['tool-tests']) : undefined,
+    dryRun: Boolean(values['dry-run']), requireAll: Boolean(values['require-all-tools']), junit: values.junit,
     arch: values.arch, snapshot: values.snapshot, baseline: values.baseline, badge: values.badge,
-    run: http || Boolean(values.run), protocol, timeout,
+    run: http || Boolean(values.run), fix: Boolean(values.fix), protocol, timeout,
     require: values['require-tool'] ?? [], config: values.config,
     interactive: values.interactive, report: values.report, json: values.json };
 }
@@ -80,10 +99,12 @@ async function check(options, view, live) {
   const report = { ok: false, platform: process.platform, arch: process.arch, version: pkg.version,
     mode: options.url ? 'http' : options.run ? 'run' : 'static', protocol: null, tools: null, checks: [] };
   const contracts = options.snapshot || options.baseline ? new Map() : null;
+  if (options.tests) report.toolTests = initTests(options);
   let stage = 'bundle', bundle;
   live?.start(report);
-  const add = (status, message, permission) => {
+  const add = (status, message, permission, caseIndex) => {
     const c = { stage, status, message: plain(message) };
+    if (caseIndex !== undefined) c.caseIndex = caseIndex;
     if (status === 'fail') c.fix = repair(stage, c.message);
     report.checks.push(c);
     view.events.set(c, { at: new Date().toISOString(), permission });
@@ -94,13 +115,29 @@ async function check(options, view, live) {
       bundle = await openBundle(options.path);
       add('pass', `MCPB ${bundle.version} · ${bundle.entries.size} files · ${bundle.manifest.server.type}`);
       stage = 'files';
-      const { errors, warnings, platforms, permissions } = checkFiles(bundle);
+      const files = checkFiles(bundle);
+      const { errors, warnings, platforms, permissions } = files;
       for (const message of warnings) add('warn', message);
       stage = 'binary';
       const binaries = await inspectLaunchers(bundle, platforms, options);
       for (const { status, message } of binaries) add(status, message);
       stage = 'files';
-      for (const message of errors.slice(0, 20)) add('fail', message, permissions.get(message));
+      if (options.fix) {
+        for (const message of errors.slice(0, 20)) add(permissions.has(message) ? 'warn' : 'fail', message, permissions.get(message));
+        stage = 'repair';
+        const result = await fixLauncher(bundle, files, binaries, options.path);
+        if (result) {
+          const { change } = result;
+          report.repair = change;
+          await bundle.dispose();
+          bundle = result.bundle;
+          add('pass', change.path + ' ' + change.before + ' -> ' + change.after +
+            ' · verified unchanged SHA-256' + (change.copy ? ' · extracted to ' + view.name + '.fixed' : ' · in place'));
+        } else add('pass', 'Owner execute already set. No changes needed.');
+        stage = 'files';
+      } else {
+        for (const message of errors.slice(0, 20)) add('fail', message, permissions.get(message));
+      }
       if (report.checks.some(c => c.status === 'fail')) return;
       add('pass', 'Launch paths checked for ' + platforms.join(', '));
       if (options.run && !platforms.includes(process.platform)) throw new Problem('The manifest does not support this operating system.');
@@ -113,19 +150,26 @@ async function check(options, view, live) {
       await probe(bundle, options, report, version => {
         add('pass', `Negotiated MCP ${version} on ${process.platform}/${process.arch}`);
         stage = 'tools';
-      }, contracts);
-      if (report.tools === null) add('skip', 'Server does not advertise tools.');
-      else add('pass', `${report.tools.length} discovered${report.tools.length ? ' · ' + report.tools.join(', ') : ''}`);
-      if (options.baseline) {
-        stage = 'contract';
-        const changes = await compareBaseline(options.baseline, contracts, report.protocol);
-        for (const c of changes.slice(0, 50)) add(c.status, c.message);
-        if (changes.length > 50) add('warn', 'Showing the first 50 changes.');
-        if (changes.some(c => c.status === 'fail')) return;
-        add('pass', 'No breaking changes found in the checked input fields.');
-      }
+      }, contracts, async session => {
+        if (report.tools === null) add('skip', 'Server does not advertise tools.');
+        else add('pass', `${report.tools.length} discovered${report.tools.length ? ' · ' + report.tools.join(', ') : ''}`);
+        if (options.baseline) {
+          stage = 'contract';
+          const changes = await compareBaseline(options.baseline, contracts, report.protocol);
+          for (const c of changes.filter(c => c.status === 'fail').concat(changes.filter(c => c.status !== 'fail')).slice(0, 50)) {
+            add(c.status, c.message);
+          }
+          if (changes.length > 50) add('warn', 'Showing up to 50 changes, failures first.');
+          if (changes.some(c => c.status === 'fail')) return;
+          add('pass', 'No breaking changes found in the checked input fields.');
+        }
+        if (options.tests) {
+          stage = 'call';
+          await testTools({ options, report, add, ...session });
+        }
+      });
     }
-    report.ok = true;
+    report.ok = !report.checks.some(c => c.status === 'fail');
   }
   try {
     await inspect();
@@ -135,6 +179,10 @@ async function check(options, view, live) {
     try { await bundle?.dispose(); }
     catch { stage = 'cleanup'; add('fail', 'Temporary bundle cleanup failed.'); report.ok = false; }
     report.durationMs = Math.round(performance.now() - start);
+  }
+  if (options.junit) {
+    try { await writeFile(options.junit, junitReport(view, report), { flag: 'wx', mode: 0o600 }); }
+    catch { throw new Problem('Could not write JUnit report. Use a new .xml file in an existing directory.'); }
   }
   if (report.ok && options.snapshot) {
     try { await writeFile(options.snapshot, snapshot(contracts, report.protocol), { flag: 'wx', mode: 0o600 }); }
@@ -152,15 +200,17 @@ export async function runAction() {
   try {
     if (Boolean(input('bundle')) === Boolean(input('endpoint'))) throw new Problem('Set exactly one of bundle or endpoint.');
     const args = input('endpoint') ? ['http', input('endpoint')] : ['check', input('bundle')];
-    if (!['true', 'false'].includes(input('run') ?? 'false')) throw new Problem('run must be true or false.');
-    if (input('run') === 'true') args.push('--run');
-    for (const key of ['timeout', 'protocol', 'config', 'badge', 'baseline', 'snapshot', 'arch']) {
+    for (const flag of ['run', 'fix', 'dry-run', 'require-all-tools']) {
+      if (!['true', 'false'].includes(input(flag) ?? 'false')) throw new Problem(flag + ' must be true or false.');
+      if (input(flag) === 'true') args.push('--' + flag);
+    }
+    for (const key of ['timeout', 'protocol', 'config', 'badge', 'baseline', 'snapshot', 'arch', 'tool-tests', 'junit']) {
       if (input(key)) args.push('--' + key + '=' + input(key));
     }
     for (const tool of (input('require-tools') ?? '').split(/[,\n]/)) {
       if (tool.trim()) args.push('--require-tool=' + tool.trim());
     }
-    const options = optionsFor(args);
+    const options = await optionsFor(args);
     const view = presentation(options.path);
     const report = await check(options, view);
     console.log(terminal(view).format(report).replaceAll('##[', '# ['));
@@ -168,8 +218,10 @@ export async function runAction() {
       for (const line of annotations(options, report)) console.log(line);
     }
     const result = report.ok ? 'pass' : 'fail';
+    const suite = report.toolTests;
     if (process.env.GITHUB_OUTPUT) await appendFile(process.env.GITHUB_OUTPUT,
-      `result=${result}\nprotocol=${report.protocol ?? ''}\ntool-count=${report.tools?.length ?? ''}\n`);
+      `result=${result}\nprotocol=${report.protocol ?? ''}\ntool-count=${report.tools?.length ?? ''}\n` +
+      (suite ? `tests-passed=${suite.passed}\ntests-failed=${suite.failed}\ntests-skipped=${suite.skipped}\ntools-covered=${suite.covered}\n` : ''));
     if (process.env.GITHUB_STEP_SUMMARY) {
       await appendFile(process.env.GITHUB_STEP_SUMMARY, actionSummary(view, report));
     }
@@ -184,7 +236,7 @@ async function main(args) {
   if (args.includes('-h') || args.includes('--help')) return console.log(usage);
   if (args.includes('-v') || args.includes('--version')) return console.log(pkg.version);
   let options;
-  try { options = optionsFor(args); }
+  try { options = await optionsFor(args); }
   catch (error) {
     const message = error instanceof Problem ? explain(error) : 'Invalid option. See --help.';
     if (args.includes('--json')) console.log(JSON.stringify({ ok: false, error: message }));

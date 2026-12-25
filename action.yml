@@ -24,6 +24,19 @@ inputs:
   run:
     description: Execute the trusted server on this runner
     default: 'false'
+  fix:
+    description: Repair the trusted native Unix launcher in place or unpack an archive to a new .fixed directory
+    default: 'false'
+  tool-tests:
+    description: Trusted JSON suite of specific tool calls and expected results
+  dry-run:
+    description: Validate the suite after discovery without invoking tools
+    default: 'false'
+  require-all-tools:
+    description: Require test cases for every discovered tool
+    default: 'false'
+  junit:
+    description: Path for a new JUnit XML file
   protocol:
     description: Protocol negotiation mode (auto, modern, legacy)
     default: auto
@@ -32,7 +45,7 @@ inputs:
   config:
     description: Local JSON file containing test user_config values
   timeout:
-    description: Combined negotiation and tool listing timeout in milliseconds
+    description: Total budget for negotiation, discovery and tool tests in milliseconds
     default: '10000'
 outputs:
   result:
@@ -41,6 +54,14 @@ outputs:
     description: Negotiated MCP revision, empty if skipped
   tool-count:
     description: Number of tools found, empty when skipped
+  tests-passed:
+    description: Number of passing cases
+  tests-failed:
+    description: Number of failing cases
+  tests-skipped:
+    description: Number of skipped cases
+  tools-covered:
+    description: Number of distinct tools with at least one passing test
 runs:
   using: node24
   main: action.cjs

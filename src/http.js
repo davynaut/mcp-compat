@@ -1,5 +1,46 @@
 import { Problem } from './bundle.js';
 
+function headerValue(value) {
+  const s = String(value);
+  if (/[^\x20-\x7e]/.test(s) || s.trim() !== s || (s.startsWith('=?base64?') && s.endsWith('?='))) {
+    return '=?base64?' + Buffer.from(s).toString('base64') + '?=';
+  }
+  return s;
+}
+
+// MCP 2026-07-28 requires Mcp-Name and limits mirrored arguments to static property paths.
+export function mirroredHeaders(name, schema, args) {
+  const headers = { 'Mcp-Name': headerValue(name) };
+  const seen = new Set();
+  const invalid = () => { throw new Problem('Invalid or oversized x-mcp-header annotation or value.'); };
+  function walk(node, value, reachable, depth) {
+    if (!node || typeof node !== 'object') return;
+    if (depth > 64) invalid();
+    if (Object.hasOwn(node, 'x-mcp-header')) {
+      const suffix = node['x-mcp-header'];
+      if (!reachable || !depth || typeof suffix !== 'string' ||
+          !/^[!#$%&'*+.^_`|~0-9a-z-]+$/i.test(suffix) || seen.has(suffix.toLowerCase()) ||
+          !['string', 'boolean', 'integer'].includes(node.type)) invalid();
+      seen.add(suffix.toLowerCase());
+      if (value !== undefined) {
+        if (node.type === 'integer' ? !Number.isSafeInteger(value) : typeof value !== node.type) invalid();
+        headers['Mcp-Param-' + suffix] = headerValue(value);
+      }
+    }
+    for (const [k, child] of Object.entries(node)) {
+      if (k === 'properties' && child && typeof child === 'object') {
+        for (const [key, field] of Object.entries(child)) {
+          const next = value != null && Object.hasOwn(value, key) ? value[key] : undefined;
+          walk(field, next, reachable, depth + 1);
+        }
+      } else if (!['examples', 'enum', 'default', 'const'].includes(k)) walk(child, undefined, false, depth + 1);
+    }
+  }
+  walk(schema, args, true, 0);
+  if (Buffer.byteLength(JSON.stringify(headers)) > 8192) invalid();
+  return headers;
+}
+
 export function endpoint(raw) {
   let url;
   try { url = new URL(raw); } catch { throw new Problem('Provide a valid HTTP endpoint URL.'); }
@@ -50,7 +91,7 @@ export function httpTransport(url, mode) {
     if (session) h['Mcp-Session-Id'] = session;
     return h;
   }
-  async function post(method, params, ms, notification = false) {
+  async function post(method, params, ms, extra, notification = false) {
     if (ms <= 0) throw new Problem(`Timed out before ${method}. Increase --timeout.`);
     const id = notification ? undefined : ++sequence;
     const discovering = method === 'server/discover';
@@ -60,7 +101,7 @@ export function httpTransport(url, mode) {
     let response;
     try {
       response = await fetch(url, {
-        method: 'POST', headers: headers(method, revision), redirect: 'manual', signal,
+        method: 'POST', headers: { ...headers(method, revision), ...extra }, redirect: 'manual', signal,
         body: JSON.stringify({ jsonrpc: '2.0', id, method, params })
       });
       if (fallback && [400, 404, 405, 406, 415, 422].includes(response.status)) return null;
@@ -91,7 +132,7 @@ export function httpTransport(url, mode) {
   }
   return {
     request: post,
-    send: ({ method }, ms) => post(method, undefined, ms, true),
+    send: ({ method }, ms) => post(method, undefined, ms, undefined, true),
     async close() {
       if (!session) return;
       try {

@@ -65,7 +65,7 @@ export async function inspectLaunchers(bundle, platforms, options) {
     let status = 'pass', message = info;
     if (platform !== binary.os) {
       // A host probe can still verify its own launcher when another target is misdeclared.
-      status = options.run && platform !== process.platform ? 'warn' : 'fail';
+      status = (options.run || options.fix) && platform !== process.platform ? 'warn' : 'fail';
       message += ` for ${binary.os}. The declared OS does not match.`;
     } else if (target && !binary.arch.includes(target)) {
       status = binary.arch.includes('unknown') ? 'warn' : 'fail';

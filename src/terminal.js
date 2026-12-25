@@ -16,6 +16,14 @@ export function detail(check, report) {
   return check.message + (check.fix ? ' Fix: ' + check.fix : '');
 }
 
+export function suiteSummary(report) {
+  const s = report.toolTests;
+  if (!s) return '';
+  if (s.dryRun) return 'Dry run · ' + s.failed + ' invalid · no tool calls';
+  return s.passed + ' passed · ' + s.failed + ' failed · ' + s.skipped + ' skipped · ' +
+    s.covered + '/' + (report.tools?.length ?? '—') + ' tools with passing tests';
+}
+
 export function terminal(view, { color = false, live = false } = {}) {
   const paint = (code, s) => color ? `\x1b[${code}m${s}\x1b[0m` : s;
   const tone = { pass: 32, fail: 31, skip: 90, warn: 33 };
@@ -31,14 +39,14 @@ export function terminal(view, { color = false, live = false } = {}) {
     if (event.permission) {
       const { path, actual, suggested } = event.permission;
       const target = c.message.split(' ')[0].padEnd(6);
-      message = `${target}  ${plain(path)}  ${actual} -> ${suggested}  missing owner execute bit. ${c.fix}`;
+      message = `${target}  ${plain(path)}  ${actual} -> ${suggested}  missing owner execute bit.` + (c.fix ? ' ' + c.fix : '');
     }
     return stamp + paint(tone[c.status], c.status.toUpperCase().padEnd(5)) +
       '  ' + c.stage.padEnd(9) + message;
   }
   function footer(report) {
     const verdict = report.ok ? 'PASS' : 'FAIL';
-    return paint(report.ok ? '1;32' : '1;31', verdict) +
+    return (report.toolTests ? suiteSummary(report) + '\n' : '') + paint(report.ok ? '1;32' : '1;31', verdict) +
       `  ${report.durationMs} ms` + (live ? '  ' + view.started.slice(0, 10) + ' UTC' : '');
   }
   if (live) {

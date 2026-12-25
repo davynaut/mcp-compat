@@ -22,6 +22,7 @@ export const indexes = [1, 2, 3, 4, 5, 7, 8, 13, 15, 16, 17, 18];
 const json = async path => JSON.parse(await readFile(path, 'utf8'));
 const root = fileURLToPath(new URL('../', import.meta.url));
 const cli = join(root, 'dist/cli.cjs');
+const toolSuite = join(root, 'examples/everything.tests.json');
 const archiveList = (await json(join(root, 'docs/field-tests/2026-12-25/windows.json'))).publisherBundles;
 const [labArg, targetArg, optIn] = process.argv.slice(2);
 if (!labArg || !targetArg) throw Error('Use node scripts/field-test.js LAB NEW_OUTPUT [--run|--servers|--prepare]');
@@ -58,6 +59,7 @@ async function run(meta, ...args) {
   const row = { ...meta, ok: data.ok, mode: data.mode, ms: data.durationMs,
     protocol: data.protocol, tools: data.tools?.length ?? null,
     checks: data.checks.filter(c => c.status === 'fail' || c.status === 'warn' || c.stage === 'binary') };
+  if (data.toolTests) row.toolTests = data.toolTests;
   report.cases.push(row);
   console.log(row.kind, row.name, row.version, data.ok ? 'pass' : 'flag', row.tools ?? '-', row.checks.find(c => c.status === 'fail')?.message ?? '');
   return data;
@@ -90,6 +92,7 @@ if (optIn === '--run' || optIn === '--servers') {
         mcp_config: { command: 'node', args: ['${__dirname}/' + entry, ...(launch[alias] ?? [])] } }
     }), { flag: 'wx' });
     const flags = ['check', adapter, '--run'];
+    if (alias === 'everything-new') flags.push('--tool-tests', toolSuite);
     const snap = join(target, alias + '.json');
     const result = await run({ ...meta, kind: 'npm' }, ...flags,
       ...(alias.endsWith('-old') ? ['--protocol', 'legacy', '--snapshot', snap] : []));
@@ -134,7 +137,7 @@ async function testHttp(meta, entry) {
       });
     });
     for (const protocol of ['modern', 'legacy']) {
-      await run({ ...meta, kind: 'endpoint', requested: protocol }, 'http', 'http://127.0.0.1:' + port + '/mcp', '--protocol', protocol);
+      await run({ ...meta, kind: 'endpoint', requested: protocol }, 'http', 'http://127.0.0.1:' + port + '/mcp', '--protocol', protocol, '--tool-tests', toolSuite);
     }
   } finally {
     if (child.exitCode === null) child.kill();

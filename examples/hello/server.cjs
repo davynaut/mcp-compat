@@ -2,7 +2,8 @@
 const { createInterface } = require('node:readline');
 const serverInfo = { name: 'hello', version: '1.0.0' };
 const capabilities = { tools: {} };
-const tool = { name: 'hello', description: 'Return a greeting', inputSchema: { type: 'object', properties: {} } };
+const tool = { name: 'hello', description: 'Return a greeting', inputSchema: { type: 'object', properties: {} },
+  annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: false } };
 const modern = '2026-07-28';
 const legacy = '2025-11-25';
 let initialized = false;

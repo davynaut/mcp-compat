@@ -151,7 +151,7 @@ async function negotiate(rpc, remaining, mode) {
   return { version: data.protocolVersion, capabilities: data.capabilities };
 }
 
-async function listTools(rpc, version, remaining, contracts) {
+async function listTools(rpc, version, remaining, contracts, wanted, definitions) {
   const names = new Set(), cursors = new Set();
   let contractBytes = 0;
   let cursor;
@@ -166,6 +166,14 @@ async function listTools(rpc, version, remaining, contracts) {
       }
       if (names.has(tool.name)) throw new Problem('Duplicate tool name in tools/list.');
       names.add(tool.name);
+      if (wanted?.has(tool.name)) {
+        const { inputSchema, annotations } = tool;
+        const def = { inputSchema, annotations };
+        if (Object.hasOwn(tool, 'outputSchema')) def.outputSchema = tool.outputSchema;
+        contractBytes += Buffer.byteLength(JSON.stringify(def));
+        if (contractBytes > 8 * 1024 * 1024) throw new Problem('Selected schemas and contracts exceed 8 MiB.');
+        definitions.set(tool.name, def);
+      }
       if (contracts) {
         const fields = shape(tool.inputSchema);
         contractBytes += Buffer.byteLength(tool.name) + Buffer.byteLength(JSON.stringify(fields));
@@ -203,7 +211,7 @@ async function stop(child) {
   child.stderr.destroy();
 }
 
-export async function probe(bundle, options, report, onHandshake, contracts) {
+export async function probe(bundle, options, report, onHandshake, contracts, onDiscovery) {
   const deadline = Date.now() + options.timeout;
   let child, rpc;
   try {
@@ -218,15 +226,23 @@ export async function probe(bundle, options, report, onHandshake, contracts) {
     if (!record(capabilities)) throw new Problem('Handshake is missing server capabilities.');
     report.protocol = version;
     onHandshake(version);
+    const wanted = options.tests && new Set(options.tests.map(t => t.tool));
+    const definitions = new Map();
     report.tools = null;
     if (Object.hasOwn(capabilities, 'tools')) {
       if (!record(capabilities.tools)) throw new Problem('Invalid tools capability.');
-      report.tools = await listTools(rpc, version, remaining, contracts);
+      report.tools = await listTools(rpc, version, remaining, contracts, wanted, definitions);
     }
     const required = new Set([...(bundle?.manifest.tools ?? []).map(t => t.name), ...options.require]);
     for (const name of required) {
       if (!report.tools?.includes(name)) throw new Problem(`Missing required tool: ${name}`);
     }
+    await onDiscovery({
+      definitions, remaining,
+      call: (test, ms, headers) => rpc.request('tools/call', {
+        ...(version === modern ? { _meta } : {}), name: test.tool, arguments: test.arguments,
+      }, ms, headers),
+    });
   } finally {
     if (child) await stop(child);
     else await rpc?.close();

@@ -1,24 +1,51 @@
 {
   "name": "mcp-bundle-checker",
-  "version": "0.3.1",
-  "description": "Check MCP bundles, test stdio and Streamable HTTP servers, and detect breaking changes in tool inputs.",
+  "version": "0.4.0-rc.1",
+  "description": "Check MCP bundles, test individual tools over stdio or Streamable HTTP, and detect breaking changes.",
   "type": "module",
-  "bin": { "mcp-compat": "dist/cli.cjs" },
-  "files": ["dist/cli.cjs", "THIRD_PARTY.md", "examples/hello", "docs/guide.md", "docs/mark.svg", "LICENSE"],
-  "engines": { "node": ">=22" },
+  "bin": {
+    "mcp-compat": "dist/cli.cjs"
+  },
+  "files": [
+    "dist/cli.cjs",
+    "dist/schema.cjs",
+    "THIRD_PARTY.md",
+    "examples/hello",
+    "examples/hello.tests.json",
+    "examples/everything.tests.json",
+    "docs/guide.md",
+    "docs/mark.svg",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "build": "node scripts/build.js",
     "test": "node --test test/*.test.js",
     "prepack": "node scripts/build.js"
   },
-  "keywords": ["mcp", "mcpb", "cli", "compatibility", "stdio", "streamable-http", "github-actions"],
+  "keywords": [
+    "mcp",
+    "mcpb",
+    "cli",
+    "compatibility",
+    "stdio",
+    "streamable-http",
+    "github-actions"
+  ],
   "author": "davynaut",
   "license": "MIT",
   "homepage": "https://github.com/davynaut/mcp-compat#readme",
-  "repository": { "type": "git", "url": "git+https://github.com/davynaut/mcp-compat.git" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/davynaut/mcp-compat.git"
+  },
   "bugs": "https://github.com/davynaut/mcp-compat/issues",
   "devDependencies": {
     "@anthropic-ai/mcpb": "2.1.2",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
     "esbuild": "0.28.2",
     "yauzl": "3.4.0",
     "yazl": "3.3.1"

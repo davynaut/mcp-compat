@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "tests": [
+    {
+      "name": "Add two numbers",
+      "tool": "get-sum",
+      "arguments": { "a": 2, "b": 3 },
+      "expect": { "text": "The sum of 2 and 3 is 5." }
+    },
+    {
+      "name": "Preserve Unicode",
+      "tool": "echo",
+      "arguments": { "message": "hello ☁" },
+      "expect": { "text": "Echo: hello ☁" }
+    }
+  ]
+}

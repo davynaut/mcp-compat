@@ -1,11 +1,30 @@
 import mark from '../docs/mark.svg';
-import { detail, plain } from './terminal.js';
+import { detail, plain, suiteSummary } from './terminal.js';
 
 const escape = s => String(s).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 const safe = s => escape(plain(s));
 const count = report => report.tools === null ? '—' : String(report.tools.length);
 const host = report => `${report.platform}/${report.arch}`;
 const clock = (view, check) => view.events.get(check).at.slice(11, 23);
+
+export function junitReport(view, report) {
+  const xml = value => safe(value).toWellFormed().replace(/[\ufffe\uffff]/g, '').replaceAll('"', '&quot;');
+  const cases = (report.toolTests?.cases ?? []).map(c => ({ ...c, group: c.tool }));
+  for (const c of report.checks) {
+    if (c.caseIndex !== undefined || (report.toolTests && c.status !== 'fail')) continue;
+    cases.push({ name: c.stage + ' ' + (cases.length + 1), group: 'compat', status: c.status, reason: c.message });
+  }
+  const count = status => cases.filter(c => c.status === status).length;
+  const lines = cases.map(c => {
+    const result = c.status === 'fail' ? '<failure message="' + xml(c.reason) + '"/>' :
+      c.status === 'skip' ? '<skipped/>' : '';
+    return '  <testcase classname="' + xml(c.group) + '" name="' + xml(c.name) +
+      '" time="' + (c.durationMs ?? 0) / 1000 + '">' + result + '</testcase>';
+  });
+  return '<?xml version="1.0" encoding="UTF-8"?>\n<testsuite name="' + xml(view.name) +
+    '" tests="' + cases.length + '" failures="' + count('fail') + '" skipped="' + count('skip') +
+    '" time="' + report.durationMs / 1000 + '">\n' + lines.join('\n') + '\n</testsuite>\n';
+}
 
 export function actionSummary(view, report) {
   // Keep untrusted text inside HTML code blocks rather than Markdown links or tables.
@@ -21,6 +40,7 @@ export function actionSummary(view, report) {
   return [
     `### MCP Compat · ${status}`, '',
     `${host(report)} · ${report.mode} · ${report.durationMs} ms · MCP ${report.protocol ?? '—'} · Tools ${count(report)}`, '',
+    ...(report.toolTests ? [suiteSummary(report), ''] : []),
     '| UTC | Check | Result |', '| --- | --- | --- |', ...checks.slice(0, 50),
     ...(checks.length > 50 ? ['','See the job log for additional checks.'] : []), '',
     `<details${report.ok ? '' : ' open'}><summary>Diagnostics</summary>`, '',
@@ -75,7 +95,7 @@ export function htmlReport(view, report) {
   const modes = [...fixes.values()].map(p => `<details open><summary>Launcher permissions</summary>
     <p><code>${safe(p.path)}</code></p>
     <p>Observed <code class="fail">${p.actual}</code> &nbsp; Suggested <code class="pass">${p.suggested}</code></p>
-    <p>Set the owner execute bit when packing the launcher. Recheck the new archive before distributing it.</p></details>`);
+    <p>${report.repair?.path === p.path ? 'Owner execute restored and SHA-256 verified. The publisher should preserve this permission in future builds.' : 'Use --fix on the matching Unix host or set owner execute when packing the launcher.'}</p></details>`);
   const tools = report.tools?.length ? `<details><summary>Discovered tools (${count(report)})</summary>
     <ul>${report.tools.map(name => `<li>${safe(name)}</li>`).join('')}</ul></details>` : '';
   return `<!doctype html>
@@ -88,11 +108,12 @@ export function htmlReport(view, report) {
 <time>${view.started.slice(0, 19).replace('T', ' ')} UTC</time></header>
 <div class="heading"><h1>${safe(view.name)}</h1><span class="state ${outcome}">${outcome}</span></div>
 <dl>${fields.map(([k, v]) => `<div><dt>${k}</dt><dd><code>${safe(v)}</code></dd></div>`).join('')}</dl>
+${report.toolTests ? '<p>' + safe(suiteSummary(report)) + '</p>' : ''}
 <h2>Checks</h2><section role="table" aria-label="Check results">
 <div class="row labels" role="row">${['Time (UTC)', 'Stage', 'Result', 'Details'].map(label => `<small role="columnheader">${label}</small>`).join('')}</div>
 ${rows.join('\n')}</section>
 ${modes.join('\n')}${tools}
-<details><summary>Run details</summary><p>${report.mode === 'static' ? 'Only the package was inspected. The server was not run.' : 'Runtime checks apply only to the host shown above. Tool discovery does not call tools.'}</p>
+<details><summary>Run details</summary><p>${report.mode === 'static' ? 'The server was not run.' : report.toolTests ? 'Tool calls attempted ' + report.toolTests.called + '. Only the specified cases were checked.' : 'Runtime checks apply only to the host shown above. Tool discovery does not call tools.'}</p>
 <p>Started <code>${view.started}</code></p></details>
 <footer><span>MCP Compat · Local report</span><span>${report.checks.length} check results</span></footer>
 </main></body></html>\n`;
