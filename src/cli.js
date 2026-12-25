@@ -3,6 +3,7 @@ import { appendFile, writeFile } from 'node:fs/promises';
 import { performance } from 'node:perf_hooks';
 import { checkFiles, openBundle, Problem } from './bundle.js';
 import { fixLauncher } from './repair.js';
+import { fixArchive } from './pack-repair.js';
 import { probe } from './protocol.js';
 import { plain, presentation, terminal, inspectResult } from './terminal.js';
 import { htmlReport, actionSummary, junitReport } from './report.js';
@@ -25,6 +26,7 @@ const usage = `MCP Compat ${pkg.version}  |  Check a bundle or MCP endpoint
   --run                 Launch a trusted stdio server (off by default)
   --fix                 Repair owner execute on a trusted native launcher and recheck
                         In place for directories, new .fixed folder for archives
+  --fix-archive FILE    Repair an unsigned bundle before signing, writing a new .mcpb
   --tool-tests FILE     Call only tools in a trusted JSON test suite (local needs --run)
   --dry-run             Validate the suite after discovery without calling tools
   --require-all-tools   Fail before calls if any discovered tool lacks a case
@@ -44,7 +46,7 @@ const usage = `MCP Compat ${pkg.version}  |  Check a bundle or MCP endpoint
 
 async function optionsFor(args) {
   const { values, positionals } = parseArgs({ args, allowPositionals: true, options: {
-    arch: { type: 'string' }, snapshot: { type: 'string' },
+    arch: { type: 'string' }, snapshot: { type: 'string' }, 'fix-archive': { type: 'string' },
     baseline: { type: 'string' }, badge: { type: 'string' },
     'tool-tests': { type: 'string' }, 'dry-run': { type: 'boolean' },
     'require-all-tools': { type: 'boolean' }, junit: { type: 'string' },
@@ -54,6 +56,10 @@ async function optionsFor(args) {
     protocol: { type: 'string' }, timeout: { type: 'string' }
   } });
   const http = positionals[0] === 'http';
+  const fixArchive = values['fix-archive'];
+  if (fixArchive !== undefined && (http || values.run || values.fix || !/\.mcpb$/i.test(fixArchive))) {
+    throw new Problem('Use --fix-archive with a new .mcpb output and a local static check.');
+  }
   if (positionals.length !== 2 || (!http && positionals[0] !== 'check') || !positionals[1]) {
     throw new Problem('Use mcp-compat check <bundle.mcpb | directory> or mcp-compat http <URL>.');
   }
@@ -87,7 +93,7 @@ async function optionsFor(args) {
     tests: values['tool-tests'] ? await loadSuite(values['tool-tests']) : undefined,
     dryRun: Boolean(values['dry-run']), requireAll: Boolean(values['require-all-tools']), junit: values.junit,
     arch: values.arch, snapshot: values.snapshot, baseline: values.baseline, badge: values.badge,
-    run: http || Boolean(values.run), fix: Boolean(values.fix), protocol, timeout,
+    run: http || Boolean(values.run), fix: Boolean(values.fix), fixArchive, protocol, timeout,
     require: values['require-tool'] ?? [], config: values.config,
     interactive: values.interactive, report: values.report, json: values.json };
 }
@@ -122,17 +128,19 @@ async function check(options, view, live) {
       const binaries = await inspectLaunchers(bundle, platforms, options);
       for (const { status, message } of binaries) add(status, message);
       stage = 'files';
-      if (options.fix) {
+      if (options.fix || options.fixArchive) {
         for (const message of errors.slice(0, 20)) add(permissions.has(message) ? 'warn' : 'fail', message, permissions.get(message));
         stage = 'repair';
-        const result = await fixLauncher(bundle, files, binaries, options.path);
+        const result = options.fixArchive ? await fixArchive(bundle, files, binaries, options) :
+          await fixLauncher(bundle, files, binaries, options.path);
         if (result) {
           const { change } = result;
           report.repair = change;
           await bundle.dispose();
           bundle = result.bundle;
           add('pass', change.path + ' ' + change.before + ' -> ' + change.after +
-            ' · verified unchanged SHA-256' + (change.copy ? ' · extracted to ' + view.name + '.fixed' : ' · in place'));
+            ' · verified unchanged SHA-256' + (change.archive ? ' · wrote ' + presentation(options.fixArchive).name :
+              change.copy ? ' · extracted to ' + view.name + '.fixed' : ' · in place'));
         } else add('pass', 'Owner execute already set. No changes needed.');
         stage = 'files';
       } else {
@@ -204,7 +212,7 @@ export async function runAction() {
       if (!['true', 'false'].includes(input(flag) ?? 'false')) throw new Problem(flag + ' must be true or false.');
       if (input(flag) === 'true') args.push('--' + flag);
     }
-    for (const key of ['timeout', 'protocol', 'config', 'badge', 'baseline', 'snapshot', 'arch', 'tool-tests', 'junit']) {
+    for (const key of ['timeout', 'protocol', 'config', 'badge', 'baseline', 'snapshot', 'arch', 'tool-tests', 'junit', 'fix-archive']) {
       if (input(key)) args.push('--' + key + '=' + input(key));
     }
     for (const tool of (input('require-tools') ?? '').split(/[,\n]/)) {

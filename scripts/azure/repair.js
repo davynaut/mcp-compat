@@ -53,7 +53,7 @@ async function verify(version, digest, cwd) {
   execFileSync(process.execPath, [unpack, 'unpack', archive, extension], opts);
   const launcher = join(extension, 'server', 'azmcp');
   const manifest = JSON.parse(await readFile(join(extension, 'manifest.json'), 'utf8'));
-  assert.equal(manifest.server.mcp_config.command, '$' + '{__dirname}/server/azmcp');
+  assert.equal(manifest.server.mcp_config.command, '${__dirname}/server/azmcp');
   assert.deepEqual(manifest.server.mcp_config.args, ['server', 'start']);
   const binary = await hash(launcher);
   assert.equal(await mode(launcher), '0644');

@@ -169,6 +169,32 @@ test('Streamable HTTP handles fragmented SSE, notifications and paginated discov
   assert.deepEqual(steps, ['server/discover', 'tools/list', 'tools/list']);
 });
 
+test('explicit modern HTTP calls mirror annotated inputs and verify a real SSE result', async t => {
+  const path = file('http-suite.json');
+  const tests = [{ name: 'Echo', tool: 'echo', arguments: { message: 'hello ☁' }, expect: { text: 'hello ☁' } }];
+  writeFileSync(path, JSON.stringify({ version: 1, tests }));
+  const calls = [];
+  const url = await local(t, (req, res, msg) => {
+    const result = msg.method === 'server/discover' ? { supportedVersions: ['2026-07-28'], capabilities: { tools: {} } }
+      : msg.method === 'tools/list' ? { tools: [{ name: 'echo', annotations: { readOnlyHint: true, openWorldHint: false },
+        inputSchema: { type: 'object', properties: { message: { type: 'string', 'x-mcp-header': 'Msg' } } } }] }
+      : { content: [{ type: 'text', text: msg.params.arguments.message }] };
+    if (msg.method === 'tools/call') {
+      calls.push(msg.params.name);
+      assert.equal(req.headers['mcp-name'], 'echo');
+      assert.equal(req.headers['mcp-param-msg'], '=?base64?' + Buffer.from('hello ☁').toString('base64') + '?=');
+      assert.equal(msg.params._meta['io.modelcontextprotocol/protocolVersion'], '2026-07-28');
+    }
+    res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+    res.end('data: ' + JSON.stringify({ jsonrpc: '2.0', id: msg.id, result }) + '\n\n');
+  });
+  const result = await cli(['http', url, '--tool-tests', path]);
+  assert.deepEqual(calls, ['echo']);
+  assert.equal(result.toolTests.passed, 1);
+  assert.doesNotMatch(JSON.stringify(result), /hello ☁/);
+  await cli(['http', url, '--fix'], 2);
+});
+
 test('HTTP initialize fallback propagates session and protocol and closes the session', async t => {
   const calls = [];
   const url = await local(t, (req, res, msg) => {

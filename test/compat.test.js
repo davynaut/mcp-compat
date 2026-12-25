@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import yazl from 'yazl';
+import { chmodSync, linkSync, statSync, unlinkSync } from 'node:fs';
 
 const root = mkdtempSync(join(tmpdir(), 'mcp compat tests '));
 after(() => rmSync(root, { recursive: true, force: true, maxRetries: 3 }));
@@ -13,12 +14,12 @@ const example = JSON.parse(readFileSync('examples/hello/manifest.json'));
 const hello = readFileSync('examples/hello/server.cjs', 'utf8');
 let index = 0;
 
-async function zip(files) {
+async function zip(files, comment = '') {
   const path = join(root, `sample ${++index}.mcpb`);
   const zip = new yazl.ZipFile();
   const done = pipeline(zip.outputStream, createWriteStream(path));
   for (const [name, value, mode = 0o100644] of files) zip.addBuffer(Buffer.from(value), name, { mode });
-  zip.end();
+  zip.end({ comment });
   await done;
   return path;
 }
@@ -140,6 +141,91 @@ test('unsupported OS and missing commands have clear diagnostics', async () => {
   manifest.server.mcp_config.command = 'mcp-compat-nonexistent-executable';
   assert.match(error(await fixture({ manifest }), ['--run']), /command not found/);
 });
+
+function nativeFixture(os, cpu = 'x64') {
+  const binary = Buffer.alloc(64);
+  if (os === 'linux') {
+    binary.writeUInt32BE(0x7f454c46);
+    binary[4] = 2;
+    binary[5] = 1;
+    binary.writeUInt16LE(cpu === 'arm64' ? 183 : 62, 18);
+  } else {
+    binary.writeUInt32LE(0xfeedfacf);
+    binary.writeUInt32LE(cpu === 'arm64' ? 0x100000c : 0x1000007, 4);
+  }
+  const manifest = { ...example, compatibility: { platforms: [os] },
+    server: { type: 'binary', entry_point: 'launcher', mcp_config: { command: '${__dirname}/launcher' } } };
+  return { binary, manifest };
+}
+
+test('publisher repair changes just the mode byte, refuses signatures and never overwrites', async () => {
+  for (const os of ['linux', 'darwin']) {
+    const { manifest, binary } = nativeFixture(os, 'arm64');
+    const entries = [['manifest.json', JSON.stringify(manifest)], ['launcher', binary], ['note.txt', 'untouched']];
+    const input = await zip(entries);
+    const source = readFileSync(input);
+    const output = input + '.new.mcpb';
+    const patched = check(input, ['--fix-archive', output]);
+    assert.equal(patched.repair.before, '0644');
+    assert.equal(patched.repair.after, '0744');
+    assert.equal(patched.mode, 'static');
+    check(output, ['--arch', 'arm64']);
+    const changed = readFileSync(output);
+    assert.equal(changed.length, source.length);
+    assert.deepEqual([...source].flatMap((v, i) => changed[i] === v ? [] : [v ^ changed[i]]), [0o100]);
+    check(input, ['--fix-archive', output], 1);
+    check(input, ['--fix-archive', input], 1);
+    check(input, ['--fix-archive', output, '--run'], 2);
+    check(input, ['--fix-archive', output, '--arch', 'x64'], 1);
+    assert.deepEqual(readFileSync(input), source);
+    assert.deepEqual(readFileSync(output), changed);
+    const signed = await zip(entries, 'MCPB_SIG_V1');
+    assert.match(error(signed, ['--fix-archive', signed + '.new.mcpb']), /Signed or commented/);
+    assert.equal(existsSync(signed + '.new.mcpb'), false);
+  }
+});
+
+test('repair refuses scripts, foreign binaries and incompatible platforms without producing output', async () => {
+  const os = process.platform === 'darwin' ? 'linux' : 'darwin';
+  const { manifest, binary } = nativeFixture(os);
+  for (const content of [binary, 'echo hello']) {
+    const file = await zip([['manifest.json', JSON.stringify(manifest)], ['launcher', content]]);
+    const original = readFileSync(file);
+    check(file, ['--fix'], 1);
+    assert.deepEqual(readFileSync(file), original);
+    assert.equal(existsSync(file + '.fixed'), false);
+  }
+});
+
+test('repair is opt-in, content preserving, idempotent and refuses hard links or writable launchers',
+  { skip: process.platform === 'win32' }, async () => {
+    const { manifest, binary } = nativeFixture(process.platform, process.arch);
+    const file = await zip([['manifest.json', JSON.stringify(manifest)], ['launcher', binary], ['other', 'restricted']]);
+    const original = readFileSync(file);
+    check(file, [], 1);
+    assert.equal(existsSync(file + '.fixed'), false);
+    const result = check(file, ['--fix']);
+    assert.equal(result.repair.after, '0744');
+    assert.equal(result.repair.before, '0644');
+    assert.deepEqual(readFileSync(file), original);
+    const folder = file + '.fixed';
+    const path = join(folder, 'launcher');
+    assert.deepEqual(readFileSync(path), binary);
+    assert.equal(statSync(path).mode & 0o777, 0o744);
+    assert.equal(statSync(join(folder, 'other')).mode & 0o111, 0);
+    assert.equal(check(folder, ['--fix']).repair, undefined);
+    assert.match(error(file, ['--fix']), /already exists/);
+    chmodSync(path, 0o666);
+    check(folder, ['--fix'], 1);
+    assert.equal(statSync(path).mode & 0o777, 0o666);
+    chmodSync(path, 0o640);
+    const alias = join(root, 'alias');
+    linkSync(path, alias);
+    check(folder, ['--fix'], 1);
+    assert.equal(statSync(path).mode & 0o777, 0o640);
+    unlinkSync(alias);
+    assert.equal(check(folder, ['--fix']).repair.after, '0740');
+  });
 
 test('timeout, premature exit, and stdout noise fail without leaking logs', async () => {
   assert.match(error(await fixture({ server: 'setInterval(()=>{},5000)' }), ['--run','--timeout','400']), /Timed out/);

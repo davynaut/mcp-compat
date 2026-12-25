@@ -27,6 +27,8 @@ inputs:
   fix:
     description: Repair the trusted native Unix launcher in place or unpack an archive to a new .fixed directory
     default: 'false'
+  fix-archive:
+    description: Write a new repaired .mcpb from an unsigned release candidate before signing
   tool-tests:
     description: Trusted JSON suite of specific tool calls and expected results
   dry-run:

@@ -530,11 +530,11 @@ var require_yauzl = __commonJS({
     var PassThrough = require("stream").PassThrough;
     var Writable = require("stream").Writable;
     var crc322 = typeof zlib.crc32 === "function" ? zlib.crc32 : require_crc32();
-    exports2.open = open5;
+    exports2.open = open6;
     exports2.fromFd = fromFd;
     exports2.fromBuffer = fromBuffer;
     exports2.fromRandomAccessReader = fromRandomAccessReader;
-    exports2.openPromise = openPromise2;
+    exports2.openPromise = openPromise3;
     exports2.fromFdPromise = fromFdPromise;
     exports2.fromBufferPromise = fromBufferPromise;
     exports2.fromRandomAccessReaderPromise = fromRandomAccessReaderPromise;
@@ -546,9 +546,9 @@ var require_yauzl = __commonJS({
     exports2.Entry = Entry;
     exports2.LocalFileHeader = LocalFileHeader;
     exports2.RandomAccessReader = RandomAccessReader;
-    function openPromise2(path, options2) {
+    function openPromise3(path, options2) {
       return new Promise((resolve5, reject) => {
-        open5(path, { ...options2, lazyEntries: true }, function(err, zipfile) {
+        open6(path, { ...options2, lazyEntries: true }, function(err, zipfile) {
           if (err) return reject(err);
           resolve5(zipfile);
         });
@@ -578,7 +578,7 @@ var require_yauzl = __commonJS({
         });
       });
     }
-    function open5(path, options2, callback) {
+    function open6(path, options2, callback) {
       if (typeof options2 === "function") {
         callback = options2;
         options2 = null;
@@ -1384,7 +1384,7 @@ __export(cli_exports, {
 });
 module.exports = __toCommonJS(cli_exports);
 var import_node_util2 = require("node:util");
-var import_promises9 = require("node:fs/promises");
+var import_promises10 = require("node:fs/promises");
 var import_node_perf_hooks = require("node:perf_hooks");
 
 // src/bundle.js
@@ -5977,11 +5977,97 @@ async function fixLauncher(bundle, files, binaries, input) {
   }
 }
 
-// src/protocol.js
-var import_node_child_process = require("node:child_process");
-var import_promises6 = require("node:fs/promises");
+// src/pack-repair.js
+var import_node_fs3 = require("node:fs");
+var import_promises5 = require("node:fs/promises");
 var import_node_os2 = require("node:os");
 var import_node_path4 = require("node:path");
+var import_yauzl2 = __toESM(require_yauzl(), 1);
+var import_node_crypto2 = require("node:crypto");
+var ensure2 = (ok, message2) => {
+  if (!ok) throw new Problem(message2);
+};
+async function digest(path) {
+  const hash2 = (0, import_node_crypto2.createHash)("sha256");
+  for await (const chunk of (0, import_node_fs3.createReadStream)(path)) hash2.update(chunk);
+  return hash2.digest("hex");
+}
+async function patchMode(file, path, mode) {
+  const zip = await (0, import_yauzl2.openPromise)(file, { autoClose: false, strictFileNames: true });
+  const unsupported = "Expected an unsigned standard ZIP with Unix modes and no extras on the launcher.";
+  let offset;
+  try {
+    ensure2(!zip.comment, "Signed or commented archive. Repair the installed folder with --fix or use an unsigned build before signing.");
+    let cursor = zip.readEntryCursor;
+    for await (const e of zip.eachEntry()) {
+      if (e.fileName === path) {
+        ensure2(offset === void 0 && e.versionMadeBy >>> 8 === 3 && e.externalFileAttributes >>> 16 === mode && e.fileNameRaw.equals(Buffer.from(path)) && e.extraFields.every((field) => field.id === 21589), unsupported);
+        offset = cursor;
+      }
+      cursor += 46 + e.fileNameLength + e.extraFieldLength + e.fileCommentLength;
+    }
+    ensure2(Number.isSafeInteger(offset) && cursor === zip.fileSize - 22, unsupported);
+  } finally {
+    zip.close();
+  }
+  const handle = await (0, import_promises5.open)(file, "r+");
+  try {
+    const record4 = Buffer.alloc(46 + Buffer.byteLength(path));
+    const { bytesRead } = await handle.read(record4, 0, record4.length, offset);
+    ensure2(bytesRead === record4.length && record4.readUInt32LE() === 33639248 && record4.readUInt16LE(40) === mode && record4.subarray(46).equals(Buffer.from(path)), unsupported);
+    const { bytesWritten } = await handle.write(Buffer.from([record4[40] | 64]), 0, 1, offset + 40);
+    ensure2(bytesWritten === 1, "Unable to store owner execute permission.");
+  } finally {
+    await handle.close();
+  }
+}
+async function fixArchive(bundle, files, binaries, options2) {
+  ensure2(bundle.archive, "Use --fix-archive with a packed, unsigned .mcpb file.");
+  const candidate = files.permissions.values().next().value;
+  const launchers = binaries.filter((b) => b.binary?.path === candidate?.path && b.binary?.os !== "win32");
+  ensure2(
+    candidate && bundle.manifest.server.type === "binary" && launchers.some((b) => b.status === "pass" && b.binary.arch.some((cpu2) => cpu2 !== "unknown")) && binaries.every((b) => b.status !== "fail") && files.errors.every((e) => files.permissions.get(e)?.path === candidate.path),
+    "Expected one missing owner execute permission on a recognized Unix binary with no other errors."
+  );
+  const mode = bundle.entries.get(candidate.path);
+  ensure2((mode & 3666) === 0 && mode & 256, "Refusing unsafe launcher permissions.");
+  const temp = await (0, import_promises5.mkdtemp)((0, import_node_path4.join)((0, import_node_os2.tmpdir)(), "mcp-pack-"));
+  const stage = (0, import_node_path4.join)(temp, "output.mcpb");
+  let verified;
+  try {
+    await (0, import_promises5.copyFile)(options2.path, stage, import_node_fs3.constants.COPYFILE_EXCL);
+    await patchMode(stage, candidate.path, mode);
+    verified = await openBundle(stage);
+    const result2 = checkFiles(verified);
+    const headers = await inspectLaunchers(verified, result2.platforms, options2);
+    const sha256 = await digest((0, import_node_path4.join)(bundle.root, candidate.path));
+    ensure2(
+      !result2.errors.length && headers.every((h) => h.status !== "fail") && verified.entries.get(candidate.path) === (mode | 64) && await digest((0, import_node_path4.join)(verified.root, candidate.path)) === sha256,
+      "Rechecking the new archive failed."
+    );
+    await (0, import_promises5.copyFile)(stage, options2.fixArchive, import_node_fs3.constants.COPYFILE_EXCL);
+    return { bundle: verified, change: {
+      path: candidate.path,
+      before: candidate.actual,
+      after: candidate.suggested,
+      sha256,
+      copy: true,
+      archive: true
+    } };
+  } catch (err) {
+    await verified?.dispose();
+    if (err instanceof Problem) throw err;
+    throw new Problem("Could not create the repaired archive. Use a new file in a writable folder.");
+  } finally {
+    await (0, import_promises5.rm)(temp, { recursive: true, force: true, maxRetries: 3 });
+  }
+}
+
+// src/protocol.js
+var import_node_child_process = require("node:child_process");
+var import_promises7 = require("node:fs/promises");
+var import_node_os3 = require("node:os");
+var import_node_path5 = require("node:path");
 
 // src/http.js
 function headerValue(value) {
@@ -6134,8 +6220,8 @@ function httpTransport(url, mode) {
 }
 
 // src/contracts.js
-var import_node_crypto2 = require("node:crypto");
-var import_promises5 = require("node:fs/promises");
+var import_node_crypto3 = require("node:crypto");
+var import_promises6 = require("node:fs/promises");
 var limit = 8 * 1024 * 1024;
 var record = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var own = (v, key) => Object.hasOwn(v, key);
@@ -6151,7 +6237,7 @@ function shape(schema, depth = 0) {
   if (schema.items) node.items = shape(schema.items, depth + 1);
   if (schema.additionalProperties === false) node.closed = true;
   const choices = own(schema, "const") ? [schema.const] : schema.enum;
-  if (Array.isArray(choices)) node.choices = unique(choices.map((v) => (0, import_node_crypto2.createHash)("sha256").update(JSON.stringify(v)).digest("hex")));
+  if (Array.isArray(choices)) node.choices = unique(choices.map((v) => (0, import_node_crypto3.createHash)("sha256").update(JSON.stringify(v)).digest("hex")));
   for (const key of ["minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems"]) {
     if (Number.isFinite(schema[key])) node[key] = schema[key];
   }
@@ -6173,7 +6259,7 @@ function valid(s, depth = 0) {
 }
 async function readBaseline(file) {
   try {
-    const handle = await (0, import_promises5.open)(file, "r");
+    const handle = await (0, import_promises6.open)(file, "r");
     try {
       const stat = await handle.stat();
       if (!stat.isFile() || stat.size > limit) throw new Error();
@@ -6293,13 +6379,13 @@ async function resolveLaunch(bundle, file) {
   let input = {};
   if (file) {
     try {
-      input = JSON.parse(await (0, import_promises6.readFile)(file, "utf8"));
+      input = JSON.parse(await (0, import_promises7.readFile)(file, "utf8"));
     } catch {
       throw new Problem("Could not read --config as JSON.");
     }
     if (!record2(input)) throw new Problem("--config must contain a JSON object.");
   }
-  const vars = /* @__PURE__ */ new Map([["__dirname", root], ["/", import_node_path4.sep], ["pathSeparator", import_node_path4.sep], ["HOME", (0, import_node_os2.homedir)()]]);
+  const vars = /* @__PURE__ */ new Map([["__dirname", root], ["/", import_node_path5.sep], ["pathSeparator", import_node_path5.sep], ["HOME", (0, import_node_os3.homedir)()]]);
   for (const [key, option] of Object.entries(manifest.user_config ?? {})) {
     const value = Object.hasOwn(input, key) ? input[key] : option.default;
     if (option.required && (value == null || value === "" || Array.isArray(value) && !value.length)) {
@@ -6338,7 +6424,7 @@ async function resolveLaunch(bundle, file) {
   }
   for (const [key, value] of Object.entries(config.env)) env[key] = expand(value);
   let command = expand(config.command);
-  if (bundle.entries.has(command)) command = (0, import_node_path4.join)(root, command);
+  if (bundle.entries.has(command)) command = (0, import_node_path5.join)(root, command);
   if (command === "node" || process.platform === "win32" && command === "node.exe") command = process.execPath;
   return { command, args, env };
 }
@@ -6529,11 +6615,11 @@ async function probe(bundle, options2, report, onHandshake, contracts, onDiscove
 }
 
 // src/terminal.js
-var import_node_path5 = require("node:path");
-var import_promises7 = require("node:readline/promises");
+var import_node_path6 = require("node:path");
+var import_promises8 = require("node:readline/promises");
 var plain = (text) => String(text).replace(/[\x00-\x1f\x7f-\x9f\u2028-\u202e\u2066-\u2069]/g, " ").slice(0, 500);
 function presentation(path) {
-  return { name: plain((0, import_node_path5.basename)((0, import_node_path5.resolve)(path))), started: (/* @__PURE__ */ new Date()).toISOString(), events: /* @__PURE__ */ new Map() };
+  return { name: plain((0, import_node_path6.basename)((0, import_node_path6.resolve)(path))), started: (/* @__PURE__ */ new Date()).toISOString(), events: /* @__PURE__ */ new Map() };
 }
 function detail(check2, report) {
   if (check2.stage === "tools" && check2.status === "pass" && report.tools) {
@@ -6588,7 +6674,7 @@ function terminal(view, { color = false, live = false } = {}) {
 }
 async function inspectResult(view, report) {
   if (!process.stdin.isTTY || !process.stdout.isTTY || process.env.CI) return;
-  const rl = (0, import_promises7.createInterface)({ input: process.stdin, output: process.stdout });
+  const rl = (0, import_promises8.createInterface)({ input: process.stdin, output: process.stdout });
   try {
     for await (const line of promptLines(rl)) {
       if (line === "" || line === "q") break;
@@ -6743,8 +6829,8 @@ ${modes.join("\n")}${tools}
 }
 
 // src/tool-tests.js
-var import_promises8 = require("node:fs/promises");
-var import_node_path6 = require("node:path");
+var import_promises9 = require("node:fs/promises");
+var import_node_path7 = require("node:path");
 var import_node_util = require("node:util");
 var import_node_worker_threads = require("node:worker_threads");
 var record3 = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -6755,7 +6841,7 @@ var positive = (n) => Number.isSafeInteger(n) && n > 0 && n <= 12e4;
 async function loadSuite(path) {
   let suite;
   try {
-    const file = await (0, import_promises8.open)(path, "r");
+    const file = await (0, import_promises9.open)(path, "r");
     try {
       const stat = await file.stat();
       if (!stat.isFile() || stat.size > 1024 * 1024) throw Error();
@@ -6787,7 +6873,7 @@ async function loadSuite(path) {
   return suite.tests;
 }
 function validator(remaining) {
-  const worker = new import_node_worker_threads.Worker((0, import_node_path6.join)(__dirname, "schema.cjs"), {
+  const worker = new import_node_worker_threads.Worker((0, import_node_path7.join)(__dirname, "schema.cjs"), {
     env: {},
     execArgv: [],
     resourceLimits: { maxOldGenerationSizeMb: 96, stackSizeMb: 4 }
@@ -6962,7 +7048,7 @@ async function testTools({ options: options2, report, definitions, call, remaini
 }
 
 // src/diagnostics.js
-var import_node_path7 = require("node:path");
+var import_node_path8 = require("node:path");
 function repair(stage, message2) {
   if (stage === "call") return "Check the named case, advertised schemas and actual tool behavior in a trusted test environment.";
   if (stage === "repair") return "Use a trusted, user-owned bundle on the matching Unix host. Rebuild unsafe or incompatible launchers.";
@@ -6988,7 +7074,7 @@ function annotations(options2, report) {
   let file = "";
   if (!options2.url) {
     const root = process.env.GITHUB_WORKSPACE || process.cwd();
-    const path = (0, import_node_path7.relative)(root, (0, import_node_path7.resolve)(options2.path)).split(import_node_path7.sep).join("/");
+    const path = (0, import_node_path8.relative)(root, (0, import_node_path8.resolve)(options2.path)).split(import_node_path8.sep).join("/");
     if (path && !path.startsWith("..") && !path.includes(":") && path.length < 480) {
       file = ",file=" + property(path.endsWith(".mcpb") ? path : path + "/manifest.json");
     } else if (!path) file = ",file=manifest.json";
@@ -7030,6 +7116,7 @@ var usage = `MCP Compat ${package_default.version}  |  Check a bundle or MCP end
   --run                 Launch a trusted stdio server (off by default)
   --fix                 Repair owner execute on a trusted native launcher and recheck
                         In place for directories, new .fixed folder for archives
+  --fix-archive FILE    Repair an unsigned bundle before signing, writing a new .mcpb
   --tool-tests FILE     Call only tools in a trusted JSON test suite (local needs --run)
   --dry-run             Validate the suite after discovery without calling tools
   --require-all-tools   Fail before calls if any discovered tool lacks a case
@@ -7050,6 +7137,7 @@ async function optionsFor(args) {
   const { values, positionals } = (0, import_node_util2.parseArgs)({ args, allowPositionals: true, options: {
     arch: { type: "string" },
     snapshot: { type: "string" },
+    "fix-archive": { type: "string" },
     baseline: { type: "string" },
     badge: { type: "string" },
     "tool-tests": { type: "string" },
@@ -7067,6 +7155,10 @@ async function optionsFor(args) {
     timeout: { type: "string" }
   } });
   const http = positionals[0] === "http";
+  const fixArchive2 = values["fix-archive"];
+  if (fixArchive2 !== void 0 && (http || values.run || values.fix || !/\.mcpb$/i.test(fixArchive2))) {
+    throw new Problem("Use --fix-archive with a new .mcpb output and a local static check.");
+  }
   if (positionals.length !== 2 || !http && positionals[0] !== "check" || !positionals[1]) {
     throw new Problem("Use mcp-compat check <bundle.mcpb | directory> or mcp-compat http <URL>.");
   }
@@ -7109,6 +7201,7 @@ async function optionsFor(args) {
     badge: values.badge,
     run: http || Boolean(values.run),
     fix: Boolean(values.fix),
+    fixArchive: fixArchive2,
     protocol,
     timeout,
     require: values["require-tool"] ?? [],
@@ -7155,16 +7248,16 @@ async function check(options2, view, live) {
       const binaries = await inspectLaunchers(bundle, platforms, options2);
       for (const { status, message: message2 } of binaries) add(status, message2);
       stage = "files";
-      if (options2.fix) {
+      if (options2.fix || options2.fixArchive) {
         for (const message2 of errors.slice(0, 20)) add(permissions.has(message2) ? "warn" : "fail", message2, permissions.get(message2));
         stage = "repair";
-        const result2 = await fixLauncher(bundle, files, binaries, options2.path);
+        const result2 = options2.fixArchive ? await fixArchive(bundle, files, binaries, options2) : await fixLauncher(bundle, files, binaries, options2.path);
         if (result2) {
           const { change } = result2;
           report.repair = change;
           await bundle.dispose();
           bundle = result2.bundle;
-          add("pass", change.path + " " + change.before + " -> " + change.after + " \xB7 verified unchanged SHA-256" + (change.copy ? " \xB7 extracted to " + view.name + ".fixed" : " \xB7 in place"));
+          add("pass", change.path + " " + change.before + " -> " + change.after + " \xB7 verified unchanged SHA-256" + (change.archive ? " \xB7 wrote " + presentation(options2.fixArchive).name : change.copy ? " \xB7 extracted to " + view.name + ".fixed" : " \xB7 in place"));
         } else add("pass", "Owner execute already set. No changes needed.");
         stage = "files";
       } else {
@@ -7219,21 +7312,21 @@ async function check(options2, view, live) {
   }
   if (options2.junit) {
     try {
-      await (0, import_promises9.writeFile)(options2.junit, junitReport(view, report), { flag: "wx", mode: 384 });
+      await (0, import_promises10.writeFile)(options2.junit, junitReport(view, report), { flag: "wx", mode: 384 });
     } catch {
       throw new Problem("Could not write JUnit report. Use a new .xml file in an existing directory.");
     }
   }
   if (report.ok && options2.snapshot) {
     try {
-      await (0, import_promises9.writeFile)(options2.snapshot, snapshot(contracts, report.protocol), { flag: "wx", mode: 384 });
+      await (0, import_promises10.writeFile)(options2.snapshot, snapshot(contracts, report.protocol), { flag: "wx", mode: 384 });
     } catch {
       throw new Problem("Could not write snapshot. Use a new file in an existing directory and keep it under 8 MiB.");
     }
   }
   if (options2.badge) {
     try {
-      await (0, import_promises9.writeFile)(options2.badge, badge(report), { flag: "wx", mode: 420 });
+      await (0, import_promises10.writeFile)(options2.badge, badge(report), { flag: "wx", mode: 420 });
     } catch {
       throw new Problem("Could not write badge. Use a new file in an existing directory.");
     }
@@ -7249,7 +7342,7 @@ async function runAction() {
       if (!["true", "false"].includes(input(flag) ?? "false")) throw new Problem(flag + " must be true or false.");
       if (input(flag) === "true") args.push("--" + flag);
     }
-    for (const key of ["timeout", "protocol", "config", "badge", "baseline", "snapshot", "arch", "tool-tests", "junit"]) {
+    for (const key of ["timeout", "protocol", "config", "badge", "baseline", "snapshot", "arch", "tool-tests", "junit", "fix-archive"]) {
       if (input(key)) args.push("--" + key + "=" + input(key));
     }
     for (const tool of (input("require-tools") ?? "").split(/[,\n]/)) {
@@ -7264,7 +7357,7 @@ async function runAction() {
     }
     const result2 = report.ok ? "pass" : "fail";
     const suite = report.toolTests;
-    if (process.env.GITHUB_OUTPUT) await (0, import_promises9.appendFile)(
+    if (process.env.GITHUB_OUTPUT) await (0, import_promises10.appendFile)(
       process.env.GITHUB_OUTPUT,
       `result=${result2}
 protocol=${report.protocol ?? ""}
@@ -7276,7 +7369,7 @@ tools-covered=${suite.covered}
 ` : "")
     );
     if (process.env.GITHUB_STEP_SUMMARY) {
-      await (0, import_promises9.appendFile)(process.env.GITHUB_STEP_SUMMARY, actionSummary(view, report));
+      await (0, import_promises10.appendFile)(process.env.GITHUB_STEP_SUMMARY, actionSummary(view, report));
     }
     process.exitCode = report.ok ? 0 : 1;
   } catch (error) {
@@ -7311,7 +7404,7 @@ async function main(args) {
   }
   if (options2.report) {
     try {
-      await (0, import_promises9.writeFile)(options2.report, htmlReport(view, report), { flag: "wx", mode: 384 });
+      await (0, import_promises10.writeFile)(options2.report, htmlReport(view, report), { flag: "wx", mode: 384 });
     } catch (error) {
       const message2 = error.code === "EEXIST" ? "Report already exists. Choose a new filename." : "Could not write report. Check the directory and permissions.";
       if (options2.json) console.log(JSON.stringify({ ok: false, error: message2, report }));
