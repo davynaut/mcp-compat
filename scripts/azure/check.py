@@ -36,7 +36,9 @@ def launch(root, env):
     """Start the manifest's command directly, independently of MCP Compat."""
     server = json.loads((root / 'manifest.json').read_text())['server']
     config = server['mcp_config']
-    assert config == {"command": "${__dirname}/server/azmcp", "args": ["server", "start"]}, config.keys()
+    expected = {"command": "${__dirname}/server/azmcp", "args": ["server", "start"]}
+    if config not in (expected, {**expected, "env": {}}):
+        raise ValueError("Unexpected launch configuration")
     cmd = [config['command'].replace('${__dirname}', str(root)), *config['args']]
     try:
         process = subprocess.Popen(cmd, cwd=root, env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
