@@ -6311,8 +6311,8 @@ async function compareBaseline(file, contracts, protocol) {
 // package.json
 var package_default = {
   name: "mcp-bundle-checker",
-  version: "0.4.0-rc.1",
-  description: "Check MCP bundles, test individual tools over stdio or Streamable HTTP, and detect breaking changes.",
+  version: "0.4.0",
+  description: "Check MCP bundles, repair Unix launcher permissions, test tools over stdio or Streamable HTTP, and catch breaking changes.",
   type: "module",
   bin: {
     "mcp-compat": "dist/cli.cjs"
@@ -6324,6 +6324,7 @@ var package_default = {
     "examples/hello",
     "examples/hello.tests.json",
     "examples/everything.tests.json",
+    "examples/azure.tests.json",
     "docs/guide.md",
     "docs/mark.svg",
     "LICENSE"

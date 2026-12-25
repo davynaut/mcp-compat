@@ -1,8 +1,9 @@
 # Compatibility dashboard
 
-## 0.4.0 preview
+## 0.4.0
 
 - [Azure MCP repair](repair/README.md) restored startup on macOS ARM64 and Ubuntu x64 while preserving the original archives.
+- [Ubuntu demo and screenshots](repair/demo/README.md) show Azure MCP 3.0.3 and 4.0.0-beta.14 returning the expected guidance from `get_azure_bestpractices` after repair.
 - [Tool test results](tool-tests.json) show 12 passing calls across four tools on Windows. Everything 2.5.0 returned the expected sum and Unicode text over stdio and HTTP. Filesystem 2.5.0 listed and read a synthetic file over stdio. Each case ran under two protocol revisions. Two additional comparisons detected breaking changes and correctly skipped all calls.
 
 ## Earlier survey

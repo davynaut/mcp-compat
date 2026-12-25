@@ -13,7 +13,7 @@ mcp-compat check ./server.mcpb
 
 For a one-time check, run `npx mcp-bundle-checker check ./server.mcpb`.
 
-For an offline install, download [mcp-bundle-checker-0.3.1.tgz](https://github.com/davynaut/mcp-compat/releases/download/v0.3.1/mcp-bundle-checker-0.3.1.tgz) from GitHub Releases and run `npm install -g ./mcp-bundle-checker-0.3.1.tgz` from the download folder.
+For an offline install, download [mcp-bundle-checker-0.4.0.tgz](https://github.com/davynaut/mcp-compat/releases/download/v0.4.0/mcp-bundle-checker-0.4.0.tgz) from GitHub Releases and run `npm install -g ./mcp-bundle-checker-0.4.0.tgz` from the download folder.
 
 For a working offline example, clone the repository and run the committed CLI. No dependency installation is needed.
 
@@ -41,18 +41,13 @@ Durations cover the check and cleanup. The interactive prompt and report writing
 
 ## Repair a launcher
 
-**Preview in this branch.** The npm release and Action tag v0.3.1 only diagnose permissions. To use the preview, clone this branch and run the committed CLI with Node.js 22 or later.
-
-~~~sh
-git clone --branch test/launcher-repair --single-branch https://github.com/davynaut/mcp-compat.git
-cd mcp-compat
-~~~
+Use MCP Compat 0.4.0 or later on macOS or Linux. The [Azure MCP demo](https://github.com/davynaut/mcp-compat/tree/v0.4.0/docs/compatibility/repair/demo) shows the repair and a tool response check on Ubuntu.
 
 [Microsoft issue #4203](https://github.com/microsoft/mcp/issues/4203) reports a missing Unix execute permission. For the installed macOS ARM64 extension in that report, quit Claude, verify the path and publisher, then run the following on the Mac.
 
 ~~~sh
 extension="$HOME/Library/Application Support/Claude/Claude Extensions/ant.dir.gh.microsoft.mcp-osx-arm64"
-node dist/cli.cjs check "$extension" --fix --run --timeout 45000
+mcp-compat check "$extension" --fix --run --timeout 45000
 ~~~
 
 Restart Claude after a successful check. The extension may need another repair after an update. Use the folder containing `manifest.json` for other installations. Drop `--run` to repair without starting the server. Omit both flags to inspect only.
@@ -67,12 +62,12 @@ Use only trusted inputs. Neither repair verifies publisher signatures. Both refu
 
 ## Test individual tools
 
-**Preview in this branch.** A listed tool can still return a wrong answer. Start by checking a trusted test suite without submitting calls. Then remove `--dry-run` to execute it.
+A listed tool can still return a wrong answer. From the repository root, check a trusted suite without submitting calls. Then remove `--dry-run` to execute it.
 
 ~~~sh
-node dist/cli.cjs check examples/hello --run --tool-tests examples/hello.tests.json --dry-run
-node dist/cli.cjs check examples/hello --run --tool-tests examples/hello.tests.json --require-all-tools --junit results.xml
-node dist/cli.cjs http http://127.0.0.1:3001/mcp --tool-tests examples/everything.tests.json
+mcp-compat check examples/hello --run --tool-tests examples/hello.tests.json --dry-run
+mcp-compat check examples/hello --run --tool-tests examples/hello.tests.json --require-all-tools --junit results.xml
+mcp-compat http http://127.0.0.1:3001/mcp --tool-tests examples/everything.tests.json
 ~~~
 
 The HTTP example expects a running Everything 2.5.0 server. A minimal suite looks like this.
@@ -94,6 +89,8 @@ The HTTP example expects a running Everything 2.5.0 server. A minimal suite look
 Use unique names and 1–100 cases in a JSON file up to 1 MiB. Expect exact `text`, `textContains`, `json` parsed from text, exact `structuredContent`, `contentType` or `isError`. Multiple expectations must all pass. Successful calls must match advertised output schemas. An expected tool error must set `isError` to true. Transport and JSON-RPC errors always fail.
 
 The checker verifies required tools, baseline compatibility and all planned inputs before any tool call. Schema validation uses a time-limited worker without remote schema fetching. The default permits only tools marked read-only without explicit destructive or open-world hints. Hints are supplied by the server and cannot guarantee safety. For other tools, review each case and set `"allowSideEffects": true` only in an isolated test environment. Never execute an unreviewed suite or use production credentials.
+
+The [Azure suite](../examples/azure.tests.json) opts in to one call for built-in SDK guidance on Azure MCP 3.0.3 and 4.0.0-beta.14. Review the call again before using it with another server or version.
 
 Calls run sequentially. `timeoutMs` limits one request and `maxDurationMs` checks the measured response time. Both use milliseconds from 1 to 120000. The total `--timeout` still applies. A transport timeout stops later calls and never retries the request. An already submitted operation can still complete on the server.
 
@@ -143,7 +140,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: davynaut/mcp-compat@v0.3.1
+      - uses: davynaut/mcp-compat@v0.4.0
         id: compat
         with:
           bundle: dist/server.mcpb
@@ -155,7 +152,7 @@ jobs:
 
 Each job writes a table of checks with UTC timestamps and expandable diagnostics and exposes `result` (`pass` or `fail`), `protocol` and `tool-count`. Skipped values are empty. Runtime results describe only that runner. A three-OS matrix supplies three independent results.
 
-For the preview, use the checked-out Action with `uses: ./` on a trusted branch. Set `tool-tests` to the path of a reviewed suite. The Action also exposes `tests-passed`, `tests-failed`, `tests-skipped` and `tools-covered`. Keep repair and tool calls disabled on untrusted pull requests.
+Set `tool-tests` to the path of a reviewed suite. The Action also exposes `tests-passed`, `tests-failed`, `tests-skipped` and `tools-covered`. Keep repair and tool calls disabled on untrusted pull requests.
 
 ### Pull requests and badges
 

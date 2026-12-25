@@ -1,6 +1,6 @@
 name: MCP Compat
 author: davynaut
-description: Check MCP bundles, test stdio or Streamable HTTP and flag breaking tool changes on pull requests.
+description: Check MCP bundles, repair Unix launcher permissions, test tool responses and flag breaking changes.
 branding:
   icon: check-circle
   color: blue
