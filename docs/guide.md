@@ -4,10 +4,10 @@
 
 ## Try the CLI
 
-With Node.js 22 or newer and npm, install the self-contained package from [GitHub Releases](https://github.com/flaterth/mcp-compat/releases/tag/v0.2.0).
+Use Node.js 22 or newer and npm. Download [mcp-compat-0.2.0.tgz](https://github.com/flaterth/mcp-compat/releases/download/v0.2.0/mcp-compat-0.2.0.tgz) from GitHub Releases. Install from the folder containing the download. This also works when npm blocks direct URL installs.
 
 ~~~sh
-npm install --global https://github.com/flaterth/mcp-compat/releases/download/v0.2.0/mcp-compat-0.2.0.tgz
+npm install -g ./mcp-compat-0.2.0.tgz
 mcp-compat check ./server.mcpb
 mcp-compat check ./server.mcpb --run --require-tool search --json
 ~~~

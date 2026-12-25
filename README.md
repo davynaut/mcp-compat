@@ -4,10 +4,10 @@ Check an MCP server bundle for packaging errors before release. Run it locally o
 
 ## Quick start
 
-Requires Node.js 22 or later.
+With Node.js 22 or later, [download the CLI](https://github.com/flaterth/mcp-compat/releases/download/v0.2.0/mcp-compat-0.2.0.tgz) and run these commands from the download folder.
 
 ~~~sh
-npm install -g https://github.com/flaterth/mcp-compat/releases/download/v0.2.0/mcp-compat-0.2.0.tgz
+npm install -g ./mcp-compat-0.2.0.tgz
 mcp-compat check server.mcpb
 ~~~
 
