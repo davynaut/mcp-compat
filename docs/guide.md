@@ -13,12 +13,12 @@ mcp-compat check ./server.mcpb
 
 For a one-time check, run `npx mcp-bundle-checker check ./server.mcpb`.
 
-For an offline install, download [mcp-bundle-checker-0.3.0.tgz](https://github.com/flaterth/mcp-compat/releases/download/v0.3.0/mcp-bundle-checker-0.3.0.tgz) from GitHub Releases and run `npm install -g ./mcp-bundle-checker-0.3.0.tgz` from the download folder.
+For an offline install, download [mcp-bundle-checker-0.3.1.tgz](https://github.com/davynaut/mcp-compat/releases/download/v0.3.1/mcp-bundle-checker-0.3.1.tgz) from GitHub Releases and run `npm install -g ./mcp-bundle-checker-0.3.1.tgz` from the download folder.
 
 For a working offline example, clone the repository and run the committed CLI. No dependency installation is needed.
 
 ~~~sh
-git clone https://github.com/flaterth/mcp-compat.git
+git clone https://github.com/davynaut/mcp-compat.git
 cd mcp-compat
 node dist/cli.cjs check examples/hello --run --require-tool hello
 ~~~
@@ -83,7 +83,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: flaterth/mcp-compat@v0.3.0
+      - uses: davynaut/mcp-compat@v0.3.1
         id: compat
         with:
           bundle: dist/server.mcpb

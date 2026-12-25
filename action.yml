@@ -1,5 +1,5 @@
 name: MCP Compat
-author: flaterth
+author: davynaut
 description: Check MCP bundles, test stdio or Streamable HTTP and flag breaking tool changes on pull requests.
 branding:
   icon: check-circle

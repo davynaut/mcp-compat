@@ -6018,7 +6018,7 @@ async function compareBaseline(file, contracts, protocol) {
 // package.json
 var package_default = {
   name: "mcp-bundle-checker",
-  version: "0.3.0",
+  version: "0.3.1",
   description: "Check MCP bundles, test stdio and Streamable HTTP servers, and detect breaking changes in tool inputs.",
   type: "module",
   bin: { "mcp-compat": "dist/cli.cjs" },
@@ -6030,9 +6030,11 @@ var package_default = {
     prepack: "node scripts/build.js"
   },
   keywords: ["mcp", "mcpb", "cli", "compatibility", "stdio", "streamable-http", "github-actions"],
+  author: "davynaut",
   license: "MIT",
-  repository: { type: "git", url: "git+https://github.com/flaterth/mcp-compat.git" },
-  bugs: "https://github.com/flaterth/mcp-compat/issues",
+  homepage: "https://github.com/davynaut/mcp-compat#readme",
+  repository: { type: "git", url: "git+https://github.com/davynaut/mcp-compat.git" },
+  bugs: "https://github.com/davynaut/mcp-compat/issues",
   devDependencies: {
     "@anthropic-ai/mcpb": "2.1.2",
     esbuild: "0.28.2",

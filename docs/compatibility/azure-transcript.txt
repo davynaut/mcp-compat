@@ -79,4 +79,4 @@ Version            Original                 After chmod u+x         Tools
 Binary SHA-256 unchanged after chmod. No tools invoked.
 
 MCP Compat 0.3.0   ·   MCPB 2.1.2   ·   2026-12-25 UTC
-github.com/flaterth/mcp-compat/actions/runs/51811685497
+github.com/davynaut/mcp-compat/actions/runs/51811685497

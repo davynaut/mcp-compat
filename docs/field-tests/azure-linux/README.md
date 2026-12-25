@@ -1,6 +1,6 @@
 # Azure MCP on Ubuntu
 
-[Terminal recording · 38 s](https://github.com/flaterth/mcp-compat/raw/refs/heads/main/docs/field-tests/azure-linux/azure-linux.mp4) · [Captions](azure-linux.en.srt) · [Transcript](transcript.txt) · [Terminal replay](terminal.cast) · [GitHub run](https://github.com/flaterth/mcp-compat/actions/runs/51802751162)
+[Terminal recording · 38 s](https://github.com/davynaut/mcp-compat/raw/refs/heads/main/docs/field-tests/azure-linux/azure-linux.mp4) · [Captions](azure-linux.en.srt) · [Transcript](transcript.txt) · [Terminal replay](terminal.cast) · [GitHub run](https://github.com/davynaut/mcp-compat/actions/runs/51802751162)
 
 MCP Compat 0.2.0 detected a missing owner execute bit on `server/azmcp` in two Microsoft Linux x64 bundles. Both the archive and the official MCPB unpacker gave the file mode `0644`. Ubuntu rejected both launches with `EACCES` (13). Adding `u+x` on the extracted copies changed the mode to `0744` and left both binary hashes unchanged.
 
@@ -28,7 +28,7 @@ Static results mention `darwin` because the manifest declares multiple platforms
 
 ## Reproduce
 
-Use the manual [Azure MCP on Linux workflow](https://github.com/flaterth/mcp-compat/actions/workflows/azure-linux.yml) for the recording. To run the probe alone, use a disposable Ubuntu x64 machine with Node 24, npm, curl and Python 3.11 or later. Review the script first. It downloads and runs Microsoft's two pinned binaries. Start from the repository root with a fresh output directory and no credentials.
+Use the manual [Azure MCP on Linux workflow](https://github.com/davynaut/mcp-compat/actions/workflows/azure-linux.yml) for the recording. To run the probe alone, use a disposable Ubuntu x64 machine with Node 24, npm, curl and Python 3.11 or later. Review the script first. It downloads and runs Microsoft's two pinned binaries. Start from the repository root with a fresh output directory and no credentials.
 
 ~~~sh
 npm ci --ignore-scripts
