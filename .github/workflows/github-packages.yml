@@ -1,0 +1,86 @@
+name: Publish to GitHub Packages
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Released version without the v prefix
+        required: true
+        type: string
+      sha256:
+        description: SHA-256 of the published CLI tarball
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency: github-packages
+
+jobs:
+  publish:
+    if: github.repository == 'flaterth/mcp-compat' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      VERSION: ${{ inputs.version }}
+      SHA256: ${{ inputs.sha256 }}
+      REGISTRY: https://npm.pkg.github.com
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          registry-url: https://npm.pkg.github.com
+          scope: '@flaterth'
+          package-manager-cache: false
+
+      - name: Fetch and verify the released CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$SHA256" =~ ^[[:xdigit:]]{64}$ ]]
+          archive="mcp-bundle-checker-$VERSION.tgz"
+          gh release download "v$VERSION" --repo "$GITHUB_REPOSITORY" --pattern "$archive"
+          printf '%s  %s\n' "$SHA256" "$archive" | sha256sum --check
+          tar -xzf "$archive" --no-same-owner
+
+      - name: Scope only the GitHub copy
+        working-directory: package
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+          if (pkg.name !== 'mcp-bundle-checker' || pkg.version !== process.env.VERSION ||
+              pkg.bin?.['mcp-compat'] !== 'dist/cli.cjs') throw Error('Unexpected release metadata');
+          pkg.name = '@flaterth/mcp-bundle-checker';
+          pkg.repository = { type: 'git', url: 'https://github.com/flaterth/mcp-compat.git' };
+          pkg.publishConfig = { registry: process.env.REGISTRY };
+          fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
+          NODE
+          npm pack --ignore-scripts --pack-destination ..
+
+      - name: Publish the scoped package
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          npm publish "./flaterth-mcp-bundle-checker-$VERSION.tgz" --registry="$REGISTRY" --ignore-scripts
+
+      - name: Verify the registry copy and repository link
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for delay in 0 4 10 20; do
+            sleep "$delay"
+            if npm install --prefix ./consumer --registry="$REGISTRY" --ignore-scripts --no-audit --no-fund \
+                "@flaterth/mcp-bundle-checker@$VERSION"; then
+              break
+            fi
+          done
+          cmp package/dist/cli.cjs consumer/node_modules/@flaterth/mcp-bundle-checker/dist/cli.cjs
+          gh api users/flaterth/packages/npm/mcp-bundle-checker \
+            --jq '{name, visibility, html_url, repository: .repository.full_name}' | tee registry.json
+          jq -e '.repository == "flaterth/mcp-compat"' registry.json
