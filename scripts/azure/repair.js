@@ -21,6 +21,8 @@ const host = process.platform + '-' + process.arch;
 assert.ok(releases[host], 'Use a disposable macOS ARM64 or Linux x64 runner.');
 const root = fileURLToPath(new URL('../../', import.meta.url));
 const cli = join(root, 'dist/cli.cjs');
+// These servers omit the full read-only hints at discovery. The reviewed
+// case reads the embedded azure-general-codegen-best-practices.txt resource.
 const suite = join(root, 'examples/azure.tests.json');
 const unpack = join(root, 'node_modules/@anthropic-ai/mcpb/dist/cli/cli.js');
 const reports = join(root, 'reports', 'repair');
