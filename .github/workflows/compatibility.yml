@@ -9,7 +9,7 @@ on:
       macos:
         description: macOS runner architecture
         type: choice
-        options: [macos-15-intel, macos-15]
+        options: [macos-15-intel, macos-15, macos-26]
         default: macos-15-intel
 
 permissions:

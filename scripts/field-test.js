@@ -38,8 +38,8 @@ await mkdir(target);
 const workspace = await mkdtemp(join(lab, 'probe-'));
 const home = join(workspace, 'home');
 await mkdir(home);
-const empty = join(workspace, 'empty');
-await mkdir(empty);
+const sandbox = join(workspace, 'fixture');
+await mkdir(sandbox);
 const env = { PATH: dirname(process.execPath), HOME: home, USERPROFILE: home, APPDATA: home,
   LOCALAPPDATA: home, TEMP: home, TMP: home, TMPDIR: home, CI: 'true', LANG: 'en_US.UTF-8',
   SYSTEMROOT: process.env.SYSTEMROOT, PATHEXT: process.env.PATHEXT };
@@ -75,7 +75,16 @@ for (const i of optIn === '--servers' ? [] : indexes) {
 }
 if (optIn === '--run' || optIn === '--servers') {
   const lock = await json(join(lab, 'package-lock.json'));
-  const launch = { 'fs-old': [empty], 'fs-new': [empty], 'pw-server': ['--headless', '--isolated'],
+  const document = join(sandbox, 'sample.txt');
+  const fsSuite = join(workspace, 'filesystem.tests.json');
+  await writeFile(document, 'MCP Compat sample');
+  await writeFile(fsSuite, JSON.stringify({ version: 1, tests: [
+    { name: 'List the fixture', tool: 'list_directory', arguments: { path: sandbox },
+      expect: { text: '[FILE] sample.txt' } },
+    { name: 'Read the fixture', tool: 'read_text_file', arguments: { path: document },
+      expect: { text: 'MCP Compat sample', structuredContent: { content: 'MCP Compat sample' } } },
+  ] }));
+  const launch = { 'fs-old': [sandbox], 'fs-new': [sandbox], 'pw-server': ['--headless', '--isolated'],
     'context-server': ['--transport', 'stdio'] };
   for (const [alias, spec] of Object.entries(packages)) {
     const source = join(lab, 'node_modules', alias);
@@ -93,6 +102,7 @@ if (optIn === '--run' || optIn === '--servers') {
     }), { flag: 'wx' });
     const flags = ['check', adapter, '--run'];
     if (alias === 'everything-new') flags.push('--tool-tests', toolSuite);
+    if (alias === 'fs-new') flags.push('--tool-tests', fsSuite);
     const snap = join(target, alias + '.json');
     const result = await run({ ...meta, kind: 'npm' }, ...flags,
       ...(alias.endsWith('-old') ? ['--protocol', 'legacy', '--snapshot', snap] : []));

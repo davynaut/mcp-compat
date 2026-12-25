@@ -1,6 +1,6 @@
 # MCP Compat guide
 
-[CLI](#try-the-cli) · [Compare releases](#compare-releases) · [HTTP](#streamable-http) · [GitHub Action](#github-action) · [Options](#checks-and-options) · [Limits](#limits) · [Development](#development)
+[CLI](#try-the-cli) · [Repair](#repair-a-launcher) · [Tool tests](#test-individual-tools) · [Compare releases](#compare-releases) · [HTTP](#streamable-http) · [GitHub Action](#github-action) · [Options](#checks-and-options) · [Limits](#limits) · [Development](#development)
 
 ## Try the CLI
 
@@ -38,6 +38,66 @@ Interactive mode prints a UTC timestamp as each check finishes. In a local termi
 The HTML report includes the host, check times, duration and expandable details. Open it in any browser, even offline. It contains no scripts or external resources. Create the parent directory first and use a new filename on each run. An existing file is never overwritten. Invalid output paths return exit code 2. When combined with `--json`, a write error includes the completed check in the `report` field.
 
 Durations cover the check and cleanup. The interactive prompt and report writing happen afterwards. Check timestamps use UTC on the machine running the CLI.
+
+## Repair a launcher
+
+**Preview in this branch.** The npm release and Action tag v0.3.1 only diagnose permissions. To use the preview, clone this branch and run the committed CLI with Node.js 22 or later.
+
+~~~sh
+git clone --branch test/launcher-repair --single-branch https://github.com/davynaut/mcp-compat.git
+cd mcp-compat
+~~~
+
+[Microsoft issue #4203](https://github.com/microsoft/mcp/issues/4203) reports a missing Unix execute permission. For the installed macOS ARM64 extension in that report, quit Claude, verify the path and publisher, then run the following on the Mac.
+
+~~~sh
+extension="$HOME/Library/Application Support/Claude/Claude Extensions/ant.dir.gh.microsoft.mcp-osx-arm64"
+node dist/cli.cjs check "$extension" --fix --run --timeout 45000
+~~~
+
+Restart Claude after a successful check. The extension may need another repair after an update. Use the folder containing `manifest.json` for other installations. Drop `--run` to repair without starting the server. Omit both flags to inspect only.
+
+| Input | Effect |
+| --- | --- |
+| `check DIRECTORY --fix` | Adds only owner execute to one recognized native launcher for the current macOS or Linux host. Checks the resulting permissions and SHA-256. Repeating the fix leaves it alone. |
+| `check server.mcpb --fix` | Writes a private unpacked `server.mcpb.fixed` directory beside the original. A subsequent `--run` in the same command tests that copy. This leaves the signed archive unchanged and does not install anything in Claude. |
+| `check unsigned.mcpb --fix-archive ready.mcpb` | For publishers. Changes just the missing owner execute bit in a new unsigned ZIP and checks the result again. Sign the new file and test on each supported platform before publishing. |
+
+Use only trusted inputs. Neither repair verifies publisher signatures. Both refuse to overwrite existing outputs. In-place repair rejects symlinks, hard links, files owned by another user, unsafe write permissions and special permission bits. Archive mode requires a standard unsigned ZIP with known Unix modes, one compatible native launcher needing the change and no conflicting platform declarations. Signed or commented archives, scripts and missing mode information require a different build. Preserve Unix permissions in the packer for a permanent fix.
+
+## Test individual tools
+
+**Preview in this branch.** A listed tool can still return a wrong answer. Start by checking a trusted test suite without submitting calls. Then remove `--dry-run` to execute it.
+
+~~~sh
+node dist/cli.cjs check examples/hello --run --tool-tests examples/hello.tests.json --dry-run
+node dist/cli.cjs check examples/hello --run --tool-tests examples/hello.tests.json --require-all-tools --junit results.xml
+node dist/cli.cjs http http://127.0.0.1:3001/mcp --tool-tests examples/everything.tests.json
+~~~
+
+The HTTP example expects a running Everything 2.5.0 server. A minimal suite looks like this.
+
+~~~json
+{
+  "version": 1,
+  "tests": [
+    {
+      "name": "Greeting",
+      "tool": "hello",
+      "arguments": {},
+      "expect": { "text": "Hello!" }
+    }
+  ]
+}
+~~~
+
+Use unique names and 1–100 cases in a JSON file up to 1 MiB. Expect exact `text`, `textContains`, `json` parsed from text, exact `structuredContent`, `contentType` or `isError`. Multiple expectations must all pass. Successful calls must match advertised output schemas. An expected tool error must set `isError` to true. Transport and JSON-RPC errors always fail.
+
+The checker verifies required tools, baseline compatibility and all planned inputs before any tool call. Schema validation uses a time-limited worker without remote schema fetching. The default permits only tools marked read-only without explicit destructive or open-world hints. Hints are supplied by the server and cannot guarantee safety. For other tools, review each case and set `"allowSideEffects": true` only in an isolated test environment. Never execute an unreviewed suite or use production credentials.
+
+Calls run sequentially. `timeoutMs` limits one request and `maxDurationMs` checks the measured response time. Both use milliseconds from 1 to 120000. The total `--timeout` still applies. A transport timeout stops later calls and never retries the request. An already submitted operation can still complete on the server.
+
+Reports show case names, tool names, timings, failure reasons and distinct tools with a passing test. Keep names free of sensitive data. Raw arguments, expected values and response bodies are omitted. Dry runs start the server for discovery and mark unexecuted tests as skipped. A passing case covers that input only.
 
 ## Compare releases
 
@@ -95,6 +155,8 @@ jobs:
 
 Each job writes a table of checks with UTC timestamps and expandable diagnostics and exposes `result` (`pass` or `fail`), `protocol` and `tool-count`. Skipped values are empty. Runtime results describe only that runner. A three-OS matrix supplies three independent results.
 
+For the preview, use the checked-out Action with `uses: ./` on a trusted branch. Set `tool-tests` to the path of a reviewed suite. The Action also exposes `tests-passed`, `tests-failed`, `tests-skipped` and `tools-covered`. Keep repair and tool calls disabled on untrusted pull requests.
+
 ### Pull requests and badges
 
 For pull requests, keep checks static for untrusted changes. Use `pull_request` with `contents: read`, checkout and the bundle step from the [README](../README.md). Warnings and failures appear as up to ten escaped GitHub annotations. GitHub shows file annotations inline when the relevant file is in the diff. Set `annotations: 'false'` to suppress them. The Action posts no comments and requires no write token.
@@ -113,6 +175,12 @@ Use `--badge status.svg` or the `badge` input to write a standalone SVG. It labe
 | `--badge FILE.svg` | `badge` | Save a badge for this check. Output files must be new. |
 | — | `annotations` | Emit GitHub errors and warnings by default. |
 | `--run` | `run` | Start the server on the current OS. Off by default. |
+| `--fix` | `fix` | Repair one trusted native launcher on macOS or Linux. |
+| `--fix-archive FILE.mcpb` | `fix-archive` | Create a repaired unsigned archive before signing. |
+| `--tool-tests FILE` | `tool-tests` | Read a trusted JSON suite. Requires `--run` for local bundles. |
+| `--dry-run` | `dry-run` | Validate planned tests without tool calls. Incompatible with repair. |
+| `--require-all-tools` | `require-all-tools` | Stop before calls unless every discovered tool has a test. |
+| `--junit FILE.xml` | `junit` | Write a new JUnit XML report. |
 | `--require-tool NAME` | `require-tools` | Expect additional tools. Repeat the flag or use commas or newlines in the Action. |
 | `--protocol MODE` | `protocol` | `auto`, `modern` or `legacy`. |
 | `--timeout MS` | `timeout` | Shared runtime budget of 100–120000 ms. Defaults to 10000. |
@@ -144,7 +212,7 @@ A Windows packer can lose the Unix executable bit on a launcher. This [reported 
 FAIL   files    linux   bin/server  0644 -> 0744  missing owner execute bit
 ~~~
 
-The arrow shows the observed mode and a suggested change. The CLI leaves the bundle untouched. If a packer omitted mode metadata, the CLI reports the missing execute bit without guessing a mode. Platform names on static findings come from manifest declarations. Only the current host can run the server.
+The arrow shows the observed mode and a suggested change. By default the CLI leaves the bundle untouched. If a packer omitted mode metadata, the CLI reports the missing execute bit without guessing a mode. Platform names on static findings come from manifest declarations. Only the current host can run the server.
 
 Inspect the **packed archive** even if the source tree works. For a direct binary, preserve its Unix file mode when building the ZIP. For a script, configure an interpreter and pass the script as an argument. Recheck the corrected archive on the target systems.
 
@@ -152,7 +220,7 @@ To reproduce this case, follow the development steps below. The [example packer]
 
 ## Limits
 
-The checker does not emulate a desktop client, install dependencies, verify signatures or exercise individual tools. Local runtime tests use a limited inherited environment and manifest variables. Server stderr is discarded. File paths, failed field names and tool names can appear in reports, so use synthetic test values.
+The checker does not emulate a desktop client, install dependencies or verify signatures. It calls individual tools only with an explicit suite. Local runtime tests use a limited inherited environment and manifest variables. Server stderr is discarded. File paths, failed field names and tool names can appear in reports, so use synthetic test values.
 
 Static checks unpack archives into a temporary directory and reject links, nonportable paths, duplicate names and malformed archives. Limits are 30,000 entries, 512 MiB expanded, a 1 MiB manifest and 100 tool pages. Point the CLI at a staged bundle directory.
 
@@ -167,6 +235,6 @@ node dist/cli.cjs check hello.mcpb --run
 npm pack
 ~~~
 
-The Action and the npm CLI share `dist/cli.cjs`. Commit the rebuilt file and `THIRD_PARTY.md` together after changing code or dependencies. See [contributing](../CONTRIBUTING.md) and [third-party licenses](../THIRD_PARTY.md).
+The Action and the npm CLI share `dist/cli.cjs` and `dist/schema.cjs`. Commit both rebuilt files and `THIRD_PARTY.md` together after changing code or dependencies. See [contributing](../CONTRIBUTING.md) and [third-party licenses](../THIRD_PARTY.md).
 
 MCP Compat is an independent community project. It is unaffiliated with Anthropic or the Model Context Protocol maintainers.

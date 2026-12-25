@@ -1,5 +1,12 @@
 # Compatibility dashboard
 
+## 0.4.0 preview
+
+- [Azure MCP repair](repair/README.md) restored startup on macOS ARM64 and Ubuntu x64 while preserving the original archives.
+- [Tool test results](tool-tests.json) show 12 passing calls across four tools on Windows. Everything 2.5.0 returned the expected sum and Unicode text over stdio and HTTP. Filesystem 2.5.0 listed and read a synthetic file over stdio. Each case ran under two protocol revisions. Two additional comparisons detected breaking changes and correctly skipped all calls.
+
+## Earlier survey
+
 [MCP Compat](../../README.md) · v0.3.0 · 25 December 2026 UTC · [Raw results](windows/results.json) · [Reproduce](#reproduce)
 
 | Publisher archives | Stdio checks | Streamable HTTP | Release comparisons |

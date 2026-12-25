@@ -5,7 +5,7 @@ on:
       macos:
         description: macOS runner architecture
         type: choice
-        options: [macos-15-intel, macos-15]
+        options: [macos-15-intel, macos-15, macos-26]
         default: macos-15-intel
 
 permissions:
@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   discovery:
-    name: Discover tools on ${{ matrix.os }}
+    name: Check servers and selected tools on ${{ matrix.os }}
     timeout-minutes: 10
     runs-on: ${{ matrix.os }}
     strategy:
@@ -29,7 +29,7 @@ jobs:
           node-version: 24
       - name: Install pinned server releases without package scripts
         run: npm ci --prefix scripts/servers --ignore-scripts --no-audit --no-fund
-      - name: Check stdio, loopback HTTP and known input changes
+      - name: Check stdio, loopback HTTP, tool responses and known input changes
         run: node scripts/field-test.js scripts/servers evidence --servers
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()

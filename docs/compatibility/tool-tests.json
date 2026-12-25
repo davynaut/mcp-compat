@@ -1,0 +1,243 @@
+{
+  "at": "2026-12-25T17:37:41.845Z",
+  "checker": "0.4.0-rc.1",
+  "node": "v24.24.0",
+  "os": "win32",
+  "cpu": "x64",
+  "runs": [
+    {
+      "name": "@modelcontextprotocol/server-everything",
+      "version": "2.5.0",
+      "kind": "npm",
+      "protocol": "2026-07-28",
+      "ok": true,
+      "toolTests": {
+        "dryRun": false,
+        "cases": [
+          {
+            "name": "Add two numbers",
+            "tool": "get-sum",
+            "status": "pass",
+            "durationMs": 4
+          },
+          {
+            "name": "Preserve Unicode",
+            "tool": "echo",
+            "status": "pass",
+            "durationMs": 1
+          }
+        ],
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "called": 2,
+        "covered": 2
+      }
+    },
+    {
+      "name": "@modelcontextprotocol/server-everything",
+      "version": "2.5.0",
+      "kind": "reference",
+      "protocol": "2025-11-25",
+      "ok": true,
+      "toolTests": {
+        "dryRun": false,
+        "cases": [
+          {
+            "name": "Add two numbers",
+            "tool": "get-sum",
+            "status": "pass",
+            "durationMs": 3
+          },
+          {
+            "name": "Preserve Unicode",
+            "tool": "echo",
+            "status": "pass",
+            "durationMs": 1
+          }
+        ],
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "called": 2,
+        "covered": 2
+      }
+    },
+    {
+      "name": "@modelcontextprotocol/server-everything",
+      "version": "2.5.0",
+      "kind": "comparison",
+      "protocol": "2025-11-25",
+      "ok": false,
+      "toolTests": {
+        "dryRun": false,
+        "cases": [
+          {
+            "name": "Add two numbers",
+            "tool": "get-sum",
+            "status": "skip",
+            "durationMs": 0
+          },
+          {
+            "name": "Preserve Unicode",
+            "tool": "echo",
+            "status": "skip",
+            "durationMs": 0
+          }
+        ],
+        "passed": 0,
+        "failed": 0,
+        "skipped": 2,
+        "called": 0,
+        "covered": 0
+      },
+      "blockedBy": "Tool \"add\" was removed."
+    },
+    {
+      "name": "@modelcontextprotocol/server-everything",
+      "version": "2.5.0",
+      "kind": "endpoint",
+      "protocol": "2026-07-28",
+      "ok": true,
+      "toolTests": {
+        "dryRun": false,
+        "cases": [
+          {
+            "name": "Add two numbers",
+            "tool": "get-sum",
+            "status": "pass",
+            "durationMs": 8
+          },
+          {
+            "name": "Preserve Unicode",
+            "tool": "echo",
+            "status": "pass",
+            "durationMs": 4
+          }
+        ],
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "called": 2,
+        "covered": 2
+      }
+    },
+    {
+      "name": "@modelcontextprotocol/server-everything",
+      "version": "2.5.0",
+      "kind": "endpoint",
+      "protocol": "2025-11-25",
+      "ok": true,
+      "toolTests": {
+        "dryRun": false,
+        "cases": [
+          {
+            "name": "Add two numbers",
+            "tool": "get-sum",
+            "status": "pass",
+            "durationMs": 7
+          },
+          {
+            "name": "Preserve Unicode",
+            "tool": "echo",
+            "status": "pass",
+            "durationMs": 7
+          }
+        ],
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "called": 2,
+        "covered": 2
+      }
+    },
+    {
+      "name": "@modelcontextprotocol/server-filesystem",
+      "version": "2.5.0",
+      "kind": "npm",
+      "protocol": "2026-07-28",
+      "ok": true,
+      "toolTests": {
+        "dryRun": false,
+        "cases": [
+          {
+            "name": "List the fixture",
+            "tool": "list_directory",
+            "status": "pass",
+            "durationMs": 6
+          },
+          {
+            "name": "Read the fixture",
+            "tool": "read_text_file",
+            "status": "pass",
+            "durationMs": 3
+          }
+        ],
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "called": 2,
+        "covered": 2
+      }
+    },
+    {
+      "name": "@modelcontextprotocol/server-filesystem",
+      "version": "2.5.0",
+      "kind": "reference",
+      "protocol": "2025-11-25",
+      "ok": true,
+      "toolTests": {
+        "dryRun": false,
+        "cases": [
+          {
+            "name": "List the fixture",
+            "tool": "list_directory",
+            "status": "pass",
+            "durationMs": 6
+          },
+          {
+            "name": "Read the fixture",
+            "tool": "read_text_file",
+            "status": "pass",
+            "durationMs": 3
+          }
+        ],
+        "passed": 2,
+        "failed": 0,
+        "skipped": 0,
+        "called": 2,
+        "covered": 2
+      }
+    },
+    {
+      "name": "@modelcontextprotocol/server-filesystem",
+      "version": "2.5.0",
+      "kind": "comparison",
+      "protocol": "2025-11-25",
+      "ok": false,
+      "toolTests": {
+        "dryRun": false,
+        "cases": [
+          {
+            "name": "List the fixture",
+            "tool": "list_directory",
+            "status": "skip",
+            "durationMs": 0
+          },
+          {
+            "name": "Read the fixture",
+            "tool": "read_text_file",
+            "status": "skip",
+            "durationMs": 0
+          }
+        ],
+        "passed": 0,
+        "failed": 0,
+        "skipped": 2,
+        "called": 0,
+        "covered": 0
+      },
+      "blockedBy": "read_file.head narrowed its accepted types from number to integer."
+    }
+  ]
+}

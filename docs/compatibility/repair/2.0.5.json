@@ -1,0 +1,16 @@
+{
+  "host": "darwin-arm64",
+  "version": "2.0.5",
+  "url": "https://github.com/microsoft/mcp/releases/download/Azure.Mcp.Server-2.0.5/Azure.Mcp.Server-osx-arm64.mcpb",
+  "archiveSha256": "b49909a925f7e4fade530098e68f5d81bf2522f083ea9b5c5534f4be60a0c348",
+  "launcherSha256": "bcd8759b9050b908dd053403120957b9e0049193a5699f53ef0b564e48bb649f",
+  "originalError": "EACCES",
+  "before": "0644",
+  "after": "0744",
+  "protocol": "2025-11-25",
+  "toolsDiscovered": 61,
+  "calls": 0,
+  "originalArchiveUnchanged": true,
+  "extractedCopyVerified": true,
+  "repeatIsNoOp": true
+}

@@ -1,0 +1,16 @@
+{
+  "host": "linux-x64",
+  "version": "3.0.3",
+  "url": "https://github.com/microsoft/mcp/releases/download/Azure.Mcp.Server-3.0.3/Azure.Mcp.Server-linux-x64.mcpb",
+  "archiveSha256": "06728273d7783660e1421c08fa0391205df92b515a225bf5733997cfb7778ca7",
+  "launcherSha256": "02edbfcebc83587eb1c0f1ec24f17a4e0fafab7a35404a115a340458e1142dd9",
+  "originalError": "EACCES",
+  "before": "0644",
+  "after": "0744",
+  "protocol": "2026-07-28",
+  "toolsDiscovered": 69,
+  "calls": 0,
+  "originalArchiveUnchanged": true,
+  "extractedCopyVerified": true,
+  "repeatIsNoOp": true
+}

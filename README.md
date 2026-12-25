@@ -1,6 +1,6 @@
 # <img src="docs/mark.svg" width="28" alt=""> MCP Compat
 
-Check MCP bundles for packaging errors and detect breaking changes in tool inputs. Works with stdio and Streamable HTTP.
+Catch MCP servers that fail to start, lose tools or break existing clients.
 
 ## CLI
 
@@ -11,7 +11,16 @@ npm install -g mcp-bundle-checker
 mcp-compat check server.mcpb
 ~~~
 
-By default, the CLI inspects files without starting the server. Use `--run` **only with trusted bundles** to test startup and tool discovery.
+Checks are static by default. Use `--run` **only with trusted bundles** to test startup and tool discovery.
+
+## Preview
+
+This branch adds [launcher repair](docs/guide.md#repair-a-launcher) and [tool tests](docs/guide.md#test-individual-tools). [Azure MCP results](docs/compatibility/repair/README.md) cover macOS and Linux. Run these examples from the checkout with trusted inputs.
+
+~~~sh
+node dist/cli.cjs check ./unpacked-server --fix --run
+node dist/cli.cjs check examples/hello --run --tool-tests examples/hello.tests.json
+~~~
 
 ## GitHub Action
 
@@ -21,4 +30,4 @@ By default, the CLI inspects files without starting the server. Use `--run` **on
     bundle: server.mcpb
 ~~~
 
-[Guide](https://github.com/davynaut/mcp-compat/blob/main/docs/guide.md) · [Test results](https://github.com/davynaut/mcp-compat/tree/main/docs/compatibility) · [Azure demo](https://github.com/davynaut/mcp-compat/raw/refs/heads/main/docs/compatibility/azure-linux.mp4) · [npm](https://www.npmjs.com/package/mcp-bundle-checker) · [MIT](https://github.com/davynaut/mcp-compat/blob/main/LICENSE)
+[Guide](docs/guide.md) · [Test results](docs/compatibility) · [Azure demo](https://github.com/davynaut/mcp-compat/raw/refs/heads/main/docs/compatibility/azure-linux.mp4) · [npm](https://www.npmjs.com/package/mcp-bundle-checker) · [MIT](LICENSE)
