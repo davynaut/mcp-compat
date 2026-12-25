@@ -10,20 +10,20 @@ The archive survey and runtime checks below ran on Windows x64 with Node 24.24.0
 
 ## Cross-platform results
 
-The [x64](https://github.com/flaterth/mcp-compat/actions/runs/51812120775) and [Apple Silicon](https://github.com/flaterth/mcp-compat/actions/runs/51811566056) jobs repeated eight npm launches, two fixed-protocol reference launches, two HTTP probes and both release comparisons. All four input snapshots matched byte for byte across the four hosts. Badges show the [separate example bundle check](https://github.com/flaterth/mcp-compat/actions/runs/51812116520).
+The [x64](https://github.com/davynaut/mcp-compat/actions/runs/51812120775) and [Apple Silicon](https://github.com/davynaut/mcp-compat/actions/runs/51811566056) jobs repeated eight npm launches, two fixed-protocol reference launches, two HTTP probes and both release comparisons. All four input snapshots matched byte for byte across the four hosts. Badges show the [separate example bundle check](https://github.com/davynaut/mcp-compat/actions/runs/51812116520).
 
 | Runner | Discovery | Expected changes detected | Example bundle |
 | --- | ---: | ---: | --- |
 | [Ubuntu x64](ubuntu-runner.json) | 12/12 | 2/2 | ![Linux result](ubuntu.svg) |
 | [Windows x64](windows-runner.json) | 12/12 | 2/2 | ![Windows result](windows.svg) |
 | [macOS x64](macos-runner.json) | 12/12 | 2/2 | ![macOS result](macos.svg) |
-| [macOS ARM64](macos-arm64-runner.json) | 12/12 | 2/2 | [Apple Silicon CI](https://github.com/flaterth/mcp-compat/actions/runs/51811561940/job/160177737117) |
+| [macOS ARM64](macos-arm64-runner.json) | 12/12 | 2/2 | [Apple Silicon CI](https://github.com/davynaut/mcp-compat/actions/runs/51811561940/job/160177737117) |
 
 ### Azure on Ubuntu
 
 Both Linux x64 archives failed to start with `Permission denied`. Changing `0644` to `0744` on the extracted copies left their binary hashes unchanged. Versions 3.0.3 and 4.0.0-beta.14 then listed 69 and 74 tools respectively.
 
-[Watch the 39-second recording](https://github.com/flaterth/mcp-compat/raw/refs/heads/main/docs/compatibility/azure-linux.mp4) · [Transcript](azure-transcript.txt) · [Measurements](azure-linux.json) · [Ubuntu run](https://github.com/flaterth/mcp-compat/actions/runs/51811685497)
+[Watch the 39-second recording](https://github.com/davynaut/mcp-compat/raw/refs/heads/main/docs/compatibility/azure-linux.mp4) · [Transcript](azure-transcript.txt) · [Measurements](azure-linux.json) · [Ubuntu run](https://github.com/davynaut/mcp-compat/actions/runs/51811685497)
 
 ## What changed between releases
 

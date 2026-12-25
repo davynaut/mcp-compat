@@ -3,7 +3,7 @@
   "name": "hello",
   "version": "1.0.0",
   "description": "Minimal offline MCP Compat example",
-  "author": { "name": "flaterth" },
+  "author": { "name": "davynaut" },
   "server": {
     "type": "node",
     "entry_point": "server.cjs",

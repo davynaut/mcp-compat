@@ -17,4 +17,4 @@ if all(t['ownerExecute']['sameBinary'] for t in data['tests']):
     print('\nBinary SHA-256 unchanged after chmod. No tools invoked.')
 print(f"\nMCP Compat {data['mcpCompat']}   ·   MCPB {data['mcpb']}   ·   {data['utc'][:10]} UTC")
 if data.get('runId'):
-    print(f"github.com/flaterth/mcp-compat/actions/runs/{data['runId']}")
+    print(f"github.com/davynaut/mcp-compat/actions/runs/{data['runId']}")

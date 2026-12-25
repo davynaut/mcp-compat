@@ -19,19 +19,20 @@ concurrency: github-packages
 
 jobs:
   publish:
-    if: github.repository == 'flaterth/mcp-compat' && github.ref == 'refs/heads/main'
+    if: github.repository == 'davynaut/mcp-compat' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     env:
       VERSION: ${{ inputs.version }}
       SHA256: ${{ inputs.sha256 }}
       REGISTRY: https://npm.pkg.github.com
+      SCOPE: '@${{ github.repository_owner }}'
     steps:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           registry-url: https://npm.pkg.github.com
-          scope: '@flaterth'
+          scope: ${{ env.SCOPE }}
           package-manager-cache: false
 
       - name: Fetch and verify the released CLI
@@ -54,8 +55,8 @@ jobs:
           const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
           if (pkg.name !== 'mcp-bundle-checker' || pkg.version !== process.env.VERSION ||
               pkg.bin?.['mcp-compat'] !== 'dist/cli.cjs') throw Error('Unexpected release metadata');
-          pkg.name = '@flaterth/mcp-bundle-checker';
-          pkg.repository = { type: 'git', url: 'https://github.com/flaterth/mcp-compat.git' };
+          pkg.name = `${process.env.SCOPE}/${pkg.name}`;
+          pkg.repository = { type: 'git', url: `https://github.com/${process.env.GITHUB_REPOSITORY}.git` };
           pkg.publishConfig = { registry: process.env.REGISTRY };
           fs.writeFileSync('package.json', JSON.stringify(pkg, null, 2) + '\n');
           NODE
@@ -65,7 +66,7 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ github.token }}
         run: |
-          npm publish "./flaterth-mcp-bundle-checker-$VERSION.tgz" --registry="$REGISTRY" --ignore-scripts
+          npm publish "./$GITHUB_REPOSITORY_OWNER-mcp-bundle-checker-$VERSION.tgz" --registry="$REGISTRY" --ignore-scripts
 
       - name: Verify the registry copy and repository link
         env:
@@ -76,11 +77,11 @@ jobs:
           for delay in 0 4 10 20; do
             sleep "$delay"
             if npm install --prefix ./consumer --registry="$REGISTRY" --ignore-scripts --no-audit --no-fund \
-                "@flaterth/mcp-bundle-checker@$VERSION"; then
+                "$SCOPE/mcp-bundle-checker@$VERSION"; then
               break
             fi
           done
-          cmp package/dist/cli.cjs consumer/node_modules/@flaterth/mcp-bundle-checker/dist/cli.cjs
-          gh api users/flaterth/packages/npm/mcp-bundle-checker \
+          cmp package/dist/cli.cjs "consumer/node_modules/$SCOPE/mcp-bundle-checker/dist/cli.cjs"
+          gh api "users/$GITHUB_REPOSITORY_OWNER/packages/npm/mcp-bundle-checker" \
             --jq '{name, visibility, html_url, repository: .repository.full_name}' | tee registry.json
-          jq -e '.repository == "flaterth/mcp-compat"' registry.json
+          jq -e --arg repo "$GITHUB_REPOSITORY" '.repository == $repo' registry.json

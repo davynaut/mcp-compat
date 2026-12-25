@@ -1,10 +1,10 @@
 # Azure MCP on Linux and the Windows field tests
 
-[New terminal recording and Linux reports](../azure-linux/) · 25 December 2026 · [MCP Compat v0.1.0](https://github.com/flaterth/mcp-compat/releases/tag/v0.1.0)
+[New terminal recording and Linux reports](../azure-linux/) · 25 December 2026 · [MCP Compat v0.1.0](https://github.com/davynaut/mcp-compat/releases/tag/v0.1.0)
 
 **Both Microsoft Azure MCP Linux x64 bundles failed to launch as unpacked.** After adding only the owner's execute bit, the same files started and responded to MCP discovery. We reproduced this twice on clean Ubuntu runners.
 
-[Download the silent 1080p demo](https://github.com/flaterth/mcp-compat/raw/refs/heads/main/docs/field-tests/2026-12-25/azure-linux.mp4) · [English captions](azure-linux.en.srt) · [Transcript](transcript.txt) · [Terminal recording](terminal.cast) · [Failure screenshot](azure-failure.png)
+[Download the silent 1080p demo](https://github.com/davynaut/mcp-compat/raw/refs/heads/main/docs/field-tests/2026-12-25/azure-linux.mp4) · [English captions](azure-linux.en.srt) · [Transcript](transcript.txt) · [Terminal recording](terminal.cast) · [Failure screenshot](azure-failure.png)
 
 ![Ubuntu shows permission denied for both Azure MCP versions, then successful startup and discovery of 69 and 74 tools](azure-results.png)
 
@@ -15,7 +15,7 @@
 | [3.0.3](https://github.com/microsoft/mcp/releases/tag/Azure.Mcp.Server-3.0.3) | `0644` | `EACCES` (13) | `0744`, started | 69 |
 | [4.0.0-beta.14](https://github.com/microsoft/mcp/releases/tag/Azure.Mcp.Server-4.0.0-beta.14) | `0644` | `EACCES` (13) | `0744`, started | 74 |
 
-Both runs used the official `@anthropic-ai/mcpb` 2.1.2 unpacker. The recorded run used Ubuntu 24.04.5 LTS on x86_64 with Node v24.22.3. The [first run](https://github.com/flaterth/mcp-compat/actions/runs/51799233731) and [recorded repeat](https://github.com/flaterth/mcp-compat/actions/runs/51799523778) have identical test results. Compare the [first JSON](linux-first-run.json) and the [recorded JSON](linux.json) for archive digests, launcher hashes, file modes, server versions and tool counts.
+Both runs used the official `@anthropic-ai/mcpb` 2.1.2 unpacker. The recorded run used Ubuntu 24.04.5 LTS on x86_64 with Node v24.22.3. The [first run](https://github.com/davynaut/mcp-compat/actions/runs/51799233731) and [recorded repeat](https://github.com/davynaut/mcp-compat/actions/runs/51799523778) have identical test results. Compare the [first JSON](linux-first-run.json) and the [recorded JSON](linux.json) for archive digests, launcher hashes, file modes, server versions and tool counts.
 
 1. Download each release from Microsoft, verify its SHA-256, and inspect the ZIP entry for `server/azmcp`. MCP Compat flags the missing Unix execute bit before launch.
 2. Unpack with the official CLI and launch `./server/azmcp server start` directly, outside MCP Compat. Linux returns `Permission denied` before the server can initialize.
@@ -26,7 +26,7 @@ Both runs used the official `@anthropic-ai/mcpb` 2.1.2 unpacker. The recorded ru
 
 ### Reproduction
 
-The [v0.1.0 recording script](https://github.com/flaterth/mcp-compat/blob/457a5fd9481ab99462c3860e5eecf789d110d3b2/scripts/azure/panel.py) showed the checks in a dedicated display with abbreviated commands and pauses. For a new run using the CLI in a real terminal, follow the [current instructions](../azure-linux/#reproduce).
+The [v0.1.0 recording script](https://github.com/davynaut/mcp-compat/blob/457a5fd9481ab99462c3860e5eecf789d110d3b2/scripts/azure/panel.py) showed the checks in a dedicated display with abbreviated commands and pauses. For a new run using the CLI in a real terminal, follow the [current instructions](../azure-linux/#reproduce).
 
 ## Original Windows survey
 
