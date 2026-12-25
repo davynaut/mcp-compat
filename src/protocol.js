@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join, sep } from 'node:path';
 import { Problem, launchConfig } from './bundle.js';
+import { httpTransport } from './http.js';
+import { shape } from './contracts.js';
 import pkg from '../package.json' with { type: 'json' };
 
 const modern = '2026-07-28';
@@ -145,12 +147,13 @@ async function negotiate(rpc, remaining, mode) {
   const data = result(reply, 'initialize');
   if (!legacy.includes(data.protocolVersion)) throw new Problem('Unsupported initialize protocol version.');
   if (!data.serverInfo?.name || !data.serverInfo?.version) throw new Problem('initialize is missing serverInfo name or version.');
-  rpc.send({ method: 'notifications/initialized' });
+  await rpc.send({ method: 'notifications/initialized' }, remaining());
   return { version: data.protocolVersion, capabilities: data.capabilities };
 }
 
-async function listTools(rpc, version, remaining) {
+async function listTools(rpc, version, remaining, contracts) {
   const names = new Set(), cursors = new Set();
+  let contractBytes = 0;
   let cursor;
   for (let page = 0; page < 100; page++) {
     const params = version === modern ? { _meta } : {};
@@ -163,6 +166,12 @@ async function listTools(rpc, version, remaining) {
       }
       if (names.has(tool.name)) throw new Problem('Duplicate tool name in tools/list.');
       names.add(tool.name);
+      if (contracts) {
+        const fields = shape(tool.inputSchema);
+        contractBytes += Buffer.byteLength(tool.name) + Buffer.byteLength(JSON.stringify(fields));
+        if (contractBytes > 8 * 1024 * 1024) throw new Problem('Tool contracts exceed 8 MiB.');
+        contracts.set(tool.name, fields);
+      }
       if (names.size > 10000) throw new Problem('Tool list exceeds 10,000 entries.');
     }
     cursor = data.nextCursor;
@@ -194,12 +203,16 @@ async function stop(child) {
   child.stderr.destroy();
 }
 
-export async function probe(bundle, options, report, onHandshake) {
-  const { command, args, env } = await resolveLaunch(bundle, options.config);
+export async function probe(bundle, options, report, onHandshake, contracts) {
   const deadline = Date.now() + options.timeout;
-  const child = spawn(command, args, { cwd: bundle.root, env, shell: false, windowsHide: true });
+  let child, rpc;
   try {
-    const rpc = connect(child);
+    if (options.url) rpc = httpTransport(options.url, options.protocol);
+    else {
+      const { command, args, env } = await resolveLaunch(bundle, options.config);
+      child = spawn(command, args, { cwd: bundle.root, env, shell: false, windowsHide: true });
+      rpc = connect(child);
+    }
     const remaining = () => deadline - Date.now();
     const { version, capabilities } = await negotiate(rpc, remaining, options.protocol);
     if (!record(capabilities)) throw new Problem('Handshake is missing server capabilities.');
@@ -208,13 +221,14 @@ export async function probe(bundle, options, report, onHandshake) {
     report.tools = null;
     if (Object.hasOwn(capabilities, 'tools')) {
       if (!record(capabilities.tools)) throw new Problem('Invalid tools capability.');
-      report.tools = await listTools(rpc, version, remaining);
+      report.tools = await listTools(rpc, version, remaining, contracts);
     }
-    const required = new Set([...(bundle.manifest.tools ?? []).map(t => t.name), ...options.require]);
+    const required = new Set([...(bundle?.manifest.tools ?? []).map(t => t.name), ...options.require]);
     for (const name of required) {
       if (!report.tools?.includes(name)) throw new Problem(`Missing required tool: ${name}`);
     }
   } finally {
-    await stop(child);
+    if (child) await stop(child);
+    else await rpc?.close();
   }
 }

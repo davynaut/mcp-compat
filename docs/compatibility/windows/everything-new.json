@@ -1,0 +1,254 @@
+{
+  "format": "mcp-compat/1",
+  "protocol": "2025-11-25",
+  "tools": {
+    "echo": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "message"
+      ],
+      "properties": {
+        "message": {
+          "types": [
+            "string"
+          ]
+        }
+      }
+    },
+    "get-annotated-message": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "messageType"
+      ],
+      "properties": {
+        "includeImage": {
+          "types": [
+            "boolean"
+          ]
+        },
+        "messageType": {
+          "types": [
+            "string"
+          ],
+          "choices": [
+            "2c5943c559a125bf3745c6dc0e019944c34298b0b7a375763414965ed6b7be5a",
+            "4d01709fcd599118652e3b27bd0ca97c802f832183d01f76a034755f2bc62fa3",
+            "68e7a69974a641064a6a5ae8b1a00997939a325ec585a49e9fe82b386a21726a"
+          ]
+        }
+      }
+    },
+    "get-env": {
+      "types": [
+        "object"
+      ],
+      "properties": {}
+    },
+    "get-header-params": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "region"
+      ],
+      "properties": {
+        "region": {
+          "types": [
+            "string"
+          ]
+        },
+        "repeat": {
+          "types": [
+            "integer"
+          ],
+          "minimum": 1,
+          "maximum": 3
+        }
+      },
+      "closed": true
+    },
+    "get-resource-links": {
+      "types": [
+        "object"
+      ],
+      "properties": {
+        "count": {
+          "types": [
+            "number"
+          ],
+          "minimum": 1,
+          "maximum": 10
+        }
+      }
+    },
+    "get-resource-reference": {
+      "types": [
+        "object"
+      ],
+      "properties": {
+        "resourceId": {
+          "types": [
+            "number"
+          ]
+        },
+        "resourceType": {
+          "types": [
+            "string"
+          ],
+          "choices": [
+            "935b9e5fff76111a11212e290f1a2bbca03596fa44937ad73791d7ae4f2cc3aa",
+            "c028d4bda5c6fda7d50332b324fd20992eb78517fc85b8f6a2421f2d3bf68a79"
+          ]
+        }
+      }
+    },
+    "get-structured-content": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "location"
+      ],
+      "properties": {
+        "location": {
+          "types": [
+            "string"
+          ],
+          "choices": [
+            "6bdefe9cf42f1efa0821aaddc06acb84037a14918a51c17224430a9483471897",
+            "85c3f7b45307321450805c74750d2a41cc9f4aa9427c7ec023bee06cec7d36be",
+            "8e1faddf90cfdced8d962d00de372a7c7a5b4c25b5bcc4d03d204c17b656dc2c"
+          ]
+        }
+      }
+    },
+    "get-sum": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "a",
+        "b"
+      ],
+      "properties": {
+        "a": {
+          "types": [
+            "number"
+          ]
+        },
+        "b": {
+          "types": [
+            "number"
+          ]
+        }
+      }
+    },
+    "get-tiny-image": {
+      "types": [
+        "object"
+      ],
+      "properties": {}
+    },
+    "gzip-file-as-resource": {
+      "types": [
+        "object"
+      ],
+      "properties": {
+        "data": {
+          "types": [
+            "string"
+          ]
+        },
+        "name": {
+          "types": [
+            "string"
+          ],
+          "maxLength": 255
+        },
+        "outputType": {
+          "types": [
+            "string"
+          ],
+          "choices": [
+            "c1ea5ae2bd12c8a5ed8f2cbb79c680a3771cf2b71ac5d138eb21f8d9f116138e",
+            "d22019c1843d8ca5d083692efb73fa3557385b169b82eb543db7e3ed876e48a0"
+          ]
+        }
+      }
+    },
+    "toggle-simulated-logging": {
+      "types": [
+        "object"
+      ],
+      "properties": {}
+    },
+    "toggle-subscriber-updates": {
+      "types": [
+        "object"
+      ],
+      "properties": {}
+    },
+    "trigger-list-changed": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "list"
+      ],
+      "properties": {
+        "list": {
+          "types": [
+            "string"
+          ],
+          "choices": [
+            "6da4687d87cece73d744d31dc30f9cf363663314dc4219cc1d680a2661d09a4a",
+            "f142d88a32e63230ac30e0b97bd48f9c739b14fecab7fc5f57145e0b095d75a1",
+            "fb820f9ce611c76faf43866c47f10209f5bf67dbee3752c9f4fa8e69029f1b38"
+          ]
+        }
+      }
+    },
+    "trigger-log-messages": {
+      "types": [
+        "object"
+      ],
+      "properties": {}
+    },
+    "trigger-long-running-operation": {
+      "types": [
+        "object"
+      ],
+      "properties": {
+        "duration": {
+          "types": [
+            "number"
+          ]
+        },
+        "steps": {
+          "types": [
+            "number"
+          ]
+        }
+      }
+    },
+    "trigger-resource-update": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "uri"
+      ],
+      "properties": {
+        "uri": {
+          "types": [
+            "string"
+          ]
+        }
+      }
+    }
+  }
+}

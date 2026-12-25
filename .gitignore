@@ -8,3 +8,8 @@ coverage/
 .npmrc
 .vscode/
 reports/
+scripts/servers/probe-*/
+scripts/servers/archives/
+reports-local/
+archive-results/
+evidence/

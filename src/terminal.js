@@ -13,7 +13,7 @@ export function detail(check, report) {
     const n = report.tools.length;
     return `${n} tool${n === 1 ? '' : 's'} discovered`;
   }
-  return check.message;
+  return check.message + (check.fix ? ' Fix: ' + check.fix : '');
 }
 
 export function terminal(view, { color = false, live = false } = {}) {
@@ -31,7 +31,7 @@ export function terminal(view, { color = false, live = false } = {}) {
     if (event.permission) {
       const { path, actual, suggested } = event.permission;
       const target = c.message.split(' ')[0].padEnd(6);
-      message = `${target}  ${plain(path)}  ${actual} -> ${suggested}  missing owner execute bit`;
+      message = `${target}  ${plain(path)}  ${actual} -> ${suggested}  missing owner execute bit. ${c.fix}`;
     }
     return stamp + paint(tone[c.status], c.status.toUpperCase().padEnd(5)) +
       '  ' + c.stage.padEnd(9) + message;

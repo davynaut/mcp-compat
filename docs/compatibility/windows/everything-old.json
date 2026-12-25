@@ -1,0 +1,189 @@
+{
+  "format": "mcp-compat/1",
+  "protocol": "2025-11-25",
+  "tools": {
+    "add": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "a",
+        "b"
+      ],
+      "properties": {
+        "a": {
+          "types": [
+            "number"
+          ]
+        },
+        "b": {
+          "types": [
+            "number"
+          ]
+        }
+      },
+      "closed": true
+    },
+    "annotatedMessage": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "messageType"
+      ],
+      "properties": {
+        "includeImage": {
+          "types": [
+            "boolean"
+          ]
+        },
+        "messageType": {
+          "types": [
+            "string"
+          ],
+          "choices": [
+            "2c5943c559a125bf3745c6dc0e019944c34298b0b7a375763414965ed6b7be5a",
+            "4d01709fcd599118652e3b27bd0ca97c802f832183d01f76a034755f2bc62fa3",
+            "68e7a69974a641064a6a5ae8b1a00997939a325ec585a49e9fe82b386a21726a"
+          ]
+        }
+      },
+      "closed": true
+    },
+    "echo": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "message"
+      ],
+      "properties": {
+        "message": {
+          "types": [
+            "string"
+          ]
+        }
+      },
+      "closed": true
+    },
+    "getResourceLinks": {
+      "types": [
+        "object"
+      ],
+      "properties": {
+        "count": {
+          "types": [
+            "number"
+          ],
+          "minimum": 1,
+          "maximum": 10
+        }
+      },
+      "closed": true
+    },
+    "getResourceReference": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "resourceId"
+      ],
+      "properties": {
+        "resourceId": {
+          "types": [
+            "number"
+          ],
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "closed": true
+    },
+    "getTinyImage": {
+      "types": [
+        "object"
+      ],
+      "properties": {},
+      "closed": true
+    },
+    "longRunningOperation": {
+      "types": [
+        "object"
+      ],
+      "properties": {
+        "duration": {
+          "types": [
+            "number"
+          ]
+        },
+        "steps": {
+          "types": [
+            "number"
+          ]
+        }
+      },
+      "closed": true
+    },
+    "printEnv": {
+      "types": [
+        "object"
+      ],
+      "properties": {},
+      "closed": true
+    },
+    "sampleLLM": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "prompt"
+      ],
+      "properties": {
+        "maxTokens": {
+          "types": [
+            "number"
+          ]
+        },
+        "prompt": {
+          "types": [
+            "string"
+          ]
+        }
+      },
+      "closed": true
+    },
+    "structuredContent": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "location"
+      ],
+      "properties": {
+        "location": {
+          "types": [
+            "string"
+          ],
+          "minLength": 1
+        }
+      },
+      "closed": true
+    },
+    "zip": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "files"
+      ],
+      "properties": {
+        "files": {
+          "types": [
+            "object"
+          ]
+        }
+      },
+      "closed": true
+    }
+  }
+}

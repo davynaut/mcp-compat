@@ -1,0 +1,720 @@
+{
+  "at": "2026-12-25T16:01:00.610Z",
+  "checker": "0.3.0",
+  "node": "v24.24.0",
+  "os": "win32",
+  "cpu": "x64",
+  "cases": [
+    {
+      "name": "microsoft/mcp",
+      "version": "Azure.Mcp.Server-4.0.0-beta.14",
+      "url": "https://github.com/microsoft/mcp/releases/tag/Azure.Mcp.Server-4.0.0-beta.14",
+      "file": "Azure.Mcp.Server-linux-x64.mcpb",
+      "sha256": "f7d1856a71cbdd815675a7cd702852a8862347482691b79b7f52c139d4e2f747",
+      "kind": "archive",
+      "ok": false,
+      "mode": "static",
+      "ms": 741,
+      "protocol": null,
+      "tools": null,
+      "checks": [
+        {
+          "stage": "binary",
+          "status": "fail",
+          "message": "darwin launcher \"server/azmcp\" is ELF x64 for linux. The declared OS does not match.",
+          "fix": "Build for the indicated OS and CPU. Use platform_overrides for different launchers or limit compatibility.platforms."
+        },
+        {
+          "stage": "binary",
+          "status": "fail",
+          "message": "win32 launcher \"server/azmcp\" is ELF x64 for linux. The declared OS does not match.",
+          "fix": "Build for the indicated OS and CPU. Use platform_overrides for different launchers or limit compatibility.platforms."
+        },
+        {
+          "stage": "binary",
+          "status": "pass",
+          "message": "linux launcher \"server/azmcp\" is ELF x64"
+        },
+        {
+          "stage": "files",
+          "status": "fail",
+          "message": "darwin command: \"server/azmcp\" lacks the Unix owner execute bit. Pack with executable permissions.",
+          "fix": "Set owner execute permission on the launcher before packing. Verify the mode in the final ZIP."
+        },
+        {
+          "stage": "files",
+          "status": "fail",
+          "message": "linux command: \"server/azmcp\" lacks the Unix owner execute bit. Pack with executable permissions.",
+          "fix": "Set owner execute permission on the launcher before packing. Verify the mode in the final ZIP."
+        }
+      ]
+    },
+    {
+      "name": "microsoft/mcp",
+      "version": "Azure.Mcp.Server-4.0.0-beta.14",
+      "url": "https://github.com/microsoft/mcp/releases/tag/Azure.Mcp.Server-4.0.0-beta.14",
+      "file": "Azure.Mcp.Server-win-x64.mcpb",
+      "sha256": "b203d7fefaaeb77b975c64bd991ef6fe0952da792fed6b61b8a7b88a8f71645c",
+      "kind": "archive",
+      "ok": false,
+      "mode": "static",
+      "ms": 618,
+      "protocol": null,
+      "tools": null,
+      "checks": [
+        {
+          "stage": "binary",
+          "status": "fail",
+          "message": "darwin launcher \"server/azmcp.exe\" is PE x64 for win32. The declared OS does not match.",
+          "fix": "Build for the indicated OS and CPU. Use platform_overrides for different launchers or limit compatibility.platforms."
+        },
+        {
+          "stage": "binary",
+          "status": "pass",
+          "message": "win32 launcher \"server/azmcp.exe\" is PE x64"
+        },
+        {
+          "stage": "binary",
+          "status": "fail",
+          "message": "linux launcher \"server/azmcp.exe\" is PE x64 for win32. The declared OS does not match.",
+          "fix": "Build for the indicated OS and CPU. Use platform_overrides for different launchers or limit compatibility.platforms."
+        },
+        {
+          "stage": "files",
+          "status": "fail",
+          "message": "darwin command: \"server/azmcp.exe\" lacks the Unix owner execute bit. Pack with executable permissions.",
+          "fix": "Set owner execute permission on the launcher before packing. Verify the mode in the final ZIP."
+        },
+        {
+          "stage": "files",
+          "status": "fail",
+          "message": "linux command: \"server/azmcp.exe\" lacks the Unix owner execute bit. Pack with executable permissions.",
+          "fix": "Set owner execute permission on the launcher before packing. Verify the mode in the final ZIP."
+        }
+      ]
+    },
+    {
+      "name": "DeusData/codebase-memory-mcp",
+      "version": "v0.13.0",
+      "url": "https://github.com/DeusData/codebase-memory-mcp/releases/tag/v0.13.0",
+      "file": "codebase-memory-mcp-linux-amd64-portable.mcpb",
+      "sha256": "60ede36a096f2b22a4d7fe6937619bdfc0f7ea9d26a12efa6461cdfbdad0d7a3",
+      "kind": "archive",
+      "ok": true,
+      "mode": "static",
+      "ms": 917,
+      "protocol": null,
+      "tools": null,
+      "checks": [
+        {
+          "stage": "binary",
+          "status": "pass",
+          "message": "linux launcher \"server/codebase-memory-mcp\" is ELF x64"
+        }
+      ]
+    },
+    {
+      "name": "DeusData/codebase-memory-mcp",
+      "version": "v0.13.0",
+      "url": "https://github.com/DeusData/codebase-memory-mcp/releases/tag/v0.13.0",
+      "file": "codebase-memory-mcp-windows-amd64.mcpb",
+      "sha256": "7a57e712eb6fa97d9facc1169a5133e0adb9ff66b805b3474dafa97f3f79cdd4",
+      "kind": "archive",
+      "ok": true,
+      "mode": "static",
+      "ms": 1183,
+      "protocol": null,
+      "tools": null,
+      "checks": [
+        {
+          "stage": "binary",
+          "status": "pass",
+          "message": "win32 launcher \"server/codebase-memory-mcp.exe\" is PE x64"
+        }
+      ]
+    },
+    {
+      "name": "dbt-labs/dbt-mcp",
+      "version": "v2.10.4",
+      "url": "https://github.com/dbt-labs/dbt-mcp/releases/tag/v2.10.4",
+      "file": "dbt-mcp.mcpb",
+      "sha256": "7c5ee48bb5d4c630ff5b1e6a59b74ab018777bfadd259cb9dce14bb5afa4c734",
+      "kind": "archive",
+      "ok": true,
+      "mode": "static",
+      "ms": 259,
+      "protocol": null,
+      "tools": null,
+      "checks": []
+    },
+    {
+      "name": "excalidraw/excalidraw-mcp",
+      "version": "v0.3.2",
+      "url": "https://github.com/excalidraw/excalidraw-mcp/releases/tag/v0.3.2",
+      "file": "excalidraw-mcp-app.mcpb",
+      "sha256": "2b494012b5fee5937f9f7b86f04a76cc4a91ec843ee3339b93e4e15e415274ff",
+      "kind": "archive",
+      "ok": true,
+      "mode": "static",
+      "ms": 108,
+      "protocol": null,
+      "tools": null,
+      "checks": []
+    },
+    {
+      "name": "excalidraw/excalidraw-mcp",
+      "version": "v0.3.2",
+      "url": "https://github.com/excalidraw/excalidraw-mcp/releases/tag/v0.3.2",
+      "file": "excalidraw-mcp-app.mcpb",
+      "sha256": "2b494012b5fee5937f9f7b86f04a76cc4a91ec843ee3339b93e4e15e415274ff",
+      "kind": "bundle",
+      "ok": true,
+      "mode": "run",
+      "ms": 497,
+      "protocol": "2025-11-25",
+      "tools": 5,
+      "checks": []
+    },
+    {
+      "name": "haris-musa/excel-mcp-server",
+      "version": "v2.5.8",
+      "url": "https://github.com/haris-musa/excel-mcp-server/releases/tag/v2.5.8",
+      "file": "excel-mcp-server-2.5.8.mcpb",
+      "sha256": "3b223c0d4719ef2f1ef8af7ca8168063b375e57a7ea5f675a274844c0ab9b5b5",
+      "kind": "archive",
+      "ok": true,
+      "mode": "static",
+      "ms": 258,
+      "protocol": null,
+      "tools": null,
+      "checks": []
+    },
+    {
+      "name": "openbnb-org/mcp-server-airbnb",
+      "version": "v0.4.0",
+      "url": "https://github.com/openbnb-org/mcp-server-airbnb/releases/tag/v0.4.0",
+      "file": "mcp-server-airbnb.mcpb",
+      "sha256": "3425eaa6cd9941edd911afdb42b83e670c9b42f35e860e25c4cec121b3db0d5c",
+      "kind": "archive",
+      "ok": true,
+      "mode": "static",
+      "ms": 1943,
+      "protocol": null,
+      "tools": null,
+      "checks": []
+    },
+    {
+      "name": "openbnb-org/mcp-server-airbnb",
+      "version": "v0.4.0",
+      "url": "https://github.com/openbnb-org/mcp-server-airbnb/releases/tag/v0.4.0",
+      "file": "mcp-server-airbnb.mcpb",
+      "sha256": "3425eaa6cd9941edd911afdb42b83e670c9b42f35e860e25c4cec121b3db0d5c",
+      "kind": "bundle",
+      "ok": true,
+      "mode": "run",
+      "ms": 3039,
+      "protocol": "2025-11-25",
+      "tools": 2,
+      "checks": []
+    },
+    {
+      "name": "motherduckdb/mcp-server-motherduck",
+      "version": "v1.1.1",
+      "url": "https://github.com/motherduckdb/mcp-server-motherduck/releases/tag/v1.1.1",
+      "file": "mcp-server-motherduck.mcpb",
+      "sha256": "d0296841ba989a21e2c451204391192de7613daf2b8d42c89ed4dc3a6ae7009e",
+      "kind": "archive",
+      "ok": true,
+      "mode": "static",
+      "ms": 34,
+      "protocol": null,
+      "tools": null,
+      "checks": []
+    },
+    {
+      "name": "mongodb-js/mongodb-mcp-server",
+      "version": "v3.6.0",
+      "url": "https://github.com/mongodb-js/mongodb-mcp-server/releases/tag/v3.6.0",
+      "file": "mongodb-mcp-server-3.6.0.mcpb",
+      "sha256": "c9218ef9b2f6d30f5c547deb513602fc483c7f932171df5af1e8f8a2446f46b3",
+      "kind": "archive",
+      "ok": true,
+      "mode": "static",
+      "ms": 9175,
+      "protocol": null,
+      "tools": null,
+      "checks": []
+    },
+    {
+      "name": "mongodb-js/mongodb-mcp-server",
+      "version": "v3.6.0",
+      "url": "https://github.com/mongodb-js/mongodb-mcp-server/releases/tag/v3.6.0",
+      "file": "mongodb-mcp-server-3.6.0.mcpb",
+      "sha256": "c9218ef9b2f6d30f5c547deb513602fc483c7f932171df5af1e8f8a2446f46b3",
+      "kind": "bundle",
+      "ok": true,
+      "mode": "run",
+      "ms": 11362,
+      "protocol": "2026-07-28",
+      "tools": 20,
+      "checks": []
+    },
+    {
+      "name": "Jpisnice/shadcn-ui-mcp-server",
+      "version": "v3.0.0",
+      "url": "https://github.com/Jpisnice/shadcn-ui-mcp-server/releases/tag/v3.0.0",
+      "file": "shadcn-ui-mcp-server.mcpb",
+      "sha256": "5914237e9fac9411b2113d406ab791df55ee87ec69f581d8fc52c8e512d3a5d4",
+      "kind": "archive",
+      "ok": false,
+      "mode": "static",
+      "ms": 16,
+      "protocol": null,
+      "tools": null,
+      "checks": [
+        {
+          "stage": "files",
+          "status": "fail",
+          "message": "server.entry_point: missing file \"build/index.js\". Check spelling, case and pack exclusions.",
+          "fix": "Match the manifest path and letter case to a file in the packed archive. Check ignore rules."
+        }
+      ]
+    },
+    {
+      "name": "microsoft/mcp",
+      "version": "Azure.Mcp.Server-3.0.3",
+      "url": "https://github.com/microsoft/mcp/releases/tag/Azure.Mcp.Server-3.0.3",
+      "file": "Azure.Mcp.Server-linux-x64.mcpb",
+      "sha256": "06728273d7783660e1421c08fa0391205df92b515a225bf5733997cfb7778ca7",
+      "kind": "archive",
+      "ok": false,
+      "mode": "static",
+      "ms": 723,
+      "protocol": null,
+      "tools": null,
+      "checks": [
+        {
+          "stage": "binary",
+          "status": "fail",
+          "message": "darwin launcher \"server/azmcp\" is ELF x64 for linux. The declared OS does not match.",
+          "fix": "Build for the indicated OS and CPU. Use platform_overrides for different launchers or limit compatibility.platforms."
+        },
+        {
+          "stage": "binary",
+          "status": "fail",
+          "message": "win32 launcher \"server/azmcp\" is ELF x64 for linux. The declared OS does not match.",
+          "fix": "Build for the indicated OS and CPU. Use platform_overrides for different launchers or limit compatibility.platforms."
+        },
+        {
+          "stage": "binary",
+          "status": "pass",
+          "message": "linux launcher \"server/azmcp\" is ELF x64"
+        },
+        {
+          "stage": "files",
+          "status": "fail",
+          "message": "darwin command: \"server/azmcp\" lacks the Unix owner execute bit. Pack with executable permissions.",
+          "fix": "Set owner execute permission on the launcher before packing. Verify the mode in the final ZIP."
+        },
+        {
+          "stage": "files",
+          "status": "fail",
+          "message": "linux command: \"server/azmcp\" lacks the Unix owner execute bit. Pack with executable permissions.",
+          "fix": "Set owner execute permission on the launcher before packing. Verify the mode in the final ZIP."
+        }
+      ]
+    },
+    {
+      "name": "@modelcontextprotocol/server-everything",
+      "version": "2025.12.18",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-everything/v/2025.12.18",
+      "integrity": "sha512-S+MYITzTp02eLSxT+abAMDXf2vjubVKUbdjVj5HW9aEepa/lkcdcSZHeI8PpxpnZOQOW28FKGyFEG/QdawyAeA==",
+      "kind": "npm",
+      "ok": true,
+      "mode": "run",
+      "ms": 701,
+      "protocol": "2025-11-25",
+      "tools": 11,
+      "checks": [
+        {
+          "stage": "files",
+          "status": "warn",
+          "message": "Check the packed archive to verify Unix permissions on Windows."
+        }
+      ]
+    },
+    {
+      "name": "@modelcontextprotocol/server-everything",
+      "version": "2.5.0",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-everything/v/2.5.0",
+      "integrity": "sha512-+Ft7ZATXvk3IN+eqxXGxxGg4CHvw2p2MDsv00t9UAPQF5MnEYfdlhHllPwgaNAd0T6Cia0w5cHu3wCLeWEeA8w==",
+      "kind": "npm",
+      "ok": true,
+      "mode": "run",
+      "ms": 327,
+      "protocol": "2026-07-28",
+      "tools": 23,
+      "checks": [
+        {
+          "stage": "files",
+          "status": "warn",
+          "message": "Check the packed archive to verify Unix permissions on Windows."
+        }
+      ]
+    },
+    {
+      "name": "@modelcontextprotocol/server-everything",
+      "version": "2.5.0",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-everything/v/2.5.0",
+      "integrity": "sha512-+Ft7ZATXvk3IN+eqxXGxxGg4CHvw2p2MDsv00t9UAPQF5MnEYfdlhHllPwgaNAd0T6Cia0w5cHu3wCLeWEeA8w==",
+      "kind": "reference",
+      "ok": true,
+      "mode": "run",
+      "ms": 303,
+      "protocol": "2025-11-25",
+      "tools": 16,
+      "checks": [
+        {
+          "stage": "files",
+          "status": "warn",
+          "message": "Check the packed archive to verify Unix permissions on Windows."
+        }
+      ]
+    },
+    {
+      "name": "@modelcontextprotocol/server-everything",
+      "version": "2.5.0",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-everything/v/2.5.0",
+      "integrity": "sha512-+Ft7ZATXvk3IN+eqxXGxxGg4CHvw2p2MDsv00t9UAPQF5MnEYfdlhHllPwgaNAd0T6Cia0w5cHu3wCLeWEeA8w==",
+      "kind": "comparison",
+      "from": "2025.12.18",
+      "alias": "everything-new",
+      "ok": false,
+      "mode": "run",
+      "ms": 302,
+      "protocol": "2025-11-25",
+      "tools": 16,
+      "checks": [
+        {
+          "stage": "files",
+          "status": "warn",
+          "message": "Check the packed archive to verify Unix permissions on Windows."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "Tool \"add\" was removed.",
+          "fix": "Keep the previous name as an alias until clients migrate."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "Tool \"annotatedMessage\" was removed.",
+          "fix": "Keep the previous name as an alias until clients migrate."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "Tool \"getResourceLinks\" was removed.",
+          "fix": "Keep the previous name as an alias until clients migrate."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "Tool \"getResourceReference\" was removed.",
+          "fix": "Keep the previous name as an alias until clients migrate."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "Tool \"getTinyImage\" was removed.",
+          "fix": "Keep the previous name as an alias until clients migrate."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "Tool \"longRunningOperation\" was removed.",
+          "fix": "Keep the previous name as an alias until clients migrate."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "Tool \"printEnv\" was removed.",
+          "fix": "Keep the previous name as an alias until clients migrate."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "Tool \"sampleLLM\" was removed.",
+          "fix": "Keep the previous name as an alias until clients migrate."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "Tool \"structuredContent\" was removed.",
+          "fix": "Keep the previous name as an alias until clients migrate."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "Tool \"zip\" was removed.",
+          "fix": "Keep the previous name as an alias until clients migrate."
+        }
+      ]
+    },
+    {
+      "name": "@modelcontextprotocol/server-everything",
+      "version": "2.5.0",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-everything/v/2.5.0",
+      "integrity": "sha512-+Ft7ZATXvk3IN+eqxXGxxGg4CHvw2p2MDsv00t9UAPQF5MnEYfdlhHllPwgaNAd0T6Cia0w5cHu3wCLeWEeA8w==",
+      "kind": "endpoint",
+      "requested": "modern",
+      "ok": true,
+      "mode": "http",
+      "ms": 82,
+      "protocol": "2026-07-28",
+      "tools": 23,
+      "checks": []
+    },
+    {
+      "name": "@modelcontextprotocol/server-everything",
+      "version": "2.5.0",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-everything/v/2.5.0",
+      "integrity": "sha512-+Ft7ZATXvk3IN+eqxXGxxGg4CHvw2p2MDsv00t9UAPQF5MnEYfdlhHllPwgaNAd0T6Cia0w5cHu3wCLeWEeA8w==",
+      "kind": "endpoint",
+      "requested": "legacy",
+      "ok": true,
+      "mode": "http",
+      "ms": 54,
+      "protocol": "2025-11-25",
+      "tools": 16,
+      "checks": []
+    },
+    {
+      "name": "@modelcontextprotocol/server-filesystem",
+      "version": "2025.12.18",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-filesystem/v/2025.12.18",
+      "integrity": "sha512-wg3nn5L5xOdMGlPb1nAFknS3bjxJJEWKgzhDAHKf+i65r9WbxyluyCm66hx1hOcV9qZZH9twzroRHRQprJxQ7w==",
+      "kind": "npm",
+      "ok": true,
+      "mode": "run",
+      "ms": 373,
+      "protocol": "2025-11-25",
+      "tools": 14,
+      "checks": [
+        {
+          "stage": "files",
+          "status": "warn",
+          "message": "Check the packed archive to verify Unix permissions on Windows."
+        }
+      ]
+    },
+    {
+      "name": "@modelcontextprotocol/server-filesystem",
+      "version": "2.5.0",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-filesystem/v/2.5.0",
+      "integrity": "sha512-9G1lYOkaOFKsEOy5Uqewkk/343GcPCcRJdJ+dzGq7jqmre3U0zLdvgyXoe9MNIZb9cAOGFaMPin5vQBD0r+2AQ==",
+      "kind": "npm",
+      "ok": true,
+      "mode": "run",
+      "ms": 310,
+      "protocol": "2026-07-28",
+      "tools": 18,
+      "checks": [
+        {
+          "stage": "files",
+          "status": "warn",
+          "message": "Check the packed archive to verify Unix permissions on Windows."
+        }
+      ]
+    },
+    {
+      "name": "@modelcontextprotocol/server-filesystem",
+      "version": "2.5.0",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-filesystem/v/2.5.0",
+      "integrity": "sha512-9G1lYOkaOFKsEOy5Uqewkk/343GcPCcRJdJ+dzGq7jqmre3U0zLdvgyXoe9MNIZb9cAOGFaMPin5vQBD0r+2AQ==",
+      "kind": "reference",
+      "ok": true,
+      "mode": "run",
+      "ms": 281,
+      "protocol": "2025-11-25",
+      "tools": 18,
+      "checks": [
+        {
+          "stage": "files",
+          "status": "warn",
+          "message": "Check the packed archive to verify Unix permissions on Windows."
+        }
+      ]
+    },
+    {
+      "name": "@modelcontextprotocol/server-filesystem",
+      "version": "2.5.0",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-filesystem/v/2.5.0",
+      "integrity": "sha512-9G1lYOkaOFKsEOy5Uqewkk/343GcPCcRJdJ+dzGq7jqmre3U0zLdvgyXoe9MNIZb9cAOGFaMPin5vQBD0r+2AQ==",
+      "kind": "comparison",
+      "from": "2025.12.18",
+      "alias": "fs-new",
+      "ok": false,
+      "mode": "run",
+      "ms": 285,
+      "protocol": "2025-11-25",
+      "tools": 18,
+      "checks": [
+        {
+          "stage": "files",
+          "status": "warn",
+          "message": "Check the packed archive to verify Unix permissions on Windows."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_file.head narrowed its accepted types from number to integer.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_file.head tightened minimum.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_file.head tightened maximum.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_file.tail narrowed its accepted types from number to integer.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_file.tail tightened minimum.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_file.tail tightened maximum.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_text_file.head narrowed its accepted types from number to integer.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_text_file.head tightened minimum.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_text_file.head tightened maximum.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_text_file.tail narrowed its accepted types from number to integer.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_text_file.tail tightened minimum.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        },
+        {
+          "stage": "contract",
+          "status": "fail",
+          "message": "read_text_file.tail tightened maximum.",
+          "fix": "Keep accepting inputs from the earlier release or publish a versioned tool."
+        }
+      ]
+    },
+    {
+      "name": "@modelcontextprotocol/server-memory",
+      "version": "2.2.4",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-memory/v/2.2.4",
+      "integrity": "sha512-8ltZxbSU3+dQKDB49UTfCMhSILKdvvTCtsGf8CKiLWq9Plq73fRmSKSJV9tS1Sa+OsKeexln+WXjWPkK9bg+Ow==",
+      "kind": "npm",
+      "ok": true,
+      "mode": "run",
+      "ms": 249,
+      "protocol": "2026-07-28",
+      "tools": 9,
+      "checks": [
+        {
+          "stage": "files",
+          "status": "warn",
+          "message": "Check the packed archive to verify Unix permissions on Windows."
+        }
+      ]
+    },
+    {
+      "name": "@modelcontextprotocol/server-sequential-thinking",
+      "version": "2.2.2",
+      "url": "https://www.npmjs.com/package/@modelcontextprotocol/server-sequential-thinking/v/2.2.2",
+      "integrity": "sha512-FcVD6RQVKQ0Pn80eb4Ju/5jxFVW4nRoa9OXT5RXht2EurhOlAauHkFi6v14/DPyFSqJWxA9Mv2kRCIOaoz7wOg==",
+      "kind": "npm",
+      "ok": true,
+      "mode": "run",
+      "ms": 245,
+      "protocol": "2026-07-28",
+      "tools": 1,
+      "checks": [
+        {
+          "stage": "files",
+          "status": "warn",
+          "message": "Check the packed archive to verify Unix permissions on Windows."
+        }
+      ]
+    },
+    {
+      "name": "@playwright/mcp",
+      "version": "0.0.88",
+      "url": "https://www.npmjs.com/package/@playwright/mcp/v/0.0.88",
+      "integrity": "sha512-NvUihuqaANa3zfMz3wS5NmbqfgH+ZPEYOkdydz6fIeQaKXgzIZrxEE9tSjUl3JPeuLVwbo0s5LLPWPEDGjz3qQ==",
+      "kind": "npm",
+      "ok": true,
+      "mode": "run",
+      "ms": 321,
+      "protocol": "2025-11-25",
+      "tools": 25,
+      "checks": [
+        {
+          "stage": "files",
+          "status": "warn",
+          "message": "Check the packed archive to verify Unix permissions on Windows."
+        }
+      ]
+    },
+    {
+      "name": "@upstash/context7-mcp",
+      "version": "4.9.20",
+      "url": "https://www.npmjs.com/package/@upstash/context7-mcp/v/4.9.20",
+      "integrity": "sha512-8+3Nciy1kE/MP+YFNWea2ZFRmAICtg92EpwA5gfO30gjfsRfE+zd2kCP9qZ1qFnS7VZQ+//E3zLFd5YsIrW0bQ==",
+      "kind": "npm",
+      "ok": true,
+      "mode": "run",
+      "ms": 593,
+      "protocol": "2026-07-28",
+      "tools": 2,
+      "checks": [
+        {
+          "stage": "files",
+          "status": "warn",
+          "message": "Check the packed archive to verify Unix permissions on Windows."
+        }
+      ]
+    }
+  ]
+}

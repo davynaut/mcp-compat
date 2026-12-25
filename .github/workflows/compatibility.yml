@@ -55,6 +55,8 @@ jobs:
           bundle: hello.mcpb
           run: 'true'
           require-tools: hello
+          snapshot: hello.json
+          badge: platform.svg
       - name: Check Action outputs
         if: steps.compat.outputs.result != 'pass' || steps.compat.outputs.protocol != '2026-07-28' || steps.compat.outputs.tool-count != '1'
         run: exit 1
@@ -63,11 +65,18 @@ jobs:
           node-version: 22
       - run: npm ci --ignore-scripts
       - run: npm test
+      - run: node dist/cli.cjs check hello.mcpb --run --protocol modern --require-tool hello --baseline hello.json
       - run: node dist/cli.cjs check hello.mcpb --run --protocol legacy --require-tool hello
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: compatibility-${{ matrix.os }}
+          path: platform.svg
+          if-no-files-found: error
+          retention-days: 14
       - run: npm pack --ignore-scripts
       - name: Check the installed tarball
         shell: bash
         run: |
           set -eu
-          npm install --ignore-scripts --prefix ./consumer ./mcp-compat-*.tgz
-          node ./consumer/node_modules/mcp-compat/dist/cli.cjs check hello.mcpb --run
+          npm install --ignore-scripts --prefix ./consumer ./mcp-bundle-checker-*.tgz
+          node ./consumer/node_modules/mcp-bundle-checker/dist/cli.cjs check hello.mcpb --run

@@ -1,0 +1,312 @@
+{
+  "format": "mcp-compat/1",
+  "protocol": "2025-11-25",
+  "tools": {
+    "create_directory": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "types": [
+            "string"
+          ]
+        }
+      }
+    },
+    "directory_tree": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "excludePatterns": {
+          "types": [
+            "array"
+          ],
+          "items": {
+            "types": [
+              "string"
+            ]
+          }
+        },
+        "path": {
+          "types": [
+            "string"
+          ]
+        }
+      }
+    },
+    "edit_file": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "edits",
+        "path"
+      ],
+      "properties": {
+        "dryRun": {
+          "types": [
+            "boolean"
+          ]
+        },
+        "edits": {
+          "types": [
+            "array"
+          ],
+          "items": {
+            "types": [
+              "object"
+            ],
+            "required": [
+              "newText",
+              "oldText"
+            ],
+            "properties": {
+              "newText": {
+                "types": [
+                  "string"
+                ]
+              },
+              "oldText": {
+                "types": [
+                  "string"
+                ]
+              }
+            }
+          }
+        },
+        "path": {
+          "types": [
+            "string"
+          ]
+        }
+      }
+    },
+    "get_file_info": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "types": [
+            "string"
+          ]
+        }
+      }
+    },
+    "list_allowed_directories": {
+      "types": [
+        "object"
+      ],
+      "properties": {}
+    },
+    "list_directory": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "types": [
+            "string"
+          ]
+        }
+      }
+    },
+    "list_directory_with_sizes": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "types": [
+            "string"
+          ]
+        },
+        "sortBy": {
+          "types": [
+            "string"
+          ],
+          "choices": [
+            "6ffe58b85cad95f1e86f1afebc4ffba738ef6c5520811cb5f393f6c0234ffcb0",
+            "eb1e91e44529a8ca2e8fe75cb91ec3110572da6900314f5942d1eb0cc2905890"
+          ]
+        }
+      }
+    },
+    "move_file": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "destination",
+        "source"
+      ],
+      "properties": {
+        "destination": {
+          "types": [
+            "string"
+          ]
+        },
+        "source": {
+          "types": [
+            "string"
+          ]
+        }
+      }
+    },
+    "read_file": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "head": {
+          "types": [
+            "number"
+          ]
+        },
+        "path": {
+          "types": [
+            "string"
+          ]
+        },
+        "tail": {
+          "types": [
+            "number"
+          ]
+        }
+      }
+    },
+    "read_media_file": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "types": [
+            "string"
+          ]
+        }
+      }
+    },
+    "read_multiple_files": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "paths"
+      ],
+      "properties": {
+        "paths": {
+          "types": [
+            "array"
+          ],
+          "items": {
+            "types": [
+              "string"
+            ]
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "read_text_file": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "head": {
+          "types": [
+            "number"
+          ]
+        },
+        "path": {
+          "types": [
+            "string"
+          ]
+        },
+        "tail": {
+          "types": [
+            "number"
+          ]
+        }
+      }
+    },
+    "search_files": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "path",
+        "pattern"
+      ],
+      "properties": {
+        "excludePatterns": {
+          "types": [
+            "array"
+          ],
+          "items": {
+            "types": [
+              "string"
+            ]
+          }
+        },
+        "path": {
+          "types": [
+            "string"
+          ]
+        },
+        "pattern": {
+          "types": [
+            "string"
+          ]
+        }
+      }
+    },
+    "write_file": {
+      "types": [
+        "object"
+      ],
+      "required": [
+        "content",
+        "path"
+      ],
+      "properties": {
+        "content": {
+          "types": [
+            "string"
+          ]
+        },
+        "path": {
+          "types": [
+            "string"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,13 +1,26 @@
 name: MCP Compat
 author: flaterth
-description: Validate MCPB bundles and optionally launch a trusted stdio server to check its protocol and tools.
+description: Check MCP bundles, test stdio or Streamable HTTP and flag breaking tool changes on pull requests.
 branding:
   icon: check-circle
   color: blue
 inputs:
   bundle:
     description: Path to the .mcpb archive or unpacked bundle directory
-    required: true
+    required: false
+  endpoint:
+    description: Streamable HTTP URL instead of a bundle, HTTPS or loopback only
+  arch:
+    description: Expected native launcher CPU (x64, arm64, ia32, arm, riscv64)
+  snapshot:
+    description: Write tool input contracts to a new JSON file
+  baseline:
+    description: Compare discovered tools with a previous snapshot
+  badge:
+    description: Write a status badge to a new SVG file
+  annotations:
+    description: Annotate failures and warnings in GitHub checks
+    default: 'true'
   run:
     description: Execute the trusted server on this runner
     default: 'false'

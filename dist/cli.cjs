@@ -530,7 +530,7 @@ var require_yauzl = __commonJS({
     var PassThrough = require("stream").PassThrough;
     var Writable = require("stream").Writable;
     var crc322 = typeof zlib.crc32 === "function" ? zlib.crc32 : require_crc32();
-    exports2.open = open;
+    exports2.open = open3;
     exports2.fromFd = fromFd;
     exports2.fromBuffer = fromBuffer;
     exports2.fromRandomAccessReader = fromRandomAccessReader;
@@ -547,38 +547,38 @@ var require_yauzl = __commonJS({
     exports2.LocalFileHeader = LocalFileHeader;
     exports2.RandomAccessReader = RandomAccessReader;
     function openPromise2(path, options2) {
-      return new Promise((resolve3, reject) => {
-        open(path, { ...options2, lazyEntries: true }, function(err, zipfile) {
+      return new Promise((resolve4, reject) => {
+        open3(path, { ...options2, lazyEntries: true }, function(err, zipfile) {
           if (err) return reject(err);
-          resolve3(zipfile);
+          resolve4(zipfile);
         });
       });
     }
     function fromFdPromise(fd, options2) {
-      return new Promise((resolve3, reject) => {
+      return new Promise((resolve4, reject) => {
         fromFd(fd, { ...options2, lazyEntries: true }, function(err, zipfile) {
           if (err) return reject(err);
-          resolve3(zipfile);
+          resolve4(zipfile);
         });
       });
     }
     function fromBufferPromise(buffer, options2) {
-      return new Promise((resolve3, reject) => {
+      return new Promise((resolve4, reject) => {
         fromBuffer(buffer, { ...options2, lazyEntries: true }, function(err, zipfile) {
           if (err) return reject(err);
-          resolve3(zipfile);
+          resolve4(zipfile);
         });
       });
     }
     function fromRandomAccessReaderPromise(reader, totalSize, options2) {
-      return new Promise((resolve3, reject) => {
+      return new Promise((resolve4, reject) => {
         fromRandomAccessReader(reader, totalSize, { ...options2, lazyEntries: true }, function(err, zipfile) {
           if (err) return reject(err);
-          resolve3(zipfile);
+          resolve4(zipfile);
         });
       });
     }
-    function open(path, options2, callback) {
+    function open3(path, options2, callback) {
       if (typeof options2 === "function") {
         callback = options2;
         options2 = null;
@@ -858,15 +858,15 @@ var require_yauzl = __commonJS({
         if (self.autoClose) self.close();
       }
       function onEntry(entry) {
-        let { resolve: resolve3 } = pendingResolveReject;
+        let { resolve: resolve4 } = pendingResolveReject;
         pendingResolveReject = null;
-        resolve3({ value: entry });
+        resolve4({ value: entry });
       }
       function onEnd() {
-        let { resolve: resolve3 } = pendingResolveReject;
+        let { resolve: resolve4 } = pendingResolveReject;
         pendingResolveReject = null;
         cleanup();
-        resolve3({ done: true });
+        resolve4({ done: true });
       }
       function onError(err) {
         let { reject } = pendingResolveReject;
@@ -879,9 +879,9 @@ var require_yauzl = __commonJS({
           return this;
         },
         next() {
-          const promise = new Promise((resolve3, reject) => {
+          const promise = new Promise((resolve4, reject) => {
             if (pendingResolveReject != null) throw new Error("next() called before previous Promise was resolved.");
-            pendingResolveReject = { resolve: resolve3, reject };
+            pendingResolveReject = { resolve: resolve4, reject };
           });
           self.readEntry();
           return promise;
@@ -1070,26 +1070,26 @@ var require_yauzl = __commonJS({
       });
     };
     ZipFile.prototype.openReadStreamPromise = function(entry, options2) {
-      return new Promise((resolve3, reject) => {
+      return new Promise((resolve4, reject) => {
         this.openReadStream(entry, options2, function(err, readStream) {
           if (err) return reject(err);
-          resolve3(readStream);
+          resolve4(readStream);
         });
       });
     };
     ZipFile.prototype.openReadStreamLowLevelPromise = function(fileDataStart, compressedSize, relativeStart, relativeEnd, decompress, uncompressedSize) {
-      return new Promise((resolve3, reject) => {
+      return new Promise((resolve4, reject) => {
         this.openReadStream(fileDataStart, compressedSize, relativeStart, relativeEnd, decompress, uncompressedSize, function(err, readStream) {
           if (err) return reject(err);
-          resolve3(readStream);
+          resolve4(readStream);
         });
       });
     };
     ZipFile.prototype.readLocalFileHeaderPromise = function(entry, options2) {
-      return new Promise((resolve3, reject) => {
+      return new Promise((resolve4, reject) => {
         this.readLocalFileHeader(entry, options2, function(err, localFileHeader) {
           if (err) return reject(err);
-          resolve3(localFileHeader);
+          resolve4(localFileHeader);
         });
       });
     };
@@ -1384,7 +1384,7 @@ __export(cli_exports, {
 });
 module.exports = __toCommonJS(cli_exports);
 var import_node_util = require("node:util");
-var import_promises5 = require("node:fs/promises");
+var import_promises7 = require("node:fs/promises");
 var import_node_perf_hooks = require("node:perf_hooks");
 
 // src/bundle.js
@@ -1646,104 +1646,104 @@ ZodError.create = (issues) => {
 
 // node_modules/zod/v3/locales/en.js
 var errorMap = (issue, _ctx) => {
-  let message;
+  let message2;
   switch (issue.code) {
     case ZodIssueCode.invalid_type:
       if (issue.received === ZodParsedType.undefined) {
-        message = "Required";
+        message2 = "Required";
       } else {
-        message = `Expected ${issue.expected}, received ${issue.received}`;
+        message2 = `Expected ${issue.expected}, received ${issue.received}`;
       }
       break;
     case ZodIssueCode.invalid_literal:
-      message = `Invalid literal value, expected ${JSON.stringify(issue.expected, util.jsonStringifyReplacer)}`;
+      message2 = `Invalid literal value, expected ${JSON.stringify(issue.expected, util.jsonStringifyReplacer)}`;
       break;
     case ZodIssueCode.unrecognized_keys:
-      message = `Unrecognized key(s) in object: ${util.joinValues(issue.keys, ", ")}`;
+      message2 = `Unrecognized key(s) in object: ${util.joinValues(issue.keys, ", ")}`;
       break;
     case ZodIssueCode.invalid_union:
-      message = `Invalid input`;
+      message2 = `Invalid input`;
       break;
     case ZodIssueCode.invalid_union_discriminator:
-      message = `Invalid discriminator value. Expected ${util.joinValues(issue.options)}`;
+      message2 = `Invalid discriminator value. Expected ${util.joinValues(issue.options)}`;
       break;
     case ZodIssueCode.invalid_enum_value:
-      message = `Invalid enum value. Expected ${util.joinValues(issue.options)}, received '${issue.received}'`;
+      message2 = `Invalid enum value. Expected ${util.joinValues(issue.options)}, received '${issue.received}'`;
       break;
     case ZodIssueCode.invalid_arguments:
-      message = `Invalid function arguments`;
+      message2 = `Invalid function arguments`;
       break;
     case ZodIssueCode.invalid_return_type:
-      message = `Invalid function return type`;
+      message2 = `Invalid function return type`;
       break;
     case ZodIssueCode.invalid_date:
-      message = `Invalid date`;
+      message2 = `Invalid date`;
       break;
     case ZodIssueCode.invalid_string:
       if (typeof issue.validation === "object") {
         if ("includes" in issue.validation) {
-          message = `Invalid input: must include "${issue.validation.includes}"`;
+          message2 = `Invalid input: must include "${issue.validation.includes}"`;
           if (typeof issue.validation.position === "number") {
-            message = `${message} at one or more positions greater than or equal to ${issue.validation.position}`;
+            message2 = `${message2} at one or more positions greater than or equal to ${issue.validation.position}`;
           }
         } else if ("startsWith" in issue.validation) {
-          message = `Invalid input: must start with "${issue.validation.startsWith}"`;
+          message2 = `Invalid input: must start with "${issue.validation.startsWith}"`;
         } else if ("endsWith" in issue.validation) {
-          message = `Invalid input: must end with "${issue.validation.endsWith}"`;
+          message2 = `Invalid input: must end with "${issue.validation.endsWith}"`;
         } else {
           util.assertNever(issue.validation);
         }
       } else if (issue.validation !== "regex") {
-        message = `Invalid ${issue.validation}`;
+        message2 = `Invalid ${issue.validation}`;
       } else {
-        message = "Invalid";
+        message2 = "Invalid";
       }
       break;
     case ZodIssueCode.too_small:
       if (issue.type === "array")
-        message = `Array must contain ${issue.exact ? "exactly" : issue.inclusive ? `at least` : `more than`} ${issue.minimum} element(s)`;
+        message2 = `Array must contain ${issue.exact ? "exactly" : issue.inclusive ? `at least` : `more than`} ${issue.minimum} element(s)`;
       else if (issue.type === "string")
-        message = `String must contain ${issue.exact ? "exactly" : issue.inclusive ? `at least` : `over`} ${issue.minimum} character(s)`;
+        message2 = `String must contain ${issue.exact ? "exactly" : issue.inclusive ? `at least` : `over`} ${issue.minimum} character(s)`;
       else if (issue.type === "number")
-        message = `Number must be ${issue.exact ? `exactly equal to ` : issue.inclusive ? `greater than or equal to ` : `greater than `}${issue.minimum}`;
+        message2 = `Number must be ${issue.exact ? `exactly equal to ` : issue.inclusive ? `greater than or equal to ` : `greater than `}${issue.minimum}`;
       else if (issue.type === "bigint")
-        message = `Number must be ${issue.exact ? `exactly equal to ` : issue.inclusive ? `greater than or equal to ` : `greater than `}${issue.minimum}`;
+        message2 = `Number must be ${issue.exact ? `exactly equal to ` : issue.inclusive ? `greater than or equal to ` : `greater than `}${issue.minimum}`;
       else if (issue.type === "date")
-        message = `Date must be ${issue.exact ? `exactly equal to ` : issue.inclusive ? `greater than or equal to ` : `greater than `}${new Date(Number(issue.minimum))}`;
+        message2 = `Date must be ${issue.exact ? `exactly equal to ` : issue.inclusive ? `greater than or equal to ` : `greater than `}${new Date(Number(issue.minimum))}`;
       else
-        message = "Invalid input";
+        message2 = "Invalid input";
       break;
     case ZodIssueCode.too_big:
       if (issue.type === "array")
-        message = `Array must contain ${issue.exact ? `exactly` : issue.inclusive ? `at most` : `less than`} ${issue.maximum} element(s)`;
+        message2 = `Array must contain ${issue.exact ? `exactly` : issue.inclusive ? `at most` : `less than`} ${issue.maximum} element(s)`;
       else if (issue.type === "string")
-        message = `String must contain ${issue.exact ? `exactly` : issue.inclusive ? `at most` : `under`} ${issue.maximum} character(s)`;
+        message2 = `String must contain ${issue.exact ? `exactly` : issue.inclusive ? `at most` : `under`} ${issue.maximum} character(s)`;
       else if (issue.type === "number")
-        message = `Number must be ${issue.exact ? `exactly` : issue.inclusive ? `less than or equal to` : `less than`} ${issue.maximum}`;
+        message2 = `Number must be ${issue.exact ? `exactly` : issue.inclusive ? `less than or equal to` : `less than`} ${issue.maximum}`;
       else if (issue.type === "bigint")
-        message = `BigInt must be ${issue.exact ? `exactly` : issue.inclusive ? `less than or equal to` : `less than`} ${issue.maximum}`;
+        message2 = `BigInt must be ${issue.exact ? `exactly` : issue.inclusive ? `less than or equal to` : `less than`} ${issue.maximum}`;
       else if (issue.type === "date")
-        message = `Date must be ${issue.exact ? `exactly` : issue.inclusive ? `smaller than or equal to` : `smaller than`} ${new Date(Number(issue.maximum))}`;
+        message2 = `Date must be ${issue.exact ? `exactly` : issue.inclusive ? `smaller than or equal to` : `smaller than`} ${new Date(Number(issue.maximum))}`;
       else
-        message = "Invalid input";
+        message2 = "Invalid input";
       break;
     case ZodIssueCode.custom:
-      message = `Invalid input`;
+      message2 = `Invalid input`;
       break;
     case ZodIssueCode.invalid_intersection_types:
-      message = `Intersection results could not be merged`;
+      message2 = `Intersection results could not be merged`;
       break;
     case ZodIssueCode.not_multiple_of:
-      message = `Number must be a multiple of ${issue.multipleOf}`;
+      message2 = `Number must be a multiple of ${issue.multipleOf}`;
       break;
     case ZodIssueCode.not_finite:
-      message = "Number must be finite";
+      message2 = "Number must be finite";
       break;
     default:
-      message = _ctx.defaultError;
+      message2 = _ctx.defaultError;
       util.assertNever(issue);
   }
-  return { message };
+  return { message: message2 };
 };
 var en_default = errorMap;
 
@@ -1865,8 +1865,8 @@ var isAsync = (x) => typeof Promise !== "undefined" && x instanceof Promise;
 // node_modules/zod/v3/helpers/errorUtil.js
 var errorUtil;
 (function(errorUtil2) {
-  errorUtil2.errToObj = (message) => typeof message === "string" ? { message } : message || {};
-  errorUtil2.toString = (message) => typeof message === "string" ? message : message?.message;
+  errorUtil2.errToObj = (message2) => typeof message2 === "string" ? { message: message2 } : message2 || {};
+  errorUtil2.toString = (message2) => typeof message2 === "string" ? message2 : message2?.message;
 })(errorUtil || (errorUtil = {}));
 
 // node_modules/zod/v3/types.js
@@ -1918,16 +1918,16 @@ function processCreateParams(params) {
   if (errorMap2)
     return { errorMap: errorMap2, description };
   const customMap = (iss, ctx) => {
-    const { message } = params;
+    const { message: message2 } = params;
     if (iss.code === "invalid_enum_value") {
-      return { message: message ?? ctx.defaultError };
+      return { message: message2 ?? ctx.defaultError };
     }
     if (typeof ctx.data === "undefined") {
-      return { message: message ?? required_error ?? ctx.defaultError };
+      return { message: message2 ?? required_error ?? ctx.defaultError };
     }
     if (iss.code !== "invalid_type")
       return { message: ctx.defaultError };
-    return { message: message ?? invalid_type_error ?? ctx.defaultError };
+    return { message: message2 ?? invalid_type_error ?? ctx.defaultError };
   };
   return { errorMap: customMap, description };
 }
@@ -2053,14 +2053,14 @@ var ZodType = class {
     const result2 = await (isAsync(maybeAsyncResult) ? maybeAsyncResult : Promise.resolve(maybeAsyncResult));
     return handleResult(ctx, result2);
   }
-  refine(check2, message) {
+  refine(check2, message2) {
     const getIssueProperties = (val) => {
-      if (typeof message === "string" || typeof message === "undefined") {
-        return { message };
-      } else if (typeof message === "function") {
-        return message(val);
+      if (typeof message2 === "string" || typeof message2 === "undefined") {
+        return { message: message2 };
+      } else if (typeof message2 === "function") {
+        return message2(val);
       } else {
-        return message;
+        return message2;
       }
     };
     return this._refinement((val, ctx) => {
@@ -2596,11 +2596,11 @@ var ZodString = class _ZodString extends ZodType {
     }
     return { status: status.value, value: input.data };
   }
-  _regex(regex, validation, message) {
+  _regex(regex, validation, message2) {
     return this.refinement((data) => regex.test(data), {
       validation,
       code: ZodIssueCode.invalid_string,
-      ...errorUtil.errToObj(message)
+      ...errorUtil.errToObj(message2)
     });
   }
   _addCheck(check2) {
@@ -2609,37 +2609,37 @@ var ZodString = class _ZodString extends ZodType {
       checks: [...this._def.checks, check2]
     });
   }
-  email(message) {
-    return this._addCheck({ kind: "email", ...errorUtil.errToObj(message) });
+  email(message2) {
+    return this._addCheck({ kind: "email", ...errorUtil.errToObj(message2) });
   }
-  url(message) {
-    return this._addCheck({ kind: "url", ...errorUtil.errToObj(message) });
+  url(message2) {
+    return this._addCheck({ kind: "url", ...errorUtil.errToObj(message2) });
   }
-  emoji(message) {
-    return this._addCheck({ kind: "emoji", ...errorUtil.errToObj(message) });
+  emoji(message2) {
+    return this._addCheck({ kind: "emoji", ...errorUtil.errToObj(message2) });
   }
-  uuid(message) {
-    return this._addCheck({ kind: "uuid", ...errorUtil.errToObj(message) });
+  uuid(message2) {
+    return this._addCheck({ kind: "uuid", ...errorUtil.errToObj(message2) });
   }
-  nanoid(message) {
-    return this._addCheck({ kind: "nanoid", ...errorUtil.errToObj(message) });
+  nanoid(message2) {
+    return this._addCheck({ kind: "nanoid", ...errorUtil.errToObj(message2) });
   }
-  cuid(message) {
-    return this._addCheck({ kind: "cuid", ...errorUtil.errToObj(message) });
+  cuid(message2) {
+    return this._addCheck({ kind: "cuid", ...errorUtil.errToObj(message2) });
   }
-  cuid2(message) {
-    return this._addCheck({ kind: "cuid2", ...errorUtil.errToObj(message) });
+  cuid2(message2) {
+    return this._addCheck({ kind: "cuid2", ...errorUtil.errToObj(message2) });
   }
-  ulid(message) {
-    return this._addCheck({ kind: "ulid", ...errorUtil.errToObj(message) });
+  ulid(message2) {
+    return this._addCheck({ kind: "ulid", ...errorUtil.errToObj(message2) });
   }
-  base64(message) {
-    return this._addCheck({ kind: "base64", ...errorUtil.errToObj(message) });
+  base64(message2) {
+    return this._addCheck({ kind: "base64", ...errorUtil.errToObj(message2) });
   }
-  base64url(message) {
+  base64url(message2) {
     return this._addCheck({
       kind: "base64url",
-      ...errorUtil.errToObj(message)
+      ...errorUtil.errToObj(message2)
     });
   }
   jwt(options2) {
@@ -2669,8 +2669,8 @@ var ZodString = class _ZodString extends ZodType {
       ...errorUtil.errToObj(options2?.message)
     });
   }
-  date(message) {
-    return this._addCheck({ kind: "date", message });
+  date(message2) {
+    return this._addCheck({ kind: "date", message: message2 });
   }
   time(options2) {
     if (typeof options2 === "string") {
@@ -2686,14 +2686,14 @@ var ZodString = class _ZodString extends ZodType {
       ...errorUtil.errToObj(options2?.message)
     });
   }
-  duration(message) {
-    return this._addCheck({ kind: "duration", ...errorUtil.errToObj(message) });
+  duration(message2) {
+    return this._addCheck({ kind: "duration", ...errorUtil.errToObj(message2) });
   }
-  regex(regex, message) {
+  regex(regex, message2) {
     return this._addCheck({
       kind: "regex",
       regex,
-      ...errorUtil.errToObj(message)
+      ...errorUtil.errToObj(message2)
     });
   }
   includes(value, options2) {
@@ -2704,46 +2704,46 @@ var ZodString = class _ZodString extends ZodType {
       ...errorUtil.errToObj(options2?.message)
     });
   }
-  startsWith(value, message) {
+  startsWith(value, message2) {
     return this._addCheck({
       kind: "startsWith",
       value,
-      ...errorUtil.errToObj(message)
+      ...errorUtil.errToObj(message2)
     });
   }
-  endsWith(value, message) {
+  endsWith(value, message2) {
     return this._addCheck({
       kind: "endsWith",
       value,
-      ...errorUtil.errToObj(message)
+      ...errorUtil.errToObj(message2)
     });
   }
-  min(minLength, message) {
+  min(minLength, message2) {
     return this._addCheck({
       kind: "min",
       value: minLength,
-      ...errorUtil.errToObj(message)
+      ...errorUtil.errToObj(message2)
     });
   }
-  max(maxLength, message) {
+  max(maxLength, message2) {
     return this._addCheck({
       kind: "max",
       value: maxLength,
-      ...errorUtil.errToObj(message)
+      ...errorUtil.errToObj(message2)
     });
   }
-  length(len, message) {
+  length(len, message2) {
     return this._addCheck({
       kind: "length",
       value: len,
-      ...errorUtil.errToObj(message)
+      ...errorUtil.errToObj(message2)
     });
   }
   /**
    * Equivalent to `.min(1)`
    */
-  nonempty(message) {
-    return this.min(1, errorUtil.errToObj(message));
+  nonempty(message2) {
+    return this.min(1, errorUtil.errToObj(message2));
   }
   trim() {
     return new _ZodString({
@@ -2936,19 +2936,19 @@ var ZodNumber = class _ZodNumber extends ZodType {
     }
     return { status: status.value, value: input.data };
   }
-  gte(value, message) {
-    return this.setLimit("min", value, true, errorUtil.toString(message));
+  gte(value, message2) {
+    return this.setLimit("min", value, true, errorUtil.toString(message2));
   }
-  gt(value, message) {
-    return this.setLimit("min", value, false, errorUtil.toString(message));
+  gt(value, message2) {
+    return this.setLimit("min", value, false, errorUtil.toString(message2));
   }
-  lte(value, message) {
-    return this.setLimit("max", value, true, errorUtil.toString(message));
+  lte(value, message2) {
+    return this.setLimit("max", value, true, errorUtil.toString(message2));
   }
-  lt(value, message) {
-    return this.setLimit("max", value, false, errorUtil.toString(message));
+  lt(value, message2) {
+    return this.setLimit("max", value, false, errorUtil.toString(message2));
   }
-  setLimit(kind, value, inclusive, message) {
+  setLimit(kind, value, inclusive, message2) {
     return new _ZodNumber({
       ...this._def,
       checks: [
@@ -2957,7 +2957,7 @@ var ZodNumber = class _ZodNumber extends ZodType {
           kind,
           value,
           inclusive,
-          message: errorUtil.toString(message)
+          message: errorUtil.toString(message2)
         }
       ]
     });
@@ -2968,68 +2968,68 @@ var ZodNumber = class _ZodNumber extends ZodType {
       checks: [...this._def.checks, check2]
     });
   }
-  int(message) {
+  int(message2) {
     return this._addCheck({
       kind: "int",
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  positive(message) {
+  positive(message2) {
     return this._addCheck({
       kind: "min",
       value: 0,
       inclusive: false,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  negative(message) {
+  negative(message2) {
     return this._addCheck({
       kind: "max",
       value: 0,
       inclusive: false,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  nonpositive(message) {
+  nonpositive(message2) {
     return this._addCheck({
       kind: "max",
       value: 0,
       inclusive: true,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  nonnegative(message) {
+  nonnegative(message2) {
     return this._addCheck({
       kind: "min",
       value: 0,
       inclusive: true,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  multipleOf(value, message) {
+  multipleOf(value, message2) {
     return this._addCheck({
       kind: "multipleOf",
       value,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  finite(message) {
+  finite(message2) {
     return this._addCheck({
       kind: "finite",
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  safe(message) {
+  safe(message2) {
     return this._addCheck({
       kind: "min",
       inclusive: true,
       value: Number.MIN_SAFE_INTEGER,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     })._addCheck({
       kind: "max",
       inclusive: true,
       value: Number.MAX_SAFE_INTEGER,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
   get minValue() {
@@ -3152,19 +3152,19 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
     });
     return INVALID;
   }
-  gte(value, message) {
-    return this.setLimit("min", value, true, errorUtil.toString(message));
+  gte(value, message2) {
+    return this.setLimit("min", value, true, errorUtil.toString(message2));
   }
-  gt(value, message) {
-    return this.setLimit("min", value, false, errorUtil.toString(message));
+  gt(value, message2) {
+    return this.setLimit("min", value, false, errorUtil.toString(message2));
   }
-  lte(value, message) {
-    return this.setLimit("max", value, true, errorUtil.toString(message));
+  lte(value, message2) {
+    return this.setLimit("max", value, true, errorUtil.toString(message2));
   }
-  lt(value, message) {
-    return this.setLimit("max", value, false, errorUtil.toString(message));
+  lt(value, message2) {
+    return this.setLimit("max", value, false, errorUtil.toString(message2));
   }
-  setLimit(kind, value, inclusive, message) {
+  setLimit(kind, value, inclusive, message2) {
     return new _ZodBigInt({
       ...this._def,
       checks: [
@@ -3173,7 +3173,7 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
           kind,
           value,
           inclusive,
-          message: errorUtil.toString(message)
+          message: errorUtil.toString(message2)
         }
       ]
     });
@@ -3184,43 +3184,43 @@ var ZodBigInt = class _ZodBigInt extends ZodType {
       checks: [...this._def.checks, check2]
     });
   }
-  positive(message) {
+  positive(message2) {
     return this._addCheck({
       kind: "min",
       value: BigInt(0),
       inclusive: false,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  negative(message) {
+  negative(message2) {
     return this._addCheck({
       kind: "max",
       value: BigInt(0),
       inclusive: false,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  nonpositive(message) {
+  nonpositive(message2) {
     return this._addCheck({
       kind: "max",
       value: BigInt(0),
       inclusive: true,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  nonnegative(message) {
+  nonnegative(message2) {
     return this._addCheck({
       kind: "min",
       value: BigInt(0),
       inclusive: true,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  multipleOf(value, message) {
+  multipleOf(value, message2) {
     return this._addCheck({
       kind: "multipleOf",
       value,
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
   get minValue() {
@@ -3343,18 +3343,18 @@ var ZodDate = class _ZodDate extends ZodType {
       checks: [...this._def.checks, check2]
     });
   }
-  min(minDate, message) {
+  min(minDate, message2) {
     return this._addCheck({
       kind: "min",
       value: minDate.getTime(),
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
-  max(maxDate, message) {
+  max(maxDate, message2) {
     return this._addCheck({
       kind: "max",
       value: maxDate.getTime(),
-      message: errorUtil.toString(message)
+      message: errorUtil.toString(message2)
     });
   }
   get minDate() {
@@ -3586,26 +3586,26 @@ var ZodArray = class _ZodArray extends ZodType {
   get element() {
     return this._def.type;
   }
-  min(minLength, message) {
+  min(minLength, message2) {
     return new _ZodArray({
       ...this._def,
-      minLength: { value: minLength, message: errorUtil.toString(message) }
+      minLength: { value: minLength, message: errorUtil.toString(message2) }
     });
   }
-  max(maxLength, message) {
+  max(maxLength, message2) {
     return new _ZodArray({
       ...this._def,
-      maxLength: { value: maxLength, message: errorUtil.toString(message) }
+      maxLength: { value: maxLength, message: errorUtil.toString(message2) }
     });
   }
-  length(len, message) {
+  length(len, message2) {
     return new _ZodArray({
       ...this._def,
-      exactLength: { value: len, message: errorUtil.toString(message) }
+      exactLength: { value: len, message: errorUtil.toString(message2) }
     });
   }
-  nonempty(message) {
-    return this.min(1, message);
+  nonempty(message2) {
+    return this.min(1, message2);
   }
 };
 ZodArray.create = (schema, params) => {
@@ -3654,9 +3654,9 @@ var ZodObject = class _ZodObject extends ZodType {
   _getCached() {
     if (this._cached !== null)
       return this._cached;
-    const shape = this._def.shape();
-    const keys = util.objectKeys(shape);
-    this._cached = { shape, keys };
+    const shape2 = this._def.shape();
+    const keys = util.objectKeys(shape2);
+    this._cached = { shape: shape2, keys };
     return this._cached;
   }
   _parse(input) {
@@ -3671,7 +3671,7 @@ var ZodObject = class _ZodObject extends ZodType {
       return INVALID;
     }
     const { status, ctx } = this._processInputParams(input);
-    const { shape, keys: shapeKeys } = this._getCached();
+    const { shape: shape2, keys: shapeKeys } = this._getCached();
     const extraKeys = [];
     if (!(this._def.catchall instanceof ZodNever && this._def.unknownKeys === "strip")) {
       for (const key in ctx.data) {
@@ -3682,7 +3682,7 @@ var ZodObject = class _ZodObject extends ZodType {
     }
     const pairs = [];
     for (const key of shapeKeys) {
-      const keyValidator = shape[key];
+      const keyValidator = shape2[key];
       const value = ctx.data[key];
       pairs.push({
         key: { status: "valid", value: key },
@@ -3748,17 +3748,17 @@ var ZodObject = class _ZodObject extends ZodType {
   get shape() {
     return this._def.shape();
   }
-  strict(message) {
+  strict(message2) {
     errorUtil.errToObj;
     return new _ZodObject({
       ...this._def,
       unknownKeys: "strict",
-      ...message !== void 0 ? {
+      ...message2 !== void 0 ? {
         errorMap: (issue, ctx) => {
           const defaultError = this._def.errorMap?.(issue, ctx).message ?? ctx.defaultError;
           if (issue.code === "unrecognized_keys")
             return {
-              message: errorUtil.errToObj(message).message ?? defaultError
+              message: errorUtil.errToObj(message2).message ?? defaultError
             };
           return {
             message: defaultError
@@ -3888,27 +3888,27 @@ var ZodObject = class _ZodObject extends ZodType {
     });
   }
   pick(mask) {
-    const shape = {};
+    const shape2 = {};
     for (const key of util.objectKeys(mask)) {
       if (mask[key] && this.shape[key]) {
-        shape[key] = this.shape[key];
+        shape2[key] = this.shape[key];
       }
     }
     return new _ZodObject({
       ...this._def,
-      shape: () => shape
+      shape: () => shape2
     });
   }
   omit(mask) {
-    const shape = {};
+    const shape2 = {};
     for (const key of util.objectKeys(this.shape)) {
       if (!mask[key]) {
-        shape[key] = this.shape[key];
+        shape2[key] = this.shape[key];
       }
     }
     return new _ZodObject({
       ...this._def,
-      shape: () => shape
+      shape: () => shape2
     });
   }
   /**
@@ -3955,27 +3955,27 @@ var ZodObject = class _ZodObject extends ZodType {
     return createZodEnum(util.objectKeys(this.shape));
   }
 };
-ZodObject.create = (shape, params) => {
+ZodObject.create = (shape2, params) => {
   return new ZodObject({
-    shape: () => shape,
+    shape: () => shape2,
     unknownKeys: "strip",
     catchall: ZodNever.create(),
     typeName: ZodFirstPartyTypeKind.ZodObject,
     ...processCreateParams(params)
   });
 };
-ZodObject.strictCreate = (shape, params) => {
+ZodObject.strictCreate = (shape2, params) => {
   return new ZodObject({
-    shape: () => shape,
+    shape: () => shape2,
     unknownKeys: "strict",
     catchall: ZodNever.create(),
     typeName: ZodFirstPartyTypeKind.ZodObject,
     ...processCreateParams(params)
   });
 };
-ZodObject.lazycreate = (shape, params) => {
+ZodObject.lazycreate = (shape2, params) => {
   return new ZodObject({
-    shape,
+    shape: shape2,
     unknownKeys: "strip",
     catchall: ZodNever.create(),
     typeName: ZodFirstPartyTypeKind.ZodObject,
@@ -4514,23 +4514,23 @@ var ZodSet = class _ZodSet extends ZodType {
       return finalizeSet(elements);
     }
   }
-  min(minSize, message) {
+  min(minSize, message2) {
     return new _ZodSet({
       ...this._def,
-      minSize: { value: minSize, message: errorUtil.toString(message) }
+      minSize: { value: minSize, message: errorUtil.toString(message2) }
     });
   }
-  max(maxSize, message) {
+  max(maxSize, message2) {
     return new _ZodSet({
       ...this._def,
-      maxSize: { value: maxSize, message: errorUtil.toString(message) }
+      maxSize: { value: maxSize, message: errorUtil.toString(message2) }
     });
   }
-  size(size, message) {
-    return this.min(size, message).max(size, message);
+  size(size, message2) {
+    return this.min(size, message2).max(size, message2);
   }
-  nonempty(message) {
-    return this.min(1, message);
+  nonempty(message2) {
+    return this.min(1, message2);
   }
 };
 ZodSet.create = (valueType, params) => {
@@ -5659,8 +5659,8 @@ var maxManifest = 1024 * 1024;
 var targets = ["linux", "darwin", "win32"];
 var Problem = class extends Error {
 };
-var requireThat = (ok, message) => {
-  if (!ok) throw new Problem(message);
+var requireThat = (ok, message2) => {
+  if (!ok) throw new Problem(message2);
 };
 function portablePath(name) {
   return name.length <= 4096 && name.split("/").every((part) => part && part !== "." && part !== ".." && !/[\x00-\x1f\\:]/.test(part) && !/[. ]$/.test(part) && !/^(?:aux|con|prn|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part));
@@ -5810,15 +5810,216 @@ function checkFiles(bundle) {
 
 // src/protocol.js
 var import_node_child_process = require("node:child_process");
-var import_promises3 = require("node:fs/promises");
+var import_promises4 = require("node:fs/promises");
 var import_node_os2 = require("node:os");
 var import_node_path2 = require("node:path");
 
+// src/http.js
+function endpoint(raw) {
+  let url;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Problem("Provide a valid HTTP endpoint URL.");
+  }
+  if (url.username || url.password || url.hash || url.search)
+    throw new Problem("Use a plain endpoint URL without credentials, query or fragment.");
+  if (url.protocol !== "https:" && !(url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)))
+    throw new Problem("Use HTTPS for remote MCP servers. HTTP is only allowed on loopback.");
+  return url;
+}
+function decode(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    throw new Problem("Invalid JSON from MCP endpoint. Check the /mcp route.");
+  }
+}
+async function message(response, id) {
+  const type = response.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
+  const stream = type === "text/event-stream";
+  if (type !== "application/json" && !stream) throw new Problem("Expected application/json or text/event-stream.");
+  const decoder = new TextDecoder();
+  let data = "", size = 0;
+  for await (const chunk of response.body) {
+    size += chunk.byteLength;
+    if (size > 4194304) throw new Problem("HTTP response exceeds 4 MiB.");
+    data += decoder.decode(chunk, { stream: true });
+    if (!stream) continue;
+    const frames = data.split(/\r?\n\r?\n/);
+    data = frames.pop();
+    for (const frame of frames) {
+      const event = frame.split(/\r?\n/).filter((s) => s.startsWith("data:")).map((s) => s.slice(5).trimStart()).join("\n");
+      if (!event) continue;
+      const value = decode(event);
+      if (value?.id === id && !value.method) return value;
+    }
+  }
+  if (stream) throw new Problem("Event stream ended without the matching RPC response.");
+  return decode(data + decoder.decode());
+}
+function httpTransport(url, mode) {
+  let sequence = 0, session, version;
+  function headers(method, revision) {
+    const h = { "Content-Type": "application/json", Accept: "application/json, text/event-stream" };
+    if (method) h["Mcp-Method"] = method;
+    if (revision) h["MCP-Protocol-Version"] = revision;
+    if (session) h["Mcp-Session-Id"] = session;
+    return h;
+  }
+  async function post(method, params, ms, notification = false) {
+    if (ms <= 0) throw new Problem(`Timed out before ${method}. Increase --timeout.`);
+    const id = notification ? void 0 : ++sequence;
+    const discovering = method === "server/discover";
+    const fallback = discovering && mode === "auto";
+    const revision = discovering ? params._meta["io.modelcontextprotocol/protocolVersion"] : version;
+    const signal = AbortSignal.timeout(ms);
+    let response;
+    try {
+      response = await fetch(url, {
+        method: "POST",
+        headers: headers(method, revision),
+        redirect: "manual",
+        signal,
+        body: JSON.stringify({ jsonrpc: "2.0", id, method, params })
+      });
+      if (fallback && [400, 404, 405, 406, 415, 422].includes(response.status)) return null;
+      if (!response.ok) throw new Problem(`HTTP ${response.status} on ${method}. Check the endpoint and its access requirements.`);
+      if (notification) {
+        if (response.status !== 202) throw new Problem("Expected HTTP 202 for notifications/initialized.");
+        return;
+      }
+      const reply = await message(response, id);
+      if (reply?.jsonrpc !== "2.0" || reply.id !== id || Object.hasOwn(reply, "error") === Object.hasOwn(reply, "result") || reply.error !== void 0 && !Number.isInteger(reply.error?.code))
+        throw new Problem("Malformed HTTP JSON-RPC response or mismatched request ID.");
+      if (method === "initialize" && reply.result) {
+        session = response.headers.get("mcp-session-id");
+        version = reply.result.protocolVersion;
+      }
+      if (discovering && reply.result) version = revision;
+      return reply;
+    } catch (error) {
+      if (error instanceof Problem) throw error;
+      if (signal.aborted && fallback) return null;
+      throw new Problem(signal.aborted ? `Timed out waiting for ${method}. Increase --timeout.` : "Could not reach the MCP endpoint. Check its address and TLS configuration.");
+    } finally {
+      await response?.body?.cancel().catch(() => {
+      });
+    }
+  }
+  return {
+    request: post,
+    send: ({ method }, ms) => post(method, void 0, ms, true),
+    async close() {
+      if (!session) return;
+      try {
+        const response = await fetch(url, {
+          method: "DELETE",
+          redirect: "manual",
+          headers: headers(null, version),
+          signal: AbortSignal.timeout(750)
+        });
+        await response.body?.cancel();
+      } catch {
+      }
+    }
+  };
+}
+
+// src/contracts.js
+var import_node_crypto = require("node:crypto");
+var import_promises3 = require("node:fs/promises");
+var limit = 8 * 1024 * 1024;
+var record = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+var own = (v, key) => Object.hasOwn(v, key);
+var unique = (items) => [...new Set(items)].sort();
+function shape(schema, depth = 0) {
+  if (!record(schema) || depth > 32) return { opaque: true };
+  const node = {};
+  if (schema.type) node.types = unique([].concat(schema.type).filter((t) => typeof t === "string"));
+  if (Array.isArray(schema.required)) node.required = unique(schema.required.filter((t) => typeof t === "string"));
+  if (record(schema.properties)) node.properties = Object.fromEntries(
+    Object.keys(schema.properties).sort().map((k) => [k, shape(schema.properties[k], depth + 1)])
+  );
+  if (schema.items) node.items = shape(schema.items, depth + 1);
+  if (schema.additionalProperties === false) node.closed = true;
+  const choices = own(schema, "const") ? [schema.const] : schema.enum;
+  if (Array.isArray(choices)) node.choices = unique(choices.map((v) => (0, import_node_crypto.createHash)("sha256").update(JSON.stringify(v)).digest("hex")));
+  for (const key of ["minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems"]) {
+    if (Number.isFinite(schema[key])) node[key] = schema[key];
+  }
+  if (["$ref", "oneOf", "allOf", "anyOf", "not", "pattern", "if"].some((k) => own(schema, k))) node.opaque = true;
+  return node;
+}
+function snapshot(contracts, protocol) {
+  const tools = [...contracts].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+  const text = JSON.stringify({ format: "mcp-compat/1", protocol, tools: Object.fromEntries(tools) }, null, 2) + "\n";
+  if (Buffer.byteLength(text) > limit) throw new Problem("Tool snapshot exceeds 8 MiB.");
+  return text;
+}
+function valid(s, depth = 0) {
+  if (!record(s) || depth > 32) return false;
+  for (const key of ["types", "required", "choices"]) {
+    if (own(s, key) && (!Array.isArray(s[key]) || s[key].some((i) => typeof i !== "string"))) return false;
+  }
+  return (!own(s, "items") || valid(s.items, depth + 1)) && (!own(s, "properties") || record(s.properties) && Object.values(s.properties).every((v) => valid(v, depth + 1)));
+}
+async function readBaseline(file) {
+  try {
+    const handle = await (0, import_promises3.open)(file, "r");
+    try {
+      const stat = await handle.stat();
+      if (!stat.isFile() || stat.size > limit) throw new Error();
+      const data = JSON.parse(await handle.readFile("utf8"));
+      if (data?.format !== "mcp-compat/1" || !record(data.tools) || Object.values(data.tools).some((t) => !valid(t) || !t.types?.includes("object"))) throw new Error();
+      return data;
+    } finally {
+      await handle.close();
+    }
+  } catch {
+    throw new Problem("Invalid baseline. Supply an MCP Compat snapshot of at most 8 MiB.");
+  }
+}
+async function compareBaseline(file, contracts, protocol) {
+  const { tools: before, protocol: previous } = await readBaseline(file);
+  const changes = [];
+  let partial = false;
+  const mismatch = previous && protocol && previous !== protocol;
+  const fail = (message2) => changes.push({ status: "fail", message: message2 });
+  function walk(old, now, path) {
+    if (old.opaque || now.opaque) partial = true;
+    const allows = (type) => now.types.includes(type) || type === "integer" && now.types.includes("number");
+    if (now.types && (!old.types || old.types.some((t) => !allows(t))))
+      fail(`${path} narrowed its accepted types from ${old.types?.join("|") || "any"} to ${now.types.join("|")}.`);
+    if (now.choices && (!old.choices || old.choices.some((v) => !now.choices.includes(v)))) fail(`${path} restricts allowed values.`);
+    for (const key of now.required ?? []) {
+      if (!old.required?.includes(key)) fail(`${path}.${key} is now required.`);
+    }
+    if (now.closed && !old.closed) fail(`${path} now rejects additional properties.`);
+    for (const key of ["minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems"]) {
+      if (own(now, key) && (!own(old, key) || (key.startsWith("min") ? now[key] > old[key] : now[key] < old[key])))
+        fail(`${path} tightened ${key}.`);
+    }
+    for (const [key, value] of Object.entries(old.properties ?? {})) {
+      if (!own(now.properties ?? {}, key)) fail(`${path}.${key} was removed from the input schema.`);
+      else walk(value, now.properties[key], path + "." + key);
+    }
+    if (now.items) walk(old.items ?? {}, now.items, path + "[]");
+  }
+  for (const [name, old] of Object.entries(before)) {
+    if (!contracts.has(name)) fail(`Tool "${name}" was removed.`);
+    else walk(old, contracts.get(name), name);
+  }
+  if (partial) changes.push({ status: "warn", message: "Complex constraints detected. Review references, patterns and composition manually." });
+  if (mismatch) changes.unshift({ status: "warn", message: "The negotiated protocol changed. Pin the same --protocol for both runs before attributing a difference to a release." });
+  return changes;
+}
+
 // package.json
 var package_default = {
-  name: "mcp-compat",
-  version: "0.2.0",
-  description: "Check MCP bundles and smoke-test trusted stdio servers on Windows, macOS and Linux.",
+  name: "mcp-bundle-checker",
+  version: "0.3.0",
+  description: "Check MCP bundles, test stdio and Streamable HTTP servers, and detect breaking changes in tool inputs.",
   type: "module",
   bin: { "mcp-compat": "dist/cli.cjs" },
   files: ["dist/cli.cjs", "THIRD_PARTY.md", "examples/hello", "docs/guide.md", "docs/mark.svg", "LICENSE"],
@@ -5828,7 +6029,7 @@ var package_default = {
     test: "node --test test/*.test.js",
     prepack: "node scripts/build.js"
   },
-  keywords: ["mcp", "mcpb", "cli", "compatibility", "stdio", "github-actions"],
+  keywords: ["mcp", "mcpb", "cli", "compatibility", "stdio", "streamable-http", "github-actions"],
   license: "MIT",
   repository: { type: "git", url: "git+https://github.com/flaterth/mcp-compat.git" },
   bugs: "https://github.com/flaterth/mcp-compat/issues",
@@ -5849,18 +6050,18 @@ var _meta = {
   "io.modelcontextprotocol/clientInfo": clientInfo,
   "io.modelcontextprotocol/clientCapabilities": {}
 };
-var record = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+var record2 = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 async function resolveLaunch(bundle, file) {
   const { root, manifest } = bundle;
   const config = launchConfig(manifest.server, process.platform);
   let input = {};
   if (file) {
     try {
-      input = JSON.parse(await (0, import_promises3.readFile)(file, "utf8"));
+      input = JSON.parse(await (0, import_promises4.readFile)(file, "utf8"));
     } catch {
       throw new Problem("Could not read --config as JSON.");
     }
-    if (!record(input)) throw new Problem("--config must contain a JSON object.");
+    if (!record2(input)) throw new Problem("--config must contain a JSON object.");
   }
   const vars = /* @__PURE__ */ new Map([["__dirname", root], ["/", import_node_path2.sep], ["pathSeparator", import_node_path2.sep], ["HOME", (0, import_node_os2.homedir)()]]);
   for (const [key, option] of Object.entries(manifest.user_config ?? {})) {
@@ -5911,7 +6112,7 @@ function connect(child) {
     failure ??= problem;
     pending?.finish(failure);
   };
-  const send = (message) => child.stdin.write(JSON.stringify({ jsonrpc: "2.0", ...message }) + "\n");
+  const send = (message2) => child.stdin.write(JSON.stringify({ jsonrpc: "2.0", ...message2 }) + "\n");
   child.stderr.resume();
   child.on("error", (error) => fail(new Problem(error.code === "ENOENT" ? "Launch command not found. Install the runtime or fix the platform override." : "Server could not start. Check its executable permissions and platform.")));
   child.on("exit", (code) => fail(new Problem(`Server exited before completing checks (exit ${code ?? "signal"}). Run your launcher locally for details.`)));
@@ -5933,7 +6134,7 @@ function connect(child) {
       } catch {
         return fail(new Problem("Non-JSON output on stdout. Send server logs to stderr."));
       }
-      if (!record(msg) || msg.jsonrpc !== "2.0") return fail(new Problem("Expected a JSON-RPC 2.0 message."));
+      if (!record2(msg) || msg.jsonrpc !== "2.0") return fail(new Problem("Expected a JSON-RPC 2.0 message."));
       if (typeof msg.method === "string") {
         if (msg.id != null) send(msg.method === "ping" ? { id: msg.id, result: {} } : { id: msg.id, error: { code: -32601, message: "Method not supported" } });
       } else if (pending && msg.id === pending.id) {
@@ -5946,7 +6147,7 @@ function connect(child) {
     if (failure) child.stdout.pause();
   });
   function request(method, params, ms) {
-    return new Promise((resolve3, reject) => {
+    return new Promise((resolve4, reject) => {
       if (failure) return reject(failure);
       if (ms <= 0) return reject(new Problem(`Timed out before ${method}. Increase --timeout.`));
       const id = ++seq;
@@ -5958,7 +6159,7 @@ function connect(child) {
         clearTimeout(timer);
         pending = void 0;
         if (error) reject(error);
-        else resolve3(value);
+        else resolve4(value);
       } };
       send({ id, method, params });
     });
@@ -5967,13 +6168,13 @@ function connect(child) {
 }
 function result(reply, method) {
   if (reply.error) throw new Problem(`${method} failed (JSON-RPC ${reply.error.code}).`);
-  if (!record(reply.result)) throw new Problem(`Invalid ${method} response.`);
+  if (!record2(reply.result)) throw new Problem(`Invalid ${method} response.`);
   return reply.result;
 }
 async function negotiate(rpc, remaining, mode) {
   if (mode !== "legacy") {
-    const limit = mode === "modern" ? remaining() : Math.min(2500, Math.ceil(remaining() / 2));
-    const reply2 = await rpc.request("server/discover", { _meta }, limit);
+    const limit2 = mode === "modern" ? remaining() : Math.min(2500, Math.ceil(remaining() / 2));
+    const reply2 = await rpc.request("server/discover", { _meta }, limit2);
     if (reply2 && !reply2.error) {
       const data2 = result(reply2, "server/discover");
       if (!Array.isArray(data2.supportedVersions) || !data2.supportedVersions.includes(modern)) {
@@ -5990,11 +6191,12 @@ async function negotiate(rpc, remaining, mode) {
   const data = result(reply, "initialize");
   if (!legacy.includes(data.protocolVersion)) throw new Problem("Unsupported initialize protocol version.");
   if (!data.serverInfo?.name || !data.serverInfo?.version) throw new Problem("initialize is missing serverInfo name or version.");
-  rpc.send({ method: "notifications/initialized" });
+  await rpc.send({ method: "notifications/initialized" }, remaining());
   return { version: data.protocolVersion, capabilities: data.capabilities };
 }
-async function listTools(rpc, version, remaining) {
+async function listTools(rpc, version, remaining, contracts) {
   const names = /* @__PURE__ */ new Set(), cursors = /* @__PURE__ */ new Set();
+  let contractBytes = 0;
   let cursor;
   for (let page = 0; page < 100; page++) {
     const params = version === modern ? { _meta } : {};
@@ -6007,6 +6209,12 @@ async function listTools(rpc, version, remaining) {
       }
       if (names.has(tool.name)) throw new Problem("Duplicate tool name in tools/list.");
       names.add(tool.name);
+      if (contracts) {
+        const fields = shape(tool.inputSchema);
+        contractBytes += Buffer.byteLength(tool.name) + Buffer.byteLength(JSON.stringify(fields));
+        if (contractBytes > 8 * 1024 * 1024) throw new Problem("Tool contracts exceed 8 MiB.");
+        contracts.set(tool.name, fields);
+      }
       if (names.size > 1e4) throw new Problem("Tool list exceeds 10,000 entries.");
     }
     cursor = data.nextCursor;
@@ -6018,15 +6226,15 @@ async function listTools(rpc, version, remaining) {
 }
 async function stop(child) {
   if (child.pid && child.exitCode === null && child.signalCode === null) {
-    await new Promise((resolve3) => {
+    await new Promise((resolve4) => {
       const kill = setTimeout(() => {
         if (child.exitCode === null && child.signalCode === null) child.kill("SIGKILL");
       }, 300);
-      const limit = setTimeout(resolve3, 1e3);
+      const limit2 = setTimeout(resolve4, 1e3);
       child.once("close", () => {
         clearTimeout(kill);
-        clearTimeout(limit);
-        resolve3();
+        clearTimeout(limit2);
+        resolve4();
       });
       child.stdin.end();
     });
@@ -6035,34 +6243,39 @@ async function stop(child) {
   child.stdout.destroy();
   child.stderr.destroy();
 }
-async function probe(bundle, options2, report, onHandshake) {
-  const { command, args, env } = await resolveLaunch(bundle, options2.config);
+async function probe(bundle, options2, report, onHandshake, contracts) {
   const deadline = Date.now() + options2.timeout;
-  const child = (0, import_node_child_process.spawn)(command, args, { cwd: bundle.root, env, shell: false, windowsHide: true });
+  let child, rpc;
   try {
-    const rpc = connect(child);
+    if (options2.url) rpc = httpTransport(options2.url, options2.protocol);
+    else {
+      const { command, args, env } = await resolveLaunch(bundle, options2.config);
+      child = (0, import_node_child_process.spawn)(command, args, { cwd: bundle.root, env, shell: false, windowsHide: true });
+      rpc = connect(child);
+    }
     const remaining = () => deadline - Date.now();
     const { version, capabilities } = await negotiate(rpc, remaining, options2.protocol);
-    if (!record(capabilities)) throw new Problem("Handshake is missing server capabilities.");
+    if (!record2(capabilities)) throw new Problem("Handshake is missing server capabilities.");
     report.protocol = version;
     onHandshake(version);
     report.tools = null;
     if (Object.hasOwn(capabilities, "tools")) {
-      if (!record(capabilities.tools)) throw new Problem("Invalid tools capability.");
-      report.tools = await listTools(rpc, version, remaining);
+      if (!record2(capabilities.tools)) throw new Problem("Invalid tools capability.");
+      report.tools = await listTools(rpc, version, remaining, contracts);
     }
-    const required = /* @__PURE__ */ new Set([...(bundle.manifest.tools ?? []).map((t) => t.name), ...options2.require]);
+    const required = /* @__PURE__ */ new Set([...(bundle?.manifest.tools ?? []).map((t) => t.name), ...options2.require]);
     for (const name of required) {
       if (!report.tools?.includes(name)) throw new Problem(`Missing required tool: ${name}`);
     }
   } finally {
-    await stop(child);
+    if (child) await stop(child);
+    else await rpc?.close();
   }
 }
 
 // src/terminal.js
 var import_node_path3 = require("node:path");
-var import_promises4 = require("node:readline/promises");
+var import_promises5 = require("node:readline/promises");
 var plain = (text) => String(text).replace(/[\x00-\x1f\x7f-\x9f\u2028-\u202e\u2066-\u2069]/g, " ").slice(0, 500);
 function presentation(path) {
   return { name: plain((0, import_node_path3.basename)((0, import_node_path3.resolve)(path))), started: (/* @__PURE__ */ new Date()).toISOString(), events: /* @__PURE__ */ new Map() };
@@ -6072,7 +6285,7 @@ function detail(check2, report) {
     const n = report.tools.length;
     return `${n} tool${n === 1 ? "" : "s"} discovered`;
   }
-  return check2.message;
+  return check2.message + (check2.fix ? " Fix: " + check2.fix : "");
 }
 function terminal(view, { color = false, live = false } = {}) {
   const paint = (code, s) => color ? `\x1B[${code}m${s}\x1B[0m` : s;
@@ -6085,13 +6298,13 @@ function terminal(view, { color = false, live = false } = {}) {
   function row(c, report) {
     const event = view.events.get(c);
     const stamp = live ? time(event.at) : "";
-    let message = detail(c, report);
+    let message2 = detail(c, report);
     if (event.permission) {
       const { path, actual, suggested } = event.permission;
       const target = c.message.split(" ")[0].padEnd(6);
-      message = `${target}  ${plain(path)}  ${actual} -> ${suggested}  missing owner execute bit`;
+      message2 = `${target}  ${plain(path)}  ${actual} -> ${suggested}  missing owner execute bit. ${c.fix}`;
     }
-    return stamp + paint(tone[c.status], c.status.toUpperCase().padEnd(5)) + "  " + c.stage.padEnd(9) + message;
+    return stamp + paint(tone[c.status], c.status.toUpperCase().padEnd(5)) + "  " + c.stage.padEnd(9) + message2;
   }
   function footer(report) {
     const verdict = report.ok ? "PASS" : "FAIL";
@@ -6114,7 +6327,7 @@ function terminal(view, { color = false, live = false } = {}) {
 }
 async function inspectResult(view, report) {
   if (!process.stdin.isTTY || !process.stdout.isTTY || process.env.CI) return;
-  const rl = (0, import_promises4.createInterface)({ input: process.stdin, output: process.stdout });
+  const rl = (0, import_promises5.createInterface)({ input: process.stdin, output: process.stdout });
   try {
     for await (const line of promptLines(rl)) {
       if (line === "" || line === "q") break;
@@ -6252,11 +6465,142 @@ ${modes.join("\n")}${tools}
 `;
 }
 
+// src/binary.js
+var import_promises6 = require("node:fs/promises");
+var import_node_path4 = require("node:path");
+var cpu = { 7: "ia32", 12: "arm", 16777223: "x64", 16777228: "arm64" };
+var elf = { 3: "ia32", 40: "arm", 62: "x64", 183: "arm64", 243: "riscv64" };
+var pe = { 332: "ia32", 452: "arm", 34404: "x64", 43620: "arm64" };
+var architectures = ["x64", "arm64", "ia32", "arm", "riscv64"];
+function identify(buf) {
+  if (buf.length < 20) return;
+  const magic = buf.readUInt32BE();
+  if (magic === 2135247942 && [1, 2].includes(buf[5])) {
+    const id = buf[5] === 1 ? buf.readUInt16LE(18) : buf.readUInt16BE(18);
+    return { format: "ELF", os: "linux", arch: [elf[id] || "unknown"] };
+  }
+  if (buf.readUInt16LE() === 23117 && buf.length >= 64) {
+    const offset = buf.readUInt32LE(60);
+    if (offset + 6 <= buf.length && buf.readUInt32LE(offset) === 17744) {
+      return { format: "PE", os: "win32", arch: [pe[buf.readUInt16LE(offset + 4)] || "unknown"] };
+    }
+  }
+  if ([4277009102, 4277009103, 3472551422, 3489328638].includes(magic)) {
+    const id = magic >= 4277009102 ? buf.readUInt32BE(4) : buf.readUInt32LE(4);
+    return { format: "Mach-O", os: "darwin", arch: [cpu[id] || "unknown"] };
+  }
+  if ([3405691582, 3405691583, 3199925962, 3216703178].includes(magic)) {
+    const read = magic >= 3405691582 ? (i) => buf.readUInt32BE(i) : (i) => buf.readUInt32LE(i);
+    const stride = [3405691583, 3216703178].includes(magic) ? 32 : 20;
+    const count2 = read(4);
+    if (!count2 || count2 > 64 || 8 + stride * count2 > buf.length) return;
+    const arch = Array.from({ length: count2 }, (_, i) => cpu[read(8 + i * stride)] || "unknown");
+    if (arch.some((a) => a !== "unknown")) return { format: "Mach-O", os: "darwin", arch: [...new Set(arch)] };
+  }
+}
+async function readHeader(path) {
+  const handle = await (0, import_promises6.open)(path, "r");
+  try {
+    const buffer = Buffer.alloc(65536);
+    const { bytesRead } = await handle.read(buffer);
+    return identify(buffer.subarray(0, bytesRead));
+  } finally {
+    await handle.close();
+  }
+}
+async function inspectLaunchers(bundle, platforms, options2) {
+  const headers = /* @__PURE__ */ new Map();
+  const findings = [];
+  for (const platform of platforms) {
+    const command = launchConfig(bundle.manifest.server, platform).command;
+    const path = command.replace(/^\$\{__dirname\}[\\/]/, "").replaceAll("\\", "/").replace(/^\.\//, "");
+    if (!bundle.entries.has(path)) continue;
+    if (!headers.has(path)) headers.set(path, await readHeader((0, import_node_path4.join)(bundle.root, path)));
+    const binary = headers.get(path);
+    if (!binary) {
+      if (bundle.manifest.server.type === "binary" && options2.arch)
+        findings.push({ status: "warn", message: `Cannot verify architecture of "${path}". Check its build target.` });
+      continue;
+    }
+    const target = options2.arch ?? (options2.run && platform === process.platform ? process.arch : null);
+    const info = `${platform} launcher "${path}" is ${binary.format} ${binary.arch.join("/")}`;
+    let status = "pass", message2 = info;
+    if (platform !== binary.os) {
+      status = options2.run && platform !== process.platform ? "warn" : "fail";
+      message2 += ` for ${binary.os}. The declared OS does not match.`;
+    } else if (target && !binary.arch.includes(target)) {
+      status = binary.arch.includes("unknown") ? "warn" : "fail";
+      message2 += `. Expected native ${target}.`;
+    }
+    findings.push({ status, message: message2, binary: { path, platform, ...binary } });
+  }
+  return findings;
+}
+
+// src/diagnostics.js
+var import_node_path5 = require("node:path");
+function repair(stage, message2) {
+  if (/execute bit/.test(message2)) return "Set owner execute permission on the launcher before packing. Verify the mode in the final ZIP.";
+  if (/missing file/.test(message2)) return "Match the manifest path and letter case to a file in the packed archive. Check ignore rules.";
+  if (stage === "binary") return "Build for the indicated OS and CPU. Use platform_overrides for different launchers or limit compatibility.platforms.";
+  if (/Invalid baseline/.test(message2)) return "Generate a new snapshot from the last known working release.";
+  if (stage === "contract") {
+    if (/now required/.test(message2)) return "Keep the new field optional and default it on the server, or version the tool.";
+    if (/removed/.test(message2)) return "Keep the previous name as an alias until clients migrate.";
+    return "Keep accepting inputs from the earlier release or publish a versioned tool.";
+  }
+  if (/missing required tool/i.test(message2)) return "Compare tools/list with manifest.tools and the required tools in CI.";
+  if (/Invalid manifest/.test(message2)) return "Validate the listed fields against the declared manifest version, then repack.";
+  if (/HTTP 40[13]/.test(message2)) return "Use an authorized endpoint. This probe does not send credentials.";
+  if (stage === "runtime") return "Check the runtime and endpoint first. Try --protocol legacy to isolate a negotiation error.";
+  if (stage === "tools") return "Inspect tools/list for unique names and object input schemas on every page.";
+  return "Check the bundle root and manifest, then rebuild the archive and rerun the check.";
+}
+var clean = (s) => plain(s).replaceAll("##[", "# [").replaceAll("%", "%25");
+var property = (s) => clean(s).replaceAll(",", "%2C").replaceAll(":", "%3A");
+function annotations(options2, report) {
+  let file = "";
+  if (!options2.url) {
+    const root = process.env.GITHUB_WORKSPACE || process.cwd();
+    const path = (0, import_node_path5.relative)(root, (0, import_node_path5.resolve)(options2.path)).split(import_node_path5.sep).join("/");
+    if (path && !path.startsWith("..") && !path.includes(":") && path.length < 480) {
+      file = ",file=" + property(path.endsWith(".mcpb") ? path : path + "/manifest.json");
+    } else if (!path) file = ",file=manifest.json";
+  }
+  return report.checks.filter((c) => ["fail", "warn"].includes(c.status)).sort((a, b) => Number(a.status === "warn") - Number(b.status === "warn")).slice(0, 10).map((c) => {
+    const level = c.status === "fail" ? "error" : "warning";
+    const source = ["files", "bundle", "binary"].includes(c.stage) ? file : "";
+    return `::${level} title=MCP Compat \xB7 ${c.stage}${source}::${clean(c.message)}${c.fix ? " " + clean(c.fix) : ""}`;
+  });
+}
+function badge(report) {
+  const os = { win32: "Windows", darwin: "macOS", linux: "Linux" }[report.platform] ?? "host";
+  const label = report.mode === "http" ? "MCP HTTP" : report.mode === "static" ? "MCP package" : `MCP ${os} ${report.arch}`;
+  const warning = report.checks.some((c) => c.status === "warn");
+  const state = !report.ok ? "failed" : warning ? "review" : "passed";
+  const color = !report.ok ? "#bb3344" : warning ? "#935900" : "#11764c";
+  const left = label.length * 7 + 16, width = left + 60;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="22" role="img" aria-label="${label} ${state}">
+  <title>${label} ${state}</title>
+  <clipPath id="r"><rect width="${width}" height="22" rx="4"/></clipPath>
+  <g clip-path="url(#r)"><rect width="${left}" height="22" fill="#324154"/><rect x="${left}" width="60" height="22" fill="${color}"/></g>
+  <g fill="white" text-anchor="middle" font-family="Verdana,Arial,sans-serif" font-size="11">
+    <text x="${left / 2}" y="15">${label}</text><text x="${left + 30}" y="15">${state}</text>
+  </g>
+</svg>
+`;
+}
+
 // src/cli.js
-var usage = `MCP Compat ${package_default.version}  |  Test an MCP bundle on this machine
+var usage = `MCP Compat ${package_default.version}  |  Check a bundle or MCP endpoint
 
   mcp-compat check <file.mcpb | directory> [options]
+  mcp-compat http <https://host/mcp> [options]
 
+  --arch CPU            Check native launchers against x64, arm64, ia32, arm or riscv64
+  --snapshot FILE.json  Save tool input contracts from a successful discovery
+  --baseline FILE.json  Compare discovery with an earlier snapshot
+  --badge FILE.svg      Write a status badge for this check
   --run                 Launch a trusted stdio server (off by default)
   --require-tool NAME   Require a discovered tool, repeatable (needs --run)
   --config FILE         JSON object of test user_config values (needs --run)
@@ -6272,6 +6616,10 @@ var usage = `MCP Compat ${package_default.version}  |  Test an MCP bundle on thi
   --run executes the bundle with your OS permissions. It is not a sandbox.`;
 function optionsFor(args) {
   const { values, positionals } = (0, import_node_util.parseArgs)({ args, allowPositionals: true, options: {
+    arch: { type: "string" },
+    snapshot: { type: "string" },
+    baseline: { type: "string" },
+    badge: { type: "string" },
     run: { type: "boolean" },
     json: { type: "boolean" },
     interactive: { type: "boolean" },
@@ -6281,9 +6629,16 @@ function optionsFor(args) {
     protocol: { type: "string" },
     timeout: { type: "string" }
   } });
-  if (positionals.length !== 2 || positionals[0] !== "check" || !positionals[1]) {
-    throw new Problem("Use mcp-compat check <bundle.mcpb | directory>.");
+  const http = positionals[0] === "http";
+  if (positionals.length !== 2 || !http && positionals[0] !== "check" || !positionals[1]) {
+    throw new Problem("Use mcp-compat check <bundle.mcpb | directory> or mcp-compat http <URL>.");
   }
+  if (http && (values.arch || values.config || values.run)) throw new Problem("Use --arch, --config and --run only with local bundles.");
+  if (values.arch !== void 0 && !architectures.includes(values.arch)) throw new Problem("Invalid --arch. Use " + architectures.join(", ") + ".");
+  if (values.run && values.arch && values.arch !== process.arch) throw new Problem("Use a static check for a different CPU architecture.");
+  if (values.badge !== void 0 && !/\.svg$/i.test(values.badge)) throw new Problem("Use --badge with a new .svg file.");
+  if (values.snapshot !== void 0 && !/\.json$/i.test(values.snapshot)) throw new Problem("Use --snapshot with a new .json file.");
+  if (values.baseline === "") throw new Problem("Provide a snapshot for --baseline.");
   const timeout = Number(values.timeout ?? 1e4);
   if (values.interactive && values.json) throw new Problem("Choose --interactive or --json.");
   if (values.report !== void 0 && !/\.html?$/i.test(values.report)) {
@@ -6294,12 +6649,17 @@ function optionsFor(args) {
   }
   const protocol = values.protocol ?? "auto";
   if (!["auto", "modern", "legacy"].includes(protocol)) throw new Problem("Protocol must be auto, modern or legacy.");
-  if (!values.run && (values.config || values["require-tool"] || protocol !== "auto")) {
-    throw new Problem("Config, tool requirements and protocol selection require --run.");
+  if (!http && !values.run && (values.config || values["require-tool"] || protocol !== "auto" || values.baseline || values.snapshot)) {
+    throw new Problem("Config, tool checks and protocol selection require --run on local bundles.");
   }
   return {
-    path: positionals[1],
-    run: Boolean(values.run),
+    path: http ? "HTTP endpoint" : positionals[1],
+    url: http ? endpoint(positionals[1]) : null,
+    arch: values.arch,
+    snapshot: values.snapshot,
+    baseline: values.baseline,
+    badge: values.badge,
+    run: http || Boolean(values.run),
     protocol,
     timeout,
     require: values["require-tool"] ?? [],
@@ -6317,44 +6677,61 @@ async function check(options2, view, live) {
     platform: process.platform,
     arch: process.arch,
     version: package_default.version,
-    mode: options2.run ? "run" : "static",
+    mode: options2.url ? "http" : options2.run ? "run" : "static",
     protocol: null,
     tools: null,
     checks: []
   };
+  const contracts = options2.snapshot || options2.baseline ? /* @__PURE__ */ new Map() : null;
   let stage = "bundle", bundle;
   live?.start(report);
-  const add = (status, message, permission) => {
-    const c = { stage, status, message: plain(message) };
+  const add = (status, message2, permission) => {
+    const c = { stage, status, message: plain(message2) };
+    if (status === "fail") c.fix = repair(stage, c.message);
     report.checks.push(c);
     view.events.set(c, { at: (/* @__PURE__ */ new Date()).toISOString(), permission });
     live?.step(c, report);
   };
-  try {
-    bundle = await openBundle(options2.path);
-    add("pass", `MCPB ${bundle.version} \xB7 ${bundle.entries.size} files \xB7 ${bundle.manifest.server.type}`);
-    stage = "files";
-    const { errors, warnings, platforms, permissions } = checkFiles(bundle);
-    for (const message of warnings) add("warn", message);
-    if (errors.length) {
-      for (const message of errors.slice(0, 20)) add("fail", message, permissions.get(message));
-      return report;
+  async function inspect() {
+    if (!options2.url) {
+      bundle = await openBundle(options2.path);
+      add("pass", `MCPB ${bundle.version} \xB7 ${bundle.entries.size} files \xB7 ${bundle.manifest.server.type}`);
+      stage = "files";
+      const { errors, warnings, platforms, permissions } = checkFiles(bundle);
+      for (const message2 of warnings) add("warn", message2);
+      stage = "binary";
+      const binaries = await inspectLaunchers(bundle, platforms, options2);
+      for (const { status, message: message2 } of binaries) add(status, message2);
+      stage = "files";
+      for (const message2 of errors.slice(0, 20)) add("fail", message2, permissions.get(message2));
+      if (report.checks.some((c) => c.status === "fail")) return;
+      add("pass", "Launch paths checked for " + platforms.join(", "));
+      if (options2.run && !platforms.includes(process.platform)) throw new Problem("The manifest does not support this operating system.");
     }
-    add("pass", "Launch paths checked for " + platforms.join(", "));
     if (!options2.run) {
       stage = "runtime";
       add("skip", "Static only. Use --run for a trusted bundle.");
     } else {
       stage = "runtime";
-      if (!platforms.includes(process.platform)) throw new Problem("The manifest does not support this operating system.");
       await probe(bundle, options2, report, (version) => {
         add("pass", `Negotiated MCP ${version} on ${process.platform}/${process.arch}`);
         stage = "tools";
-      });
+      }, contracts);
       if (report.tools === null) add("skip", "Server does not advertise tools.");
       else add("pass", `${report.tools.length} discovered${report.tools.length ? " \xB7 " + report.tools.join(", ") : ""}`);
+      if (options2.baseline) {
+        stage = "contract";
+        const changes = await compareBaseline(options2.baseline, contracts, report.protocol);
+        for (const c of changes.slice(0, 50)) add(c.status, c.message);
+        if (changes.length > 50) add("warn", "Showing the first 50 changes.");
+        if (changes.some((c) => c.status === "fail")) return;
+        add("pass", "No breaking changes found in the checked input fields.");
+      }
     }
     report.ok = true;
+  }
+  try {
+    await inspect();
   } catch (error) {
     add("fail", explain(error));
   } finally {
@@ -6367,15 +6744,32 @@ async function check(options2, view, live) {
     }
     report.durationMs = Math.round(import_node_perf_hooks.performance.now() - start);
   }
+  if (report.ok && options2.snapshot) {
+    try {
+      await (0, import_promises7.writeFile)(options2.snapshot, snapshot(contracts, report.protocol), { flag: "wx", mode: 384 });
+    } catch {
+      throw new Problem("Could not write snapshot. Use a new file in an existing directory and keep it under 8 MiB.");
+    }
+  }
+  if (options2.badge) {
+    try {
+      await (0, import_promises7.writeFile)(options2.badge, badge(report), { flag: "wx", mode: 420 });
+    } catch {
+      throw new Problem("Could not write badge. Use a new file in an existing directory.");
+    }
+  }
   return report;
 }
 async function runAction() {
   const input = (key) => process.env["INPUT_" + key.toUpperCase()]?.trim();
   try {
-    const args = ["check", input("bundle") ?? ""];
+    if (Boolean(input("bundle")) === Boolean(input("endpoint"))) throw new Problem("Set exactly one of bundle or endpoint.");
+    const args = input("endpoint") ? ["http", input("endpoint")] : ["check", input("bundle")];
     if (!["true", "false"].includes(input("run") ?? "false")) throw new Problem("run must be true or false.");
     if (input("run") === "true") args.push("--run");
-    for (const key of ["timeout", "protocol", "config"]) if (input(key)) args.push("--" + key + "=" + input(key));
+    for (const key of ["timeout", "protocol", "config", "badge", "baseline", "snapshot", "arch"]) {
+      if (input(key)) args.push("--" + key + "=" + input(key));
+    }
     for (const tool of (input("require-tools") ?? "").split(/[,\n]/)) {
       if (tool.trim()) args.push("--require-tool=" + tool.trim());
     }
@@ -6383,8 +6777,11 @@ async function runAction() {
     const view = presentation(options2.path);
     const report = await check(options2, view);
     console.log(terminal(view).format(report).replaceAll("##[", "# ["));
+    if (input("annotations") !== "false") {
+      for (const line of annotations(options2, report)) console.log(line);
+    }
     const result2 = report.ok ? "pass" : "fail";
-    if (process.env.GITHUB_OUTPUT) await (0, import_promises5.appendFile)(
+    if (process.env.GITHUB_OUTPUT) await (0, import_promises7.appendFile)(
       process.env.GITHUB_OUTPUT,
       `result=${result2}
 protocol=${report.protocol ?? ""}
@@ -6392,7 +6789,7 @@ tool-count=${report.tools?.length ?? ""}
 `
     );
     if (process.env.GITHUB_STEP_SUMMARY) {
-      await (0, import_promises5.appendFile)(process.env.GITHUB_STEP_SUMMARY, actionSummary(view, report));
+      await (0, import_promises7.appendFile)(process.env.GITHUB_STEP_SUMMARY, actionSummary(view, report));
     }
     process.exitCode = report.ok ? 0 : 1;
   } catch (error) {
@@ -6407,23 +6804,31 @@ async function main(args) {
   try {
     options2 = optionsFor(args);
   } catch (error) {
-    const message = error instanceof Problem ? explain(error) : "Invalid option. See --help.";
-    if (args.includes("--json")) console.log(JSON.stringify({ ok: false, error: message }));
-    else console.error("MCP Compat: " + message);
+    const message2 = error instanceof Problem ? explain(error) : "Invalid option. See --help.";
+    if (args.includes("--json")) console.log(JSON.stringify({ ok: false, error: message2 }));
+    else console.error("MCP Compat: " + message2);
     process.exitCode = 2;
     return;
   }
   const view = presentation(options2.path);
   const color = process.stdout.isTTY && process.env.TERM !== "dumb" && !("NO_COLOR" in process.env);
   const display = terminal(view, { color, live: options2.interactive });
-  const report = await check(options2, view, options2.interactive ? display : void 0);
+  let report;
+  try {
+    report = await check(options2, view, options2.interactive ? display : void 0);
+  } catch (error) {
+    if (options2.json) console.log(JSON.stringify({ ok: false, error: explain(error) }));
+    else console.error(explain(error));
+    process.exitCode = 2;
+    return;
+  }
   if (options2.report) {
     try {
-      await (0, import_promises5.writeFile)(options2.report, htmlReport(view, report), { flag: "wx", mode: 384 });
+      await (0, import_promises7.writeFile)(options2.report, htmlReport(view, report), { flag: "wx", mode: 384 });
     } catch (error) {
-      const message = error.code === "EEXIST" ? "Report already exists. Choose a new filename." : "Could not write report. Check the directory and permissions.";
-      if (options2.json) console.log(JSON.stringify({ ok: false, error: message, report }));
-      else console.error("MCP Compat: " + message);
+      const message2 = error.code === "EEXIST" ? "Report already exists. Choose a new filename." : "Could not write report. Check the directory and permissions.";
+      if (options2.json) console.log(JSON.stringify({ ok: false, error: message2, report }));
+      else console.error("MCP Compat: " + message2);
       process.exitCode = 2;
       return;
     }

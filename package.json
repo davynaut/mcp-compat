@@ -1,7 +1,7 @@
 {
-  "name": "mcp-compat",
-  "version": "0.2.0",
-  "description": "Check MCP bundles and smoke-test trusted stdio servers on Windows, macOS and Linux.",
+  "name": "mcp-bundle-checker",
+  "version": "0.3.0",
+  "description": "Check MCP bundles, test stdio and Streamable HTTP servers, and detect breaking changes in tool inputs.",
   "type": "module",
   "bin": { "mcp-compat": "dist/cli.cjs" },
   "files": ["dist/cli.cjs", "THIRD_PARTY.md", "examples/hello", "docs/guide.md", "docs/mark.svg", "LICENSE"],
@@ -11,7 +11,7 @@
     "test": "node --test test/*.test.js",
     "prepack": "node scripts/build.js"
   },
-  "keywords": ["mcp", "mcpb", "cli", "compatibility", "stdio", "github-actions"],
+  "keywords": ["mcp", "mcpb", "cli", "compatibility", "stdio", "streamable-http", "github-actions"],
   "license": "MIT",
   "repository": { "type": "git", "url": "git+https://github.com/flaterth/mcp-compat.git" },
   "bugs": "https://github.com/flaterth/mcp-compat/issues",

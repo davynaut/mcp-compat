@@ -1,6 +1,6 @@
 # <img src="docs/mark.svg" width="28" alt=""> MCP Compat
 
-Check MCP server bundles (`.mcpb`) for missing files, filename case mismatches and Unix permission errors on Windows, macOS and Linux.
+Catch packaging errors and breaking tool changes before releasing an MCP server. Check `.mcpb` bundles or probe a Streamable HTTP endpoint.
 
 ## Quick start
 
@@ -18,11 +18,9 @@ The default check reads files without starting the server. Add `--run` **only fo
 Add this step after checkout.
 
 ~~~yaml
-- uses: flaterth/mcp-compat@v0.2.0
+- uses: flaterth/mcp-compat@v0.3.0
   with:
     bundle: server.mcpb
 ~~~
 
-MCP Compat caught a missing execute bit in [two Azure MCP bundles](docs/field-tests/azure-linux/) that failed to start on Ubuntu. [Watch the 38-second demo](https://github.com/flaterth/mcp-compat/raw/refs/heads/main/docs/field-tests/azure-linux/azure-linux.mp4).
-
-[Guide](docs/guide.md) · [Field tests](docs/field-tests/2026-12-25/#original-windows-survey) · [Contributing](CONTRIBUTING.md) · [MIT license](LICENSE)
+[Guide](docs/guide.md) · [Compatibility dashboard](docs/compatibility/) · [Azure demo](https://github.com/flaterth/mcp-compat/raw/refs/heads/main/docs/field-tests/azure-linux/azure-linux.mp4) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)

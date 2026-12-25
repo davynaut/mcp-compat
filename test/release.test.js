@@ -1,0 +1,209 @@
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
+import { identify } from '../src/binary.js';
+import { compareBaseline, snapshot, shape } from '../src/contracts.js';
+
+const root = mkdtempSync(join(tmpdir(), 'compat-03-'));
+after(() => rmSync(root, { recursive: true, force: true, maxRetries: 3 }));
+const file = name => join(root, name);
+const read = path => readFileSync(path, 'utf8');
+async function invoke(args, expected = 0, env = {}) {
+  let result;
+  try {
+    result = await promisify(execFile)(process.execPath, args, {
+      timeout: 15000, windowsHide: true, env: { ...process.env, ...env }
+    });
+  } catch (e) { result = e; }
+  assert.equal(result.code ?? 0, expected, result.stdout + result.stderr);
+  assert.equal(result.stderr, '');
+  return result.stdout;
+}
+const cli = async (args, code) => JSON.parse(await invoke(['dist/cli.cjs', ...args, '--json'], code));
+
+test('new required field fails even though tool discovery still succeeds', async () => {
+  const baseline = file('base.json');
+  const check = ['check', 'examples/hello', '--run'];
+  await cli([...check, '--snapshot', baseline]);
+  await cli([...check, '--baseline', baseline]);
+  await cli([...check, '--snapshot', baseline], 2);
+  const bundle = mkdtempSync(file('changed'));
+  writeFileSync(join(bundle, 'manifest.json'), read('examples/hello/manifest.json'));
+  writeFileSync(join(bundle, 'server.cjs'), read('examples/hello/server.cjs').replace('properties: {}',
+    "properties: { name: { type: 'string' } }, required: ['name']"));
+  const next = file('next.json');
+  const data = await cli(['check', bundle, '--run', '--baseline', baseline, '--snapshot', next], 1);
+  assert.deepEqual(data.tools, ['hello']);
+  assert.match(data.checks.at(-1).message, /hello.name is now required/);
+  assert.match(data.checks.at(-1).fix, /optional/);
+  assert.equal(existsSync(next), false);
+});
+
+test('contracts handle removed tools, nested inputs, type narrowing, enums and optional additions', async () => {
+  const path = file('contracts.json');
+  const tool = props => shape({ type: 'object', properties: props });
+  const original = new Map([['a', tool({ x: { type: ['string', 'integer'], default: 'secret',
+    enum: ['private-value', 5] }, rows: { type: 'array', items: { type: 'object', properties: { old: {} } } } })],
+    ['b', tool({})], ['__proto__', tool({})]]);
+  const text = snapshot(original);
+  assert.doesNotMatch(text, /secret|private-value/);
+  writeFileSync(path, text);
+  assert.deepEqual(await compareBaseline(path, original), []);
+  const after = new Map([['a', tool({ x: { type: 'integer', enum: [5] },
+    rows: { type: 'array', items: { type: 'object' } }, optional: { type: 'string' } })], ['__proto__', tool({})]]);
+  const messages = (await compareBaseline(path, after)).map(c => c.message).join('\n');
+  assert.match(messages, /narrowed/);
+  assert.match(messages, /allowed values/);
+  assert.match(messages, /rows\[\].old/);
+  assert.match(messages, /Tool "b"/);
+  assert.doesNotMatch(messages, /optional|__proto__/);
+});
+
+test('malformed, missing and static baselines do not silently pass', async () => {
+  const path = file('bad.json');
+  writeFileSync(path, '{"format":"mcp-compat/1","tools":{"test":[]}}');
+  await assert.rejects(compareBaseline(path, new Map()), /Invalid baseline/);
+  await cli(['check', 'examples/hello', '--baseline', path], 2);
+  await cli(['check', 'examples/hello', '--run', '--baseline', file('missing')], 1);
+});
+
+function elf() {
+  const data = Buffer.alloc(64);
+  data.writeUInt32BE(0x7f454c46);
+  data[4] = 2;
+  data[5] = 1;
+  data.writeUInt16LE(62, 18);
+  return data;
+}
+
+test('binary inspection recognizes native and universal launchers without executing them', () => {
+  assert.equal(identify(elf()).os, 'linux');
+  const data = Buffer.alloc(128);
+  data.writeUInt16LE(0x5a4d);
+  data.writeUInt32LE(64, 60);
+  data.writeUInt32LE(0x4550, 64);
+  data.writeUInt16LE(0xaa64, 68);
+  assert.deepEqual(identify(data), { format: 'PE', os: 'win32', arch: ['arm64'] });
+  data.writeUInt32LE(0xffffffff, 60);
+  assert.equal(identify(data), undefined);
+  data.writeUInt32LE(0xfeedfacf);
+  data.writeUInt32LE(0x100000c, 4);
+  assert.deepEqual(identify(data).arch, ['arm64']);
+  data.writeUInt32BE(0xcafebabe);
+  data.writeUInt32BE(2, 4);
+  data.writeUInt32BE(0x1000007, 8);
+  data.writeUInt32BE(0x100000c, 28);
+  assert.deepEqual(identify(data).arch, ['x64', 'arm64']);
+  assert.equal(identify(Buffer.from('#!/bin/sh\n')), undefined);
+});
+
+test('wrong CPU and wrong OS produce diagnostics and a failing badge', async () => {
+  const path = mkdtempSync(file('native'));
+  const manifest = JSON.parse(read('examples/hello/manifest.json'));
+  manifest.server = { type: 'binary', entry_point: 'start', mcp_config: { command: '${__dirname}/start' } };
+  manifest.compatibility = { platforms: ['linux', 'darwin'] };
+  writeFileSync(join(path, 'manifest.json'), JSON.stringify(manifest));
+  writeFileSync(join(path, 'start'), elf(), { mode: 0o755 });
+  const out = file('native.svg');
+  const report = await cli(['check', path, '--arch', 'arm64', '--badge', out], 1);
+  const failures = report.checks.filter(c => c.stage === 'binary' && c.status === 'fail');
+  assert.equal(failures.length, 2);
+  assert.match(failures[0].message, /Expected native arm64/);
+  assert.match(failures[1].message, /OS does not match/);
+  assert.match(failures[1].fix, /platform_overrides/);
+  assert.match(read(out), /MCP package failed/);
+  await cli(['check', path, '--arch', 'typo'], 2);
+});
+
+test('Action emits escaped file annotations, supports opt-out and protects existing badge files', async () => {
+  const path = mkdtempSync(file('a,b%'));
+  const manifest = JSON.parse(read('examples/hello/manifest.json'));
+  manifest.server.entry_point = 'file%0A::error::spoof';
+  writeFileSync(join(path, 'manifest.json'), JSON.stringify(manifest));
+  const env = { INPUT_BUNDLE: path, INPUT_RUN: 'false', GITHUB_WORKSPACE: root, GITHUB_STEP_SUMMARY: '', GITHUB_OUTPUT: '' };
+  const out = await invoke(['action.cjs'], 1, env);
+  assert.match(out, /^::error title=MCP Compat · files,file=a%2Cb%25.*manifest.json::.*%250A/m);
+  assert.doesNotMatch(await invoke(['action.cjs'], 1, { ...env, INPUT_ANNOTATIONS: 'false' }), /^::error/m);
+  const badge = file('good.svg');
+  await cli(['check', 'examples/hello', '--run', '--badge', badge]);
+  const original = read(badge);
+  assert.match(original, process.platform === 'win32' ? /review/ : /passed/);
+  await cli(['check', 'examples/hello', '--badge', badge], 2);
+  assert.equal(read(badge), original);
+});
+
+async function local(t, handler) {
+  const server = createServer(async (req, res) => {
+    let text = '';
+    for await (const part of req) text += part;
+    handler(req, res, text && JSON.parse(text));
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  return 'http://127.0.0.1:' + server.address().port + '/mcp';
+}
+
+test('Streamable HTTP handles fragmented SSE, notifications and paginated discovery', async t => {
+  const steps = [];
+  const url = await local(t, (req, res, msg) => {
+    steps.push(msg.method);
+    assert.match(req.headers.accept, /text\/event-stream/);
+    assert.equal(req.headers['mcp-method'], msg.method);
+    assert.equal(req.headers['mcp-protocol-version'], '2026-07-28');
+    const result = msg.method === 'server/discover' ? { supportedVersions: ['2026-07-28'], capabilities: { tools: {} } }
+      : { tools: [{ name: msg.params.cursor ?? 'first', inputSchema: { type: 'object' } }],
+        nextCursor: msg.params.cursor ? undefined : 'second' };
+    res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8' });
+    res.write(': heartbeat\r\n\r\ndata: {"jsonrpc":"2.0","method":"notifications/progress"}\r\n\r\nda');
+    res.write('ta: ' + JSON.stringify({ jsonrpc: '2.0', id: msg.id, result }) + '\r\n\r\n');
+  });
+  const result = await cli(['http', url, '--require-tool', 'second', '--snapshot', file('http.json')]);
+  assert.deepEqual(result.tools, ['first', 'second']);
+  assert.deepEqual(steps, ['server/discover', 'tools/list', 'tools/list']);
+});
+
+test('HTTP initialize fallback propagates session and protocol and closes the session', async t => {
+  const calls = [];
+  const url = await local(t, (req, res, msg) => {
+    calls.push(msg.method || req.method);
+    if (msg.method === 'server/discover') return res.writeHead(400).end();
+    if (msg.method === 'initialize') res.setHeader('Mcp-Session-Id', 'test-session');
+    else {
+      assert.equal(req.headers['mcp-session-id'], 'test-session');
+      assert.equal(req.headers['mcp-protocol-version'], '2025-11-25');
+    }
+    if (req.method === 'DELETE') return res.writeHead(204).end();
+    if (!msg.id) return res.writeHead(202).end();
+    const result = msg.method === 'initialize' ? { serverInfo: { name: 'demo', version: '1' },
+      capabilities: { tools: {} }, protocolVersion: '2025-11-25' } : { tools: [] };
+    res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ jsonrpc: '2.0', id: msg.id, result }));
+  });
+  const out = await invoke(['action.cjs'], 0, { INPUT_ENDPOINT: url, INPUT_BUNDLE: '', GITHUB_STEP_SUMMARY: '', GITHUB_OUTPUT: '' });
+  assert.doesNotMatch(out, /test-session|127.0.0.1/);
+  assert.deepEqual(calls, ['server/discover', 'initialize', 'notifications/initialized', 'tools/list', 'DELETE']);
+});
+
+test('HTTP rejects redirects, invalid IDs, leaked URL values and stalled responses', async t => {
+  for (const url of ['http://example.com/mcp', 'https://user:secret@example.com', 'https://example.com/mcp?token=secret']) {
+    const error = await cli(['http', url], 2);
+    assert.doesNotMatch(error.error, /secret/);
+  }
+  const url = await local(t, (req, res) => {
+    if (req.url.endsWith('redirect')) return res.writeHead(302, { location: '/secret' }).end();
+    if (req.url.endsWith('wrong')) return res.writeHead(200, { 'Content-Type': 'application/json' }).end('{"jsonrpc":"2.0","id":999,"result":{}}');
+    if (req.url.endsWith('slow')) return;
+    res.writeHead(401).end('private');
+  });
+  for (const [path, matches] of [['redirect', /302/], ['wrong', /mismatched/], ['slow', /Timed out/], ['secret', /401/]]) {
+    const result = await cli(['http', url + '/' + path, '--protocol', 'modern', '--timeout', '500'], 1);
+    assert.match(result.checks.at(-1).message, matches);
+    assert.doesNotMatch(JSON.stringify(result), /secret|private/);
+  }
+});

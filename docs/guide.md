@@ -1,6 +1,6 @@
 # MCP Compat guide
 
-[CLI](#try-the-cli) · [GitHub Action](#github-action) · [Options](#checks-and-options) · [Limits](#limits) · [Development](#development)
+[CLI](#try-the-cli) · [Compare releases](#compare-releases) · [HTTP](#streamable-http) · [GitHub Action](#github-action) · [Options](#checks-and-options) · [Limits](#limits) · [Development](#development)
 
 ## Try the CLI
 
@@ -13,7 +13,7 @@ mcp-compat check ./server.mcpb
 
 For a one-time check, run `npx mcp-bundle-checker check ./server.mcpb`.
 
-For an offline install, download [mcp-compat-0.2.0.tgz](https://github.com/flaterth/mcp-compat/releases/download/v0.2.0/mcp-compat-0.2.0.tgz) from GitHub Releases and run `npm install -g ./mcp-compat-0.2.0.tgz` from the download folder.
+For an offline install, download [mcp-bundle-checker-0.3.0.tgz](https://github.com/flaterth/mcp-compat/releases/download/v0.3.0/mcp-bundle-checker-0.3.0.tgz) from GitHub Releases and run `npm install -g ./mcp-bundle-checker-0.3.0.tgz` from the download folder.
 
 For a working offline example, clone the repository and run the committed CLI. No dependency installation is needed.
 
@@ -39,6 +39,28 @@ The HTML report includes the host, check times, duration and expandable details.
 
 Durations cover the check and cleanup. The interactive prompt and report writing happen afterwards. Check timestamps use UTC on the machine running the CLI.
 
+## Compare releases
+
+Use the same host, protocol and test configuration for both versions. Save a known working tool list, then compare a candidate against it.
+
+~~~sh
+mcp-compat check previous.mcpb --run --snapshot tools.json
+mcp-compat check candidate.mcpb --run --baseline tools.json --report changes.html
+~~~
+
+Removed tools or fields, new required inputs, narrower types, restricted choices, tighter numeric or length bounds and newly closed objects can break clients. The comparison checks nested properties and array items. Optional additions pass. A removal is flagged even if the server still accepts arbitrary fields. Complex schema composition, references and patterns need manual review. This is a comparison of advertised inputs. No tool is invoked.
+
+Only successful checks write a new snapshot. Snapshots include tool and property names, the negotiated protocol, selected constraints and hashes of enum values. Review them before sharing. Input defaults, descriptions and examples are omitted. A protocol change produces a warning because servers can expose different tools to different clients.
+
+## Streamable HTTP
+
+~~~sh
+mcp-compat http http://127.0.0.1:3001/mcp --snapshot endpoint.json
+mcp-compat http https://example.org/mcp --baseline endpoint.json
+~~~
+
+Replace the example URLs with endpoints you control or have permission to test. The HTTP command sends discovery requests immediately. It supports JSON and server-sent responses to POST, legacy session IDs and best-effort session cleanup. The client accepts HTTPS or plain HTTP on loopback, rejects credentials and query strings, and does not follow redirects. There is no authentication flow or older standalone SSE transport. The OS in the report is the client host.
+
 ## GitHub Action
 
 This workflow checks a trusted archive committed at `dist/server.mcpb`. Change the path and tool name to match your project. For generated bundles, upload your release candidate once and download that artifact in each job, as shown in [our workflow](../.github/workflows/compatibility.yml).
@@ -61,22 +83,35 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: flaterth/mcp-compat@v0.2.0
+      - uses: flaterth/mcp-compat@v0.3.0
         id: compat
         with:
           bundle: dist/server.mcpb
           run: 'true'
           require-tools: search
+          badge: compatibility.svg
           timeout: '10000'
 ~~~
 
 Each job writes a table of checks with UTC timestamps and expandable diagnostics and exposes `result` (`pass` or `fail`), `protocol` and `tool-count`. Skipped values are empty. Runtime results describe only that runner. A three-OS matrix supplies three independent results.
+
+### Pull requests and badges
+
+For pull requests, keep checks static for untrusted changes. Use `pull_request` with `contents: read`, checkout and the bundle step from the [README](../README.md). Warnings and failures appear as up to ten escaped GitHub annotations. GitHub shows file annotations inline when the relevant file is in the diff. Set `annotations: 'false'` to suppress them. The Action posts no comments and requires no write token.
+
+Use `--badge status.svg` or the `badge` input to write a standalone SVG. It labels a static package check, an HTTP probe or the OS and CPU of a local run. A warning displays **review**, a failure **failed** and a clean check **passed**. The file reflects one run. Publish it with your release evidence and link it with `![MCP check](status.svg)`. Use separate filenames for each platform and replace stale copies when you retest. Our [workflow](../.github/workflows/compatibility.yml) saves a separate artifact per runner.
 
 ## Checks and options
 
 | CLI | Action input | Behavior |
 | --- | --- | --- |
 | `check PATH` | `bundle` | Read a packed MCPB archive or a staged folder containing `manifest.json`. |
+| `http URL` | `endpoint` | Probe a Streamable HTTP endpoint. Choose either a bundle or an endpoint. |
+| `--arch CPU` | `arch` | Match a native binary against x64, arm64, ia32, arm or riscv64. |
+| `--snapshot FILE.json` | `snapshot` | Save tool inputs after successful discovery. |
+| `--baseline FILE.json` | `baseline` | Compare inputs with an existing snapshot. |
+| `--badge FILE.svg` | `badge` | Save a badge for this check. Output files must be new. |
+| — | `annotations` | Emit GitHub errors and warnings by default. |
 | `--run` | `run` | Start the server on the current OS. Off by default. |
 | `--require-tool NAME` | `require-tools` | Expect additional tools. Repeat the flag or use commas or newlines in the Action. |
 | `--protocol MODE` | `protocol` | `auto`, `modern` or `legacy`. |
@@ -95,6 +130,12 @@ Exit codes are `0` for success, `1` for failed checks and `2` for invalid argume
 - **Negotiation.** Auto mode tries [modern discovery](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning) first. If the server rejects discovery with a legacy error or stays silent, try [legacy initialization](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle). Force a protocol mode to test one path explicitly.
 - **Discovery.** Read paginated `tools/list` responses. Check names, basic input schema shape, duplicates, manifest tool names and any extra requirements. Servers without a tools capability skip discovery unless a tool is required.
 
+### Native launchers
+
+Run `mcp-compat check server.mcpb --arch arm64` to check a release built for another CPU. The checker reads the first 64 KiB of bundled launchers and recognizes ELF, Windows PE and thin or universal Mach-O headers. Static checks compare these against declared platforms and the requested architecture. During `--run` the native CPU defaults to the runner's architecture. A different platform's binary mismatch becomes a warning so the local launcher can still be tested.
+
+Scripts, emulation, system commands, managed runtimes, shared libraries and OS versions need separate testing. A matching header alone cannot prove a binary will run.
+
 ### Reading a failure
 
 A Windows packer can lose the Unix executable bit on a launcher. This [reported portability problem](https://github.com/modelcontextprotocol/mcpb/issues/235) inspired a regression test.
@@ -111,7 +152,7 @@ To reproduce this case, follow the development steps below. The [example packer]
 
 ## Limits
 
-This release checks local stdio bundles. It does not emulate a particular desktop client, install dependencies, verify signatures, test HTTP transports or exercise individual tools. Runtime tests use a limited inherited environment and manifest variables. Server stderr is discarded. File paths, failed field names and tool names can appear in reports, so use synthetic test values.
+The checker does not emulate a desktop client, install dependencies, verify signatures or exercise individual tools. Local runtime tests use a limited inherited environment and manifest variables. Server stderr is discarded. File paths, failed field names and tool names can appear in reports, so use synthetic test values.
 
 Static checks unpack archives into a temporary directory and reject links, nonportable paths, duplicate names and malformed archives. Limits are 30,000 entries, 512 MiB expanded, a 1 MiB manifest and 100 tool pages. Point the CLI at a staged bundle directory.
 
