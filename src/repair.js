@@ -1,5 +1,5 @@
 import { constants } from 'node:fs';
-import { cp, lstat, mkdir, open, realpath, rm } from 'node:fs/promises';
+import { cp, lstat, mkdir, open, readdir, realpath, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { checkFiles, openBundle, Problem } from './bundle.js';
@@ -70,7 +70,9 @@ export async function fixLauncher(bundle, files, binaries, input) {
     if (bundle.archive) {
       await mkdir(root, { mode: 0o700 });
       created = true;
-      await cp(bundle.root, root, { recursive: true, force: false, errorOnExist: true });
+      for (const name of await readdir(bundle.root)) {
+        await cp(join(bundle.root, name), join(root, name), { recursive: true, force: false, errorOnExist: true });
+      }
       // Extraction uses owner-only access. Restore the original safe launcher mode first.
       const h = await open(join(root, candidate.path), constants.O_RDONLY | constants.O_NOFOLLOW);
       try { await h.chmod(bits); } finally { await h.close(); }
@@ -84,7 +86,8 @@ export async function fixLauncher(bundle, files, binaries, input) {
   } catch (err) {
     if (created) await rm(root, { recursive: true, force: true });
     if (err instanceof Problem) throw err;
+    const code = /^[A-Z_]{1,40}$/.test(err.code ?? '') ? ' (' + err.code + ')' : '';
     throw new Problem(err.code === 'EEXIST' ? 'The .fixed directory already exists. Check it directly or choose a new input path.' :
-      'Repair failed. Check permissions and available disk space.');
+      'Repair failed' + code + '. Check permissions and available disk space.');
   }
 }

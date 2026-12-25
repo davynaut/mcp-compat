@@ -1,0 +1,135 @@
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { readFileSync, writeFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+
+const root = mkdtempSync(join(tmpdir(), 'tool tests '));
+after(() => rmSync(root, { recursive: true, force: true, maxRetries: 3 }));
+const read = path => readFileSync(path, 'utf8');
+const hello = read('examples/hello/server.cjs');
+const greeting = { name: 'Hello "you" <&>', tool: 'hello', arguments: {}, expect: { text: 'Hello!' } };
+function fixture(server = hello) {
+  const folder = mkdtempSync(join(root, 'bundle-'));
+  writeFileSync(join(folder, 'manifest.json'), read('examples/hello/manifest.json'));
+  writeFileSync(join(folder, 'server.cjs'), server.replace('if (current || initialized) {',
+    "if (method === 'tools/call') require('node:fs').appendFileSync('calls', 'x'); if (current || initialized) {"));
+  return folder;
+}
+function run(folder, tests, flags = [], status = 0) {
+  const args = ['dist/cli.cjs', 'check', folder, '--run', '--json', ...flags];
+  if (tests) {
+    const path = join(folder, 'suite.json');
+    writeFileSync(path, JSON.stringify({ version: 1, tests }));
+    args.push('--tool-tests', path);
+  }
+  const result = spawnSync(process.execPath, args, { encoding: 'utf8', timeout: 20000, windowsHide: true });
+  assert.ifError(result.error);
+  assert.equal(result.status, status, result.stdout + result.stderr);
+  assert.equal(result.stderr, '');
+  return JSON.parse(result.stdout);
+}
+
+test('discovery and dry runs make zero calls, full coverage executes exactly the specified cases', () => {
+  const folder = fixture();
+  assert.equal(run(folder).toolTests, undefined);
+  const dry = run(folder, [greeting], ['--dry-run']).toolTests;
+  assert.equal(dry.skipped, 1);
+  assert.equal(dry.called, 0);
+  assert.equal(existsSync(join(folder, 'calls')), false);
+  const suite = run(folder, [greeting, { ...greeting, name: 'Second' }], ['--protocol', 'legacy', '--require-all-tools']).toolTests;
+  assert.equal(suite.passed, 2);
+  assert.equal(suite.covered, 1);
+  assert.equal(read(join(folder, 'calls')), 'xx');
+});
+
+test('invalid arguments or missing tools anywhere in the plan block every call', () => {
+  const folder = fixture(hello.replace('properties: {}', 'properties: {}, additionalProperties: false'));
+  const bad = { ...greeting, name: 'Invalid', arguments: { private: 'test-private-input' } };
+  const report = run(folder, [greeting, bad], [], 1);
+  assert.equal(report.toolTests.skipped, 1);
+  assert.match(report.toolTests.cases[1].reason, /input schema/);
+  assert.doesNotMatch(JSON.stringify(report), /test-private-input/);
+  run(folder, [greeting, { ...greeting, name: 'Missing', tool: 'missing' }], [], 1);
+  run(folder, [greeting, greeting], [], 2);
+  run(folder, [{ ...greeting, expect: {} }], [], 2);
+  run(folder, [{ ...greeting, allowSideEffect: true }], [], 2);
+  run(folder, [greeting], ['--fix', '--dry-run'], 2);
+  assert.equal(existsSync(join(folder, 'calls')), false);
+});
+
+test('missing coverage blocks calls and shows up in JUnit', () => {
+  const folder = fixture(hello.replace('tools: [tool]', "tools: [tool, {...tool, name: 'other'}]"));
+  const xml = join(folder, 'check.xml');
+  const result = run(folder, [greeting], ['--require-all-tools', '--junit', xml], 1);
+  assert.equal(result.toolTests.called, 0);
+  assert.match(read(xml), /failures="1" skipped="1"/);
+  assert.equal(existsSync(join(folder, 'calls')), false);
+});
+
+test('unannotated, destructive or external tools require per-case opt-in', () => {
+  for (const server of [hello.replace('readOnlyHint: true,', ''), hello.replace('destructiveHint: false', 'destructiveHint: true'),
+    hello.replace('openWorldHint: false', 'openWorldHint: true')]) {
+    const folder = fixture(server);
+    assert.match(run(folder, [greeting], [], 1).toolTests.cases[0].reason, /allowSideEffects/);
+    assert.equal(existsSync(join(folder, 'calls')), false);
+    assert.equal(run(folder, [{ ...greeting, allowSideEffects: true }]).toolTests.passed, 1);
+  }
+});
+
+test('a wrong answer fails even when discovery succeeds, reports escape names and omit payloads', () => {
+  const folder = fixture(hello.replace('Hello!', 'private-response'));
+  const xml = join(folder, 'check.xml'), html = join(folder, 'report.html');
+  const report = run(folder, [{ ...greeting, expect: { text: 'private-expected' } }], ['--junit', xml, '--report', html], 1);
+  assert.deepEqual(report.tools, ['hello']);
+  assert.equal(report.toolTests.failed, 1);
+  assert.match(read(xml), /&quot;you&quot; &lt;&amp;&gt;/);
+  assert.match(read(xml), /failures="1"/);
+  assert.match(read(html), /0\/1 tools with passing tests/);
+  assert.doesNotMatch(read(xml) + read(html) + JSON.stringify(report), /private-response|private-expected/);
+  run(folder, [greeting], ['--junit', xml], 2);
+});
+
+test('output schemas and explicit JSON, structured and content checks detect incorrect results', () => {
+  const server = hello.replace('annotations:', "outputSchema: { type: 'object', required: ['n'], properties: {n:{type:'integer'}} }, annotations:")
+    .replace("content: [{ type: 'text', text: 'Hello!' }]", "structuredContent: {n:5}, content: [{ type: 'text', text: '{\"n\":5}' }]");
+  const check = { ...greeting, expect: { structuredContent: { n: 5 }, json: { n: 5 }, contentType: 'text', textContains: '5' } };
+  run(fixture(server), [check]);
+  for (const [replacement, error] of [["structuredContent: {n:'5'},", /output schema/], ['', /Missing structuredContent/]]) {
+    const result = run(fixture(server.replace('structuredContent: {n:5},', replacement)), [check], [], 1);
+    assert.match(result.toolTests.cases[0].reason, error);
+  }
+  const invalid = fixture(server.replace("type:'integer'", "type:'blarg'"));
+  assert.equal(run(invalid, [check], [], 1).toolTests.called, 0);
+});
+
+test('negative cases distinguish isError, malformed replies and RPC failures', () => {
+  const negative = { ...greeting, expect: { isError: true } };
+  const server = hello.replace("content: [{ type: 'text'", "isError: true, content: [{ type: 'text'");
+  run(fixture(server), [negative]);
+  run(fixture(server), [greeting], [], 1);
+  run(fixture(server.replace("type: 'text'", "type: 'bogus'")), [negative], [], 1);
+  const rpc = fixture(hello.replace("params.name === 'hello'", 'false'));
+  assert.match(run(rpc, [negative], [], 1).toolTests.cases[0].reason, /JSON-RPC -32601/);
+});
+
+test('a timed out tool is never retried and prevents subsequent calls', () => {
+  const folder = fixture(hello.replace("params.name === 'hello') return result", "params.name === 'hello') return; if (false) return result"));
+  const report = run(folder, [{ ...greeting, timeoutMs: 150 }, { ...greeting, name: 'Later' }], [], 1);
+  assert.match(report.toolTests.cases[0].reason, /Timed out/);
+  assert.equal(report.toolTests.skipped, 1);
+  assert.equal(read(join(folder, 'calls')), 'x');
+});
+
+test('Action exposes test counts and writes a JUnit report', () => {
+  const out = join(root, 'actions'), xml = join(root, 'action.xml'), summary = join(root, 'summary');
+  const p = spawnSync(process.execPath, ['action.cjs'], { encoding: 'utf8', windowsHide: true, timeout: 20000,
+    env: { ...process.env, INPUT_BUNDLE: 'examples/hello', INPUT_RUN: 'true', INPUT_JUNIT: xml,
+      'INPUT_TOOL-TESTS': 'examples/hello.tests.json', 'INPUT_REQUIRE-ALL-TOOLS': 'true',
+      GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: summary } });
+  assert.equal(p.status, 0, p.stdout + p.stderr);
+  assert.match(read(out), /tests-passed=1\ntests-failed=0\ntests-skipped=0\ntools-covered=1/);
+  assert.match(read(summary), /1\/1 tools with passing tests/);
+  assert.match(read(xml), /tests="1" failures="0"/);
+});

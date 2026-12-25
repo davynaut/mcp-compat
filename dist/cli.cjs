@@ -5951,7 +5951,9 @@ async function fixLauncher(bundle, files, binaries, input) {
     if (bundle.archive) {
       await (0, import_promises4.mkdir)(root, { mode: 448 });
       created = true;
-      await (0, import_promises4.cp)(bundle.root, root, { recursive: true, force: false, errorOnExist: true });
+      for (const name of await (0, import_promises4.readdir)(bundle.root)) {
+        await (0, import_promises4.cp)((0, import_node_path3.join)(bundle.root, name), (0, import_node_path3.join)(root, name), { recursive: true, force: false, errorOnExist: true });
+      }
       const h = await (0, import_promises4.open)((0, import_node_path3.join)(root, candidate.path), import_node_fs2.constants.O_RDONLY | import_node_fs2.constants.O_NOFOLLOW);
       try {
         await h.chmod(bits);
@@ -5970,7 +5972,8 @@ async function fixLauncher(bundle, files, binaries, input) {
   } catch (err) {
     if (created) await (0, import_promises4.rm)(root, { recursive: true, force: true });
     if (err instanceof Problem) throw err;
-    throw new Problem(err.code === "EEXIST" ? "The .fixed directory already exists. Check it directly or choose a new input path." : "Repair failed. Check permissions and available disk space.");
+    const code = /^[A-Z_]{1,40}$/.test(err.code ?? "") ? " (" + err.code + ")" : "";
+    throw new Problem(err.code === "EEXIST" ? "The .fixed directory already exists. Check it directly or choose a new input path." : "Repair failed" + code + ". Check permissions and available disk space.");
   }
 }
 
