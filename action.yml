@@ -1,0 +1,33 @@
+name: MCP Compat
+author: flaterth
+description: Validate MCPB bundles and optionally launch a trusted stdio server to check its protocol and tools.
+branding:
+  icon: check-circle
+  color: blue
+inputs:
+  bundle:
+    description: Path to the .mcpb archive or unpacked bundle directory
+    required: true
+  run:
+    description: Execute the trusted server on this runner
+    default: 'false'
+  protocol:
+    description: Protocol negotiation mode (auto, modern, legacy)
+    default: auto
+  require-tools:
+    description: Additional expected tool names, comma or newline separated
+  config:
+    description: Local JSON file containing test user_config values
+  timeout:
+    description: Combined negotiation and tool listing timeout in milliseconds
+    default: '10000'
+outputs:
+  result:
+    description: pass or fail
+  protocol:
+    description: Negotiated MCP revision, empty if skipped
+  tool-count:
+    description: Number of tools found, empty when skipped
+runs:
+  using: node24
+  main: action.cjs

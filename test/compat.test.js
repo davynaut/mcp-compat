@@ -1,0 +1,181 @@
+import { test, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync, createWriteStream } from 'node:fs';
+import { pipeline } from 'node:stream/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import yazl from 'yazl';
+
+const root = mkdtempSync(join(tmpdir(), 'mcp compat tests '));
+after(() => rmSync(root, { recursive: true, force: true, maxRetries: 3 }));
+const example = JSON.parse(readFileSync('examples/hello/manifest.json'));
+const hello = readFileSync('examples/hello/server.cjs', 'utf8');
+let index = 0;
+
+async function zip(files) {
+  const path = join(root, `sample ${++index}.mcpb`);
+  const zip = new yazl.ZipFile();
+  const done = pipeline(zip.outputStream, createWriteStream(path));
+  for (const [name, value, mode = 0o100644] of files) zip.addBuffer(Buffer.from(value), name, { mode });
+  zip.end();
+  await done;
+  return path;
+}
+
+async function fixture({ manifest = example, server = hello } = {}) {
+  return zip([['manifest.json', JSON.stringify(manifest)], ['server.cjs', server]]);
+}
+
+function execute(args, env = {}) {
+  const proc = spawnSync(process.execPath, args, {
+    encoding: 'utf8', timeout: 15000, env: { ...process.env, ...env }, windowsHide: true,
+  });
+  assert.ifError(proc.error);
+  assert.equal(proc.stderr, '', proc.stderr);
+  return proc;
+}
+function check(path, flags = [], expected = 0) {
+  const proc = execute(['dist/cli.cjs', 'check', path, ...flags, '--json']);
+  assert.equal(proc.status, expected, proc.stdout);
+  const data = JSON.parse(proc.stdout);
+  assert.equal(data.ok, expected === 0);
+  return data;
+}
+function error(path, flags = []) {
+  const report = check(path, flags, 1);
+  return report.checks.find(c => c.status === 'fail').message;
+}
+
+test('defaults to static and never executes server code', async () => {
+  const sentinel = join(root, 'executed');
+  const path = await fixture({ server: `require('fs').writeFileSync(${JSON.stringify(sentinel)}, 'ran')` });
+  assert.equal(check(path).mode, 'static');
+  assert.equal(existsSync(sentinel), false);
+});
+
+test('packed bundle runs through modern discovery and reports tools', async () => {
+  const report = check(await fixture(), ['--run', '--require-tool', 'hello']);
+  assert.equal(report.protocol, '2026-07-28');
+  assert.deepEqual(report.tools, ['hello']);
+});
+
+test('unpacked bundle supports explicit legacy initialization and notification', () => {
+  assert.equal(check('examples/hello', ['--run', '--protocol', 'legacy']).protocol, '2025-11-25');
+});
+
+test('auto falls back when discovery is rejected, modern-only mode fails', async () => {
+  const server = hello.replace("method === 'server/discover'", 'false');
+  const file = await fixture({ server });
+  assert.equal(check(file, ['--run']).protocol, '2025-11-25');
+  assert.match(error(file, ['--run', '--protocol', 'modern']), /-32601/);
+});
+
+test('walks tool pages and catches repeated cursors', async () => {
+  const server = hello.replace('return result({ tools: [tool] });',
+    "return result(params.cursor ? { tools: [tool] } : { tools: [], nextCursor: 'second' });");
+  const file = await fixture({ server });
+  assert.deepEqual(check(file, ['--run']).tools, ['hello']);
+  const repeated = await fixture({ server: server.replace('params.cursor ?', 'false ?') });
+  assert.match(error(repeated, ['--run']), /cursor/);
+});
+
+test('a resources-only server can pass without a tools capability', async () => {
+  const file = await fixture({ server: hello.replace('tools: {}', 'resources: {}'), manifest: { ...example, tools: [] } });
+  assert.equal(check(file, ['--run']).tools, null);
+  assert.match(error(file, ['--run', '--require-tool', 'hello']), /Missing required/);
+});
+
+test('missing declared tools and invalid schemas fail', async () => {
+  const file = await fixture({ server: hello.replace('tools: [tool]', 'tools: []') });
+  assert.match(error(file, ['--run']), /Missing required tool: hello/);
+  const bad = await fixture({ server: hello.replace("type: 'object'", "type: 'integer'") });
+  assert.match(error(bad, ['--run']), /inputSchema/);
+});
+
+test('rejects invalid or missing manifests, malformed ZIPs and case conflicts', async () => {
+  assert.match(error(await zip([['manifest.json', '{}']])), /manifest_version/);
+  assert.match(error(await zip([['nested/manifest.json', '{}']])), /bundle root/);
+  assert.match(error(await fixture({ manifest: { ...example, server: null } })), /server/);
+  assert.match(error(await zip([['A.txt', 'a'], ['a.txt', 'b']])), /case-colliding/);
+  const invalid = join(root, 'invalid.mcpb');
+  writeFileSync(invalid, 'not an archive');
+  assert.match(error(invalid), /ZIP/);
+});
+
+test('rejects symlink entries and unsafe paths without writing outside extraction', async () => {
+  const file = await zip([['link', 'target', 0o120777]]);
+  assert.match(error(file), /links/);
+  const traversal = await zip([['aa/file.txt', 'example']]);
+  const buf = readFileSync(traversal);
+  for (let i = buf.indexOf('aa/file.txt'); i >= 0; i = buf.indexOf('aa/file.txt')) buf.write('..', i);
+  writeFileSync(traversal, buf);
+  assert.match(error(traversal), /ZIP|path/);
+});
+
+test('catches a missing entry and a missing file in another OS override', async () => {
+  const manifest = structuredClone(example);
+  manifest.server.entry_point = 'Server.cjs';
+  assert.match(error(await fixture({ manifest })), /Server.cjs/);
+  manifest.server.entry_point = 'server.cjs';
+  manifest.server.mcp_config.platform_overrides = { darwin: { args: ['${__dirname}/mac.cjs'] } };
+  assert.match(error(await fixture({ manifest })), /darwin argument/);
+});
+
+test('a Windows-packed direct Unix launcher needs executable metadata', async () => {
+  const manifest = structuredClone(example);
+  manifest.server = { type: 'binary', entry_point: 'bin/server', mcp_config: {
+    command: '${__dirname}/bin/server', platform_overrides: { win32: { command: '${__dirname}/bin/server.exe' } }
+  } };
+  const pack = mode => zip([['manifest.json', JSON.stringify(manifest)], ['bin/server', 'demo', mode], ['bin/server.exe', 'demo']]);
+  assert.match(error(await pack(0o100644)), /execute bit/);
+  assert.equal(check(await pack(0o100755)).ok, true);
+});
+
+test('unsupported OS and missing commands have clear diagnostics', async () => {
+  const manifest = structuredClone(example);
+  manifest.compatibility = { platforms: [process.platform === 'win32' ? 'linux' : 'win32'] };
+  assert.match(error(await fixture({ manifest }), ['--run']), /operating system/);
+  delete manifest.compatibility;
+  manifest.server.mcp_config.command = 'mcp-compat-nonexistent-executable';
+  assert.match(error(await fixture({ manifest }), ['--run']), /command not found/);
+});
+
+test('timeout, premature exit, and stdout noise fail without leaking logs', async () => {
+  assert.match(error(await fixture({ server: 'setInterval(()=>{},5000)' }), ['--run','--timeout','400']), /Timed out/);
+  assert.match(error(await fixture({ server: 'process.exit(3)' }), ['--run']), /exit|closed/i);
+  const noisy = await fixture({ server: "console.log('log leak'); console.error('extra log leak')" });
+  const msg = error(noisy, ['--run']);
+  assert.match(msg, /stdout/);
+  assert.doesNotMatch(msg, /leak/);
+});
+
+test('user_config is explicit, respects platform overrides, and does not leak into reports', async () => {
+  const manifest = structuredClone(example);
+  manifest.user_config = { test: { type: 'string', title: 'Test', description: 'Example', required: true } };
+  manifest.server.mcp_config.platform_overrides = { [process.platform]: { env: { DEMO: '${user_config.test}' } } };
+  const file = await fixture({ manifest, server: "if (process.env.DEMO !== 'private example') process.exit(2);\n" + hello });
+  assert.match(error(file, ['--run']), /user_config.test/);
+  const config = join(root, 'config.json');
+  writeFileSync(config, JSON.stringify({ test: 'private example' }));
+  const report = check(file, ['--run', '--config', config]);
+  assert.doesNotMatch(JSON.stringify(report), /private example/);
+});
+
+test('invalid options produce usage status 2', () => {
+  for (const args of [['--timeout', '-10'], ['--protocol', 'weird'], ['--require-tool', 'hello'], ['--unknown']]) {
+    check('examples/hello', args, 2);
+  }
+});
+
+test('Action reports outputs, summary and a nonzero exit for a missing tool', async () => {
+  const output = join(root, 'out');
+  const summary = join(root, 'summary');
+  const env = { INPUT_BUNDLE: await fixture(), INPUT_RUN: 'true', 'INPUT_REQUIRE-TOOLS': 'hello',
+    GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: summary };
+  assert.equal(execute(['action.cjs'], env).status, 0);
+  assert.match(readFileSync(output, 'utf8'), /result=pass\nprotocol=2026-07-28\ntool-count=1/);
+  assert.match(readFileSync(summary, 'utf8'), /MCP Compat · pass/);
+  assert.equal(execute(['action.cjs'], { ...env, 'INPUT_REQUIRE-TOOLS': 'absent' }).status, 1);
+  assert.match(readFileSync(output, 'utf8'), /result=fail/);
+});

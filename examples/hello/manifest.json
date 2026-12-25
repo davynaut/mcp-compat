@@ -1,0 +1,13 @@
+{
+  "manifest_version": "0.3",
+  "name": "hello",
+  "version": "1.0.0",
+  "description": "Minimal offline MCP Compat example",
+  "author": { "name": "flaterth" },
+  "server": {
+    "type": "node",
+    "entry_point": "server.cjs",
+    "mcp_config": { "command": "node", "args": ["${__dirname}/server.cjs"] }
+  },
+  "tools": [{ "name": "hello", "description": "Return a greeting" }]
+}

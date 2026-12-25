@@ -1,0 +1,10 @@
+node_modules/
+coverage/
+*.tgz
+*.mcpb
+*.log
+.env*
+.DS_Store
+.npmrc
+.vscode/
+reports/
