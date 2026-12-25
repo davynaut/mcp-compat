@@ -1,0 +1,54 @@
+1
+00:00:00,120 --> 00:00:02,900
+Azure MCP 3.0.3 cannot start.
+Linux denies execute permission.
+
+2
+00:00:02,990 --> 00:00:06,330
+The test will ask for Azure SDK guidance
+and check for a specific phrase.
+
+3
+00:00:06,450 --> 00:00:09,130
+MCP Compat repairs the launcher
+and starts the server.
+
+4
+00:00:09,250 --> 00:00:12,100
+69 tools are listed. The guidance test
+passes in 51 milliseconds.
+
+5
+00:00:12,220 --> 00:00:15,700
+The owner can now run azmcp.
+Its SHA-256 hash is unchanged.
+
+6
+00:00:15,890 --> 00:00:18,830
+A fresh copy of 4.0.0-beta.14
+fails with the same permission error.
+
+7
+00:00:18,940 --> 00:00:22,040
+The same tool test will check
+for managed identity guidance.
+
+8
+00:00:22,160 --> 00:00:24,980
+MCP Compat restores the missing
+execute permission on the beta.
+
+9
+00:00:25,120 --> 00:00:28,240
+74 tools are listed. The guidance test
+passes in 48 milliseconds.
+
+10
+00:00:28,370 --> 00:00:31,550
+The beta launcher is executable.
+Its original contents are intact.
+
+11
+00:00:31,700 --> 00:00:36,980
+Both Microsoft releases passed the test.
+Only one tool was called per release.

@@ -1,0 +1,33 @@
+1
+00:00:00,000 --> 00:00:03,150
+MCP Compat tests Azure MCP on Ubuntu.
+
+2
+00:00:03,250 --> 00:00:06,220
+Linux denies the launch. The owner
+lacks permission to run azmcp.
+
+3
+00:00:06,300 --> 00:00:09,470
+The test looks for managed identity
+guidance in a real tool response.
+
+4
+00:00:09,570 --> 00:00:12,260
+One command repairs the launcher
+and starts Azure MCP.
+
+5
+00:00:12,350 --> 00:00:15,190
+The server lists 69 tools.
+The selected tool returns the expected text.
+
+6
+00:00:15,300 --> 00:00:18,790
+The mode changed from 0644 to 0744.
+The launcher hash stayed the same.
+
+7
+00:00:18,900 --> 00:00:24,190
+The same test also passed on the beta.
+Each release passed one tool test.
