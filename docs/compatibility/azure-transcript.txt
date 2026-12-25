@@ -1,0 +1,82 @@
+Azure MCP Server  3.0.3    Ubuntu 24.04.5 LTS  x86_64    2026-12-25 16:06:01 UTC
+
+$ mcp-compat check Azure.Mcp.Server-linux-x64.mcpb --interactive
+MCP Compat 0.3.0    Azure.Mcp.Server-linux-x64.mcpb    linux/x64  static
+16:06:02.577  PASS   bundle   MCPB 0.3 · 133 files · binary
+16:06:02.578  FAIL   binary   darwin launcher "server/azmcp" is ELF x64 for linux. The declared OS does not match. Fix: Build for the indicated OS and CPU. Use platform_overrides for different launchers or limit compatibility.platforms.
+16:06:02.578  FAIL   binary   win32 launcher "server/azmcp" is ELF x64 for linux. The declared OS does not match. Fix: Build for the indicated OS and CPU. Use platform_overrides for different launchers or limit compatibility.platforms.
+16:06:02.578  PASS   binary   linux launcher "server/azmcp" is ELF x64
+16:06:02.578  FAIL   files    darwin  server/azmcp  0644 -> 0744  missing owner execute bit. Set owner execute permission on the launcher before packing. Verify the mode in the final ZIP.
+16:06:02.578  FAIL   files    linux   server/azmcp  0644 -> 0744  missing owner execute bit. Set owner execute permission on the launcher before packing. Verify the mode in the final ZIP.
+FAIL  815 ms  2026-12-25 UTC
+
+$ stat -c '%A  %a  %n' bundle/server/azmcp
+-rw-r--r--  644  bundle/server/azmcp
+
+$ ./bundle/server/azmcp server start
+bash: line 1: ./bundle/server/azmcp: Permission denied
+
+$ chmod u+x bundle/server/azmcp
+$ stat -c '%A  %a  %n' bundle/server/azmcp
+-rwxr--r--  744  bundle/server/azmcp
+$ sha256sum --check launcher.sha256
+bundle/server/azmcp: OK
+
+$ mcp-compat check bundle --run --timeout 45000 --interactive
+MCP Compat 0.3.0    bundle    linux/x64  run
+16:06:12.184  PASS   bundle   MCPB 0.3 · 133 files · binary
+16:06:12.186  WARN   binary   darwin launcher "server/azmcp" is ELF x64 for linux. The declared OS does not match.
+16:06:12.186  WARN   binary   win32 launcher "server/azmcp" is ELF x64 for linux. The declared OS does not match.
+16:06:12.186  PASS   binary   linux launcher "server/azmcp" is ELF x64
+16:06:12.186  PASS   files    Launch paths checked for darwin, win32, linux
+16:06:13.504  PASS   runtime  Negotiated MCP 2026-07-28 on linux/x64
+16:06:13.900  PASS   tools    69 tools discovered
+PASS  1731 ms  2026-12-25 UTC
+Azure MCP Server  4.0.0-beta.14    Ubuntu 24.04.5 LTS  x86_64    2026-12-25 16:06:18 UTC
+
+$ mcp-compat check Azure.Mcp.Server-linux-x64.mcpb --interactive
+MCP Compat 0.3.0    Azure.Mcp.Server-linux-x64.mcpb    linux/x64  static
+16:06:19.757  PASS   bundle   MCPB 0.3 · 137 files · binary
+16:06:19.759  FAIL   binary   darwin launcher "server/azmcp" is ELF x64 for linux. The declared OS does not match. Fix: Build for the indicated OS and CPU. Use platform_overrides for different launchers or limit compatibility.platforms.
+16:06:19.759  FAIL   binary   win32 launcher "server/azmcp" is ELF x64 for linux. The declared OS does not match. Fix: Build for the indicated OS and CPU. Use platform_overrides for different launchers or limit compatibility.platforms.
+16:06:19.760  PASS   binary   linux launcher "server/azmcp" is ELF x64
+16:06:19.760  FAIL   files    darwin  server/azmcp  0644 -> 0744  missing owner execute bit. Set owner execute permission on the launcher before packing. Verify the mode in the final ZIP.
+16:06:19.760  FAIL   files    linux   server/azmcp  0644 -> 0744  missing owner execute bit. Set owner execute permission on the launcher before packing. Verify the mode in the final ZIP.
+FAIL  821 ms  2026-12-25 UTC
+
+$ stat -c '%A  %a  %n' bundle/server/azmcp
+-rw-r--r--  644  bundle/server/azmcp
+
+$ ./bundle/server/azmcp server start
+bash: line 1: ./bundle/server/azmcp: Permission denied
+
+$ chmod u+x bundle/server/azmcp
+$ stat -c '%A  %a  %n' bundle/server/azmcp
+-rwxr--r--  744  bundle/server/azmcp
+$ sha256sum --check launcher.sha256
+bundle/server/azmcp: OK
+
+$ mcp-compat check bundle --run --timeout 45000 --interactive
+MCP Compat 0.3.0    bundle    linux/x64  run
+16:06:29.365  PASS   bundle   MCPB 0.3 · 137 files · binary
+16:06:29.366  WARN   binary   darwin launcher "server/azmcp" is ELF x64 for linux. The declared OS does not match.
+16:06:29.366  WARN   binary   win32 launcher "server/azmcp" is ELF x64 for linux. The declared OS does not match.
+16:06:29.366  PASS   binary   linux launcher "server/azmcp" is ELF x64
+16:06:29.366  PASS   files    Launch paths checked for darwin, win32, linux
+16:06:30.770  PASS   runtime  Negotiated MCP 2026-07-28 on linux/x64
+16:06:31.156  PASS   tools    74 tools discovered
+PASS  1803 ms  2026-12-25 UTC
+Azure MCP Server  /  Linux x64    Ubuntu 24.04.5 LTS  x86_64
+
+$ python3 summary.py linux.json
+
+Version            Original                 After chmod u+x         Tools
+─────────────────────────────────────────────────────────────────────────
+3.0.3              0644  Permission denied  0744  Started              69
+4.0.0-beta.14      0644  Permission denied  0744  Started              74
+─────────────────────────────────────────────────────────────────────────
+
+Binary SHA-256 unchanged after chmod. No tools invoked.
+
+MCP Compat 0.3.0   ·   MCPB 2.1.2   ·   2026-12-25 UTC
+github.com/flaterth/mcp-compat/actions/runs/51811685497

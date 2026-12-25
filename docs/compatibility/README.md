@@ -8,6 +8,21 @@
 
 The archive survey and runtime checks below ran on Windows x64 with Node 24.24.0. Counts cover tested releases and transports, including repeats of the same project. Discovery lists tools without calling them.
 
+## Cross-platform results
+
+The [hosted checks](https://github.com/flaterth/mcp-compat/actions/runs/51811566056) repeated eight npm launches, two fixed-protocol reference launches, two HTTP probes and both release comparisons. Each platform badge comes from the [separate MCP Compat example check](https://github.com/flaterth/mcp-compat/actions/runs/51811561940).
+
+| Runner | Discovery | Expected changes detected | Example bundle |
+| --- | ---: | ---: | --- |
+| [Ubuntu x64](ubuntu-runner.json) | 12/12 | 2/2 | ![Linux result](ubuntu.svg) |
+| [Windows x64](windows-runner.json) | 12/12 | 2/2 | ![Windows result](windows.svg) |
+
+### Azure on Ubuntu
+
+Both Linux x64 archives failed to start with `Permission denied`. Changing `0644` to `0744` on the extracted copies left their binary hashes unchanged. Versions 3.0.3 and 4.0.0-beta.14 then listed 69 and 74 tools respectively.
+
+[Watch the 39-second recording](https://github.com/flaterth/mcp-compat/raw/refs/heads/main/docs/compatibility/azure-linux.mp4) · [Transcript](azure-transcript.txt) · [Measurements](azure-linux.json) · [Ubuntu run](https://github.com/flaterth/mcp-compat/actions/runs/51811685497)
+
 ## What changed between releases
 
 Both sides used MCP 2025-11-25 over stdio. These are changes to advertised inputs. Some reflect intentional migrations.

@@ -23,4 +23,4 @@ Add this step after checkout.
     bundle: server.mcpb
 ~~~
 
-[Guide](docs/guide.md) · [Compatibility dashboard](docs/compatibility/) · [Azure demo](https://github.com/flaterth/mcp-compat/raw/refs/heads/main/docs/field-tests/azure-linux/azure-linux.mp4) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
+[Guide](docs/guide.md) · [Compatibility dashboard](docs/compatibility/) · [Azure demo](https://github.com/flaterth/mcp-compat/raw/refs/heads/main/docs/compatibility/azure-linux.mp4) · [Contributing](CONTRIBUTING.md) · [MIT](LICENSE)
