@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       record:
-        description: Also record the original manual chmod comparison on Linux
+        description: Record the live --fix and tool tests on two fresh Ubuntu extractions
         type: boolean
         default: false
 
@@ -12,6 +12,7 @@ permissions:
 
 jobs:
   repair:
+    if: ${{ !inputs.record }}
     name: Verify Azure repair on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
@@ -40,7 +41,7 @@ jobs:
 
   verify:
     if: inputs.record
-    name: Verify Microsoft Azure MCP launchers
+    name: Record Azure MCP repair on Ubuntu
     runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
@@ -51,6 +52,8 @@ jobs:
         with:
           node-version: 24
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Independently verify both pinned Linux releases
+        run: node scripts/azure/repair.js
       - name: Prepare a private screen for the demo
         run: |
           sudo apt-get -qq update
@@ -58,7 +61,7 @@ jobs:
       - name: Record the two launch tests on Ubuntu
         run: |
           xvfb-run -a -s "-screen 0 1920x1080x24 -dpi 96 -nolisten tcp" \
-            /usr/bin/python3 scripts/azure/check.py reports/azure --record
+            /usr/bin/python3 scripts/azure/demo.py reports/repair reports/azure
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
