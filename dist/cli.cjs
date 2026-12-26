@@ -6407,7 +6407,8 @@ async function resolveLaunch(bundle, file) {
   const vars = /* @__PURE__ */ new Map([["__dirname", root], ["/", import_node_path5.sep], ["pathSeparator", import_node_path5.sep], ["HOME", (0, import_node_os3.homedir)()]]);
   for (const [key, option] of Object.entries(manifest.user_config ?? {})) {
     const value = Object.hasOwn(input, key) ? input[key] : option.default;
-    if (option.required && (value == null || value === "" || Array.isArray(value) && !value.length)) {
+    const values = Array.isArray(value) ? value : [value];
+    if (option.required && (!values.length || values.some((item) => item == null || item === ""))) {
       throw new Problem(`Required user_config.${key} is missing. Provide a test value with --config.`);
     }
     vars.set("user_config." + key, value ?? "");
