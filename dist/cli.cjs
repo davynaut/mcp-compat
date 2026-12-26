@@ -5765,6 +5765,11 @@ function launchConfig(server, platform) {
     env: override.env ?? base.env ?? {}
   };
 }
+function launchPaths(server, platform) {
+  const { command, args } = launchConfig(server, platform);
+  const expand = (value) => value.replaceAll("${/}", "/").replaceAll("${pathSeparator}", "/");
+  return { command: expand(command), args: args.map(expand) };
+}
 function checkFiles(bundle) {
   const { manifest, entries } = bundle;
   const { server } = manifest;
@@ -5789,7 +5794,7 @@ function checkFiles(bundle) {
     if (!targets.includes(key)) warnings.push(`Unknown platform override "${key}". Use win32, darwin or linux.`);
   }
   for (const platform of platforms) {
-    const { command, args } = launchConfig(server, platform);
+    const { command, args } = launchPaths(server, platform);
     if (!command.trim()) errors.push(`${platform}: empty launch command.`);
     const local = /^\$\{__dirname\}[\\/]/;
     if (local.test(command) || /^\.?[\\/]/.test(command) || /^[A-Za-z]:/.test(command) || command.includes("/") || command.includes("\\") || entries.has(command)) {
@@ -5861,7 +5866,7 @@ async function inspectLaunchers(bundle, platforms, options2) {
   const headers = /* @__PURE__ */ new Map();
   const findings = [];
   for (const platform of platforms) {
-    const command = launchConfig(bundle.manifest.server, platform).command;
+    const command = launchPaths(bundle.manifest.server, platform).command;
     const path = command.replace(/^\$\{__dirname\}[\\/]/, "").replaceAll("\\", "/").replace(/^\.\//, "");
     if (!bundle.entries.has(path)) continue;
     if (!headers.has(path)) headers.set(path, await readHeader((0, import_node_path2.join)(bundle.root, path)));
