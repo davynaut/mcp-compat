@@ -16,7 +16,7 @@ const requireThat = (ok, message) => { if (!ok) throw new Problem(message); };
 
 function portablePath(name) {
   return name.length <= 4096 && name.split('/').every(part =>
-    part && part !== '.' && part !== '..' && !/[\x00-\x1f\\:]/.test(part) &&
+    part && part !== '.' && part !== '..' && !/[\x00-\x1f\\:<>"|?*]/.test(part) &&
     !/[. ]$/.test(part) && !/^(?:aux|con|prn|nul|com[1-9]|lpt[1-9])(?:\.|$)/i.test(part));
 }
 
@@ -65,7 +65,7 @@ export async function openBundle(input) {
   const folded = new Set();
   let size = 0;
   function add(name, bytes, mode, dir) {
-    requireThat(portablePath(name), 'Invalid or nonportable path in bundle. Check for reserved Windows names, separators and relative segments.');
+    requireThat(portablePath(name), 'Invalid or nonportable path in bundle. Check for reserved Windows names or characters, separators and relative segments.');
     requireThat(!folded.has(name.toLowerCase()), 'Duplicate or case-colliding paths in bundle.');
     folded.add(name.toLowerCase());
     size += bytes;
