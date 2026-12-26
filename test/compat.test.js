@@ -167,6 +167,25 @@ function nativeFixture(os, cpu = 'x64') {
   return { binary, manifest };
 }
 
+test('separator placeholders resolve to the bundled launcher for file and CPU checks', async () => {
+  const { manifest, binary } = nativeFixture('linux');
+  manifest.server.entry_point = 'bin/launcher';
+  manifest.server.mcp_config.command = '${__dirname}${/}bin${pathSeparator}launcher';
+  const pack = mode => zip([['manifest.json', JSON.stringify(manifest)], ['bin/launcher', binary, mode]]);
+  const file = await pack(0o100755);
+  check(file, ['--arch', 'x64']);
+  assert.match(error(file, ['--arch', 'arm64']), /Expected native arm64/);
+  assert.match(error(await pack(0o100644)), /execute bit/);
+});
+
+test('separator placeholders in bundled arguments still require the file to exist', async () => {
+  const manifest = structuredClone(example);
+  manifest.server.mcp_config.args = ['${__dirname}${pathSeparator}server.cjs'];
+  check(await fixture({ manifest }), ['--run']);
+  manifest.server.mcp_config.args = ['${__dirname}${pathSeparator}missing${/}server.cjs'];
+  assert.match(error(await fixture({ manifest })), /missing file "missing\/server.cjs"/);
+});
+
 test('publisher repair changes just the mode byte, refuses signatures and never overwrites', async () => {
   for (const os of ['linux', 'darwin']) {
     const { manifest, binary } = nativeFixture(os, 'arm64');
