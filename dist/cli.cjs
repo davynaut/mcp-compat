@@ -5765,6 +5765,11 @@ function launchConfig(server, platform) {
     env: override.env ?? base.env ?? {}
   };
 }
+function launchPaths(server, platform) {
+  const { command, args } = launchConfig(server, platform);
+  const expand = (value) => value.replaceAll("${/}", "/").replaceAll("${pathSeparator}", "/");
+  return { command: expand(command), args: args.map(expand) };
+}
 function checkFiles(bundle) {
   const { manifest, entries } = bundle;
   const { server } = manifest;
@@ -5789,7 +5794,7 @@ function checkFiles(bundle) {
     if (!targets.includes(key)) warnings.push(`Unknown platform override "${key}". Use win32, darwin or linux.`);
   }
   for (const platform of platforms) {
-    const { command, args } = launchConfig(server, platform);
+    const { command, args } = launchPaths(server, platform);
     if (!command.trim()) errors.push(`${platform}: empty launch command.`);
     const local = /^\$\{__dirname\}[\\/]/;
     if (local.test(command) || /^\.?[\\/]/.test(command) || /^[A-Za-z]:/.test(command) || command.includes("/") || command.includes("\\") || entries.has(command)) {
@@ -5863,7 +5868,7 @@ async function inspectLaunchers(bundle, platforms, options2) {
   const headers = /* @__PURE__ */ new Map();
   const findings = [];
   for (const platform of platforms) {
-    const command = launchConfig(bundle.manifest.server, platform).command;
+    const command = launchPaths(bundle.manifest.server, platform).command;
     const path = command.replace(/^\$\{__dirname\}[\\/]/, "").replaceAll("\\", "/").replace(/^\.\//, "");
     if (!bundle.entries.has(path)) continue;
     if (!headers.has(path)) headers.set(path, await readHeader((0, import_node_path2.join)(bundle.root, path)));
@@ -5875,12 +5880,13 @@ async function inspectLaunchers(bundle, platforms, options2) {
     }
     const target = options2.arch ?? (options2.run && platform === process.platform ? process.arch : null);
     const info = `${platform} launcher "${path}" is ${binary.format} ${binary.arch.join("/")}`;
+    const otherPlatform = platform !== process.platform;
     let status = "pass", message2 = info;
     if (platform !== binary.os) {
-      status = (options2.run || options2.fix) && platform !== process.platform ? "warn" : "fail";
+      status = (options2.run || options2.fix) && otherPlatform ? "warn" : "fail";
       message2 += ` for ${binary.os}. The declared OS does not match.`;
     } else if (target && !binary.arch.includes(target)) {
-      status = binary.arch.includes("unknown") ? "warn" : "fail";
+      status = binary.arch.includes("unknown") || options2.run && otherPlatform ? "warn" : "fail";
       message2 += `. Expected native ${target}.`;
     }
     findings.push({ status, message: message2, binary: { path, platform, ...binary } });
@@ -6136,9 +6142,9 @@ async function message(response, id) {
   if (type !== "application/json" && !stream) throw new Problem("Expected application/json or text/event-stream.");
   if (!response.body) throw new Problem("Empty HTTP response from MCP endpoint.");
   const decoder = new TextDecoder();
-  let data = "", size = 0;
+  let data = "", size = 0, trailingCR = false;
   function parseFrame(frame) {
-    const event = frame.split(/\r?\n/).filter((s) => s.startsWith("data:")).map((s) => s.slice(5).trimStart()).join("\n");
+    const event = frame.split("\n").filter((s) => s.startsWith("data:")).map((s) => s.slice(5).trimStart()).join("\n");
     if (!event) return void 0;
     const value = decode(event);
     return value?.id === id && !value.method ? value : void 0;
@@ -6146,9 +6152,16 @@ async function message(response, id) {
   for await (const chunk of response.body) {
     size += chunk.byteLength;
     if (size > 4194304) throw new Problem("HTTP response exceeds 4 MiB.");
-    data += decoder.decode(chunk, { stream: true });
-    if (!stream) continue;
-    const frames = data.split(/\r?\n\r?\n/);
+    let text = decoder.decode(chunk, { stream: true });
+    if (!stream) {
+      data += text;
+      continue;
+    }
+    if (!text) continue;
+    if (trailingCR && text.startsWith("\n")) text = text.slice(1);
+    trailingCR = text.endsWith("\r");
+    data += text.replace(/\r\n?/g, "\n");
+    const frames = data.split("\n\n");
     data = frames.pop();
     for (const frame of frames) {
       const value = parseFrame(frame);
@@ -6308,9 +6321,16 @@ async function compareBaseline(file, contracts, protocol) {
       if (!old.required?.includes(key)) fail(`${path}.${key} is now required.`);
     }
     if (now.closed && !old.closed) fail(`${path} now rejects additional properties.`);
+    const integerBounds = old.types?.includes("integer") && !old.types.includes("number");
     for (const key of ["minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems"]) {
+      if (!own(now, key)) continue;
       if (now[key] === 0 && (key === "minLength" || key === "minItems")) continue;
-      if (own(now, key) && (!own(old, key) || (key.startsWith("min") ? now[key] > old[key] : now[key] < old[key])))
+      let bound = old[key];
+      if (integerBounds && Number.isFinite(bound)) {
+        if (key === "minimum") bound = Math.ceil(bound);
+        if (key === "maximum") bound = Math.floor(bound);
+      }
+      if (!own(old, key) || (key.startsWith("min") ? now[key] > bound : now[key] < bound))
         fail(`${path} tightened ${key}.`);
     }
     for (const [key, value] of Object.entries(old.properties ?? {})) {
@@ -6409,7 +6429,8 @@ async function resolveLaunch(bundle, file) {
   const vars = /* @__PURE__ */ new Map([["__dirname", root], ["/", import_node_path5.sep], ["pathSeparator", import_node_path5.sep], ["HOME", (0, import_node_os3.homedir)()]]);
   for (const [key, option] of Object.entries(manifest.user_config ?? {})) {
     const value = Object.hasOwn(input, key) ? input[key] : option.default;
-    if (option.required && (value == null || value === "" || Array.isArray(value) && !value.length)) {
+    const values = Array.isArray(value) ? value : [value];
+    if (option.required && (!values.length || values.some((item) => item == null || item === ""))) {
       throw new Problem(`Required user_config.${key} is missing. Provide a test value with --config.`);
     }
     vars.set("user_config." + key, value ?? "");

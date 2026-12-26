@@ -1,6 +1,6 @@
 import { open } from 'node:fs/promises';
 import { join } from 'node:path';
-import { launchConfig } from './bundle.js';
+import { launchPaths } from './bundle.js';
 
 const cpu = { 7: 'ia32', 12: 'arm', 0x1000007: 'x64', 0x100000c: 'arm64' };
 const elf = { 3: 'ia32', 40: 'arm', 62: 'x64', 183: 'arm64' };
@@ -53,7 +53,7 @@ export async function inspectLaunchers(bundle, platforms, options) {
   const headers = new Map();
   const findings = [];
   for (const platform of platforms) {
-    const command = launchConfig(bundle.manifest.server, platform).command;
+    const command = launchPaths(bundle.manifest.server, platform).command;
     const path = command.replace(/^\$\{__dirname\}[\\/]/, '').replaceAll('\\', '/').replace(/^\.\//, '');
     if (!bundle.entries.has(path)) continue;
     if (!headers.has(path)) headers.set(path, await readHeader(join(bundle.root, path)));
@@ -65,13 +65,14 @@ export async function inspectLaunchers(bundle, platforms, options) {
     }
     const target = options.arch ?? (options.run && platform === process.platform ? process.arch : null);
     const info = `${platform} launcher "${path}" is ${binary.format} ${binary.arch.join('/')}`;
+    const otherPlatform = platform !== process.platform;
     let status = 'pass', message = info;
     if (platform !== binary.os) {
       // A host probe can still verify its own launcher when another target is misdeclared.
-      status = (options.run || options.fix) && platform !== process.platform ? 'warn' : 'fail';
+      status = (options.run || options.fix) && otherPlatform ? 'warn' : 'fail';
       message += ` for ${binary.os}. The declared OS does not match.`;
     } else if (target && !binary.arch.includes(target)) {
-      status = binary.arch.includes('unknown') ? 'warn' : 'fail';
+      status = binary.arch.includes('unknown') || (options.run && otherPlatform) ? 'warn' : 'fail';
       message += `. Expected native ${target}.`;
     }
     findings.push({ status, message, binary: { path, platform, ...binary } });

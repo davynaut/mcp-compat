@@ -142,6 +142,21 @@ test('a Windows-packed direct Unix launcher needs executable metadata', async ()
   assert.equal(check(await pack(0o100755)).ok, true);
 });
 
+test('a CPU mismatch on another OS fails static checks but allows a host probe', async () => {
+  const other = process.platform === 'linux' ? 'darwin' : 'linux';
+  const { binary } = nativeFixture(other, process.arch === 'arm64' ? 'x64' : 'arm64');
+  const manifest = structuredClone(example);
+  manifest.compatibility = { platforms: [process.platform, other] };
+  manifest.server.mcp_config.platform_overrides = { [other]: { command: '${__dirname}/launcher' } };
+  const path = await zip([['manifest.json', JSON.stringify(manifest)], ['server.cjs', hello],
+    ['launcher', binary, 0o100755]]);
+  const flags = ['--arch', process.arch];
+  assert.match(error(path, flags), /Expected native/);
+  const report = check(path, [...flags, '--run']);
+  assert.ok(report.checks.some(c => c.stage === 'binary' && c.status === 'warn' && /Expected native/.test(c.message)));
+  assert.deepEqual(report.tools, ['hello']);
+});
+
 test('unsupported OS and missing commands have clear diagnostics', async () => {
   const manifest = structuredClone(example);
   manifest.compatibility = { platforms: [process.platform === 'win32' ? 'linux' : 'win32'] };
@@ -185,6 +200,25 @@ test('--arch riscv64 distinguishes 32-bit and 64-bit RISC-V ELF launchers', asyn
   binary.writeUInt16BE(243, 18);
   assert.match(error(await pack(1), flags), /ELF riscv32.*Expected native riscv64/);
   assert.ok(check(await pack(2), flags).checks.some(c => c.status === 'pass' && /ELF riscv64/.test(c.message)));
+});
+
+test('separator placeholders resolve to the bundled launcher for file and CPU checks', async () => {
+  const { manifest, binary } = nativeFixture('linux');
+  manifest.server.entry_point = 'bin/launcher';
+  manifest.server.mcp_config.command = '${__dirname}${/}bin${pathSeparator}launcher';
+  const pack = mode => zip([['manifest.json', JSON.stringify(manifest)], ['bin/launcher', binary, mode]]);
+  const file = await pack(0o100755);
+  check(file, ['--arch', 'x64']);
+  assert.match(error(file, ['--arch', 'arm64']), /Expected native arm64/);
+  assert.match(error(await pack(0o100644)), /execute bit/);
+});
+
+test('separator placeholders in bundled arguments still require the file to exist', async () => {
+  const manifest = structuredClone(example);
+  manifest.server.mcp_config.args = ['${__dirname}${pathSeparator}server.cjs'];
+  check(await fixture({ manifest }), ['--run']);
+  manifest.server.mcp_config.args = ['${__dirname}${pathSeparator}missing${/}server.cjs'];
+  assert.match(error(await fixture({ manifest })), /missing file "missing\/server.cjs"/);
 });
 
 test('publisher repair changes just the mode byte, refuses signatures and never overwrites', async () => {
@@ -275,6 +309,26 @@ test('user_config is explicit, respects platform overrides, and does not leak in
   writeFileSync(config, JSON.stringify({ test: 'private example' }));
   const report = check(file, ['--run', '--config', config]);
   assert.doesNotMatch(JSON.stringify(report), /private example/);
+});
+
+test('required user_config lists reject missing entries before launching the server', async () => {
+  const manifest = structuredClone(example);
+  manifest.user_config = { folders: { type: 'directory', title: 'Folders', description: 'Example', required: true, multiple: true } };
+  manifest.server.mcp_config.args.push('${user_config.folders}');
+  const received = join(root, 'received.json');
+  const server = `require('node:fs').writeFileSync(${JSON.stringify(received)}, JSON.stringify(process.argv.slice(2)));\n` + hello;
+  const file = await fixture({ manifest, server });
+  const config = join(root, 'folders.json');
+  const flags = ['--run', '--config', config];
+  for (const folders of [['first', ''], [null, 'second'], []]) {
+    writeFileSync(config, JSON.stringify({ folders }));
+    assert.match(error(file, flags), /Required user_config\.folders is missing/);
+    assert.equal(existsSync(received), false);
+  }
+  const folders = ['first', 'second'];
+  writeFileSync(config, JSON.stringify({ folders }));
+  check(file, flags);
+  assert.deepEqual(JSON.parse(readFileSync(received, 'utf8')), folders);
 });
 
 test('invalid options produce usage status 2', () => {

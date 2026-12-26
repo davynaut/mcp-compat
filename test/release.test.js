@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { identify } from '../src/binary.js';
 import { compareBaseline, snapshot, shape } from '../src/contracts.js';
+import { httpTransport } from '../src/http.js';
 
 const root = mkdtempSync(join(tmpdir(), 'compat-03-'));
 after(() => rmSync(root, { recursive: true, force: true, maxRetries: 3 }));
@@ -101,6 +102,28 @@ test('zero minLength and minItems are compatible but a numeric minimum of zero c
   assert.deepEqual(changes.filter(c => c.status === 'fail').map(c => c.message).sort(), [
     'search.offset tightened minimum.', 'search.query tightened minLength.', 'search.tags tightened minItems.',
   ]);
+});
+
+test('baseline bounds compare the integer values accepted by the previous schema', async () => {
+  const path = file('integer-bounds.json');
+  const tools = (type, minimum, maximum) => new Map([['search', shape({ type: 'object', properties: {
+    offset: { type, minimum, maximum },
+  } })]]);
+  const tightened = [
+    { status: 'fail', message: 'search.offset tightened minimum.' },
+    { status: 'fail', message: 'search.offset tightened maximum.' },
+  ];
+  writeFileSync(path, snapshot(tools('integer', 0.5, 10.5)));
+  assert.deepEqual(await compareBaseline(path, tools('integer', 1, 10)), []);
+  assert.deepEqual(await compareBaseline(path, tools('number', 1, 10)), []);
+  assert.deepEqual(await compareBaseline(path, tools('integer', 1.1, 9.9)), tightened);
+
+  writeFileSync(path, snapshot(tools(['integer', 'null'], -3.5, -0.5)));
+  assert.deepEqual(await compareBaseline(path, tools(['integer', 'null'], -3, -1)), []);
+  for (const type of ['number', ['integer', 'number']]) {
+    writeFileSync(path, snapshot(tools(type, 0.5, 10.5)));
+    assert.deepEqual(await compareBaseline(path, tools(type, 1, 10)), tightened);
+  }
 });
 
 test('malformed, missing and static baselines do not silently pass', async () => {
@@ -206,6 +229,29 @@ test('Streamable HTTP handles fragmented SSE, notifications and paginated discov
   assert.deepEqual(result.tools, ['first', 'second']);
   assert.ok(!result.checks.some(c => c.status === 'warn'));
   assert.deepEqual(steps, ['server/discover', 'tools/list', 'tools/list']);
+});
+
+test('HTTP discovery accepts CR-only SSE events without waiting for EOF', async t => {
+  const url = await local(t, (_req, res, msg) => {
+    const result = msg.method === 'server/discover' ? { supportedVersions: ['2026-07-28'], capabilities: { tools: {} } }
+      : { tools: [{ name: 'ping', inputSchema: { type: 'object' } }] };
+    res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+    res.write(': heartbeat\r\rdata: {"jsonrpc":"2.0",\rdata: "id":' + msg.id + ',"result":' + JSON.stringify(result) + '}\r\r');
+  });
+  const report = await cli(['http', url, '--protocol', 'modern', '--require-tool', 'ping', '--timeout', '3000']);
+  assert.deepEqual(report.tools, ['ping']);
+  assert.ok(!report.checks.some(c => c.status === 'warn'));
+});
+
+test('a CRLF split between chunks is one SSE line ending', async t => {
+  async function* chunks() {
+    yield Buffer.from('data: {"jsonrpc":"2.0",\r');
+    yield Buffer.from('\ndata: "id":1,"result":{}}\r\n\r\n');
+  }
+  t.mock.method(globalThis, 'fetch', () => new Response(chunks(), { headers: { 'Content-Type': 'text/event-stream' } }));
+  const rpc = httpTransport('http://127.0.0.1/', 'modern', assert.fail);
+  const reply = await rpc.request('tools/list', {}, 3000);
+  assert.deepEqual(reply.result, {});
 });
 
 test('explicit modern HTTP calls mirror annotated inputs and verify a real SSE result', async t => {
