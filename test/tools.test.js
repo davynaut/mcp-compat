@@ -109,6 +109,10 @@ test('output schemas and explicit JSON, structured and content checks detect inc
     .replace("content: [{ type: 'text', text: 'Hello!' }]", "structuredContent: {n:5}, content: [{ type: 'text', text: '{\"n\":5}' }]");
   const check = { ...greeting, expect: { structuredContent: { n: 5 }, json: { n: 5 }, contentType: 'text', textContains: '5' } };
   run(fixture(server), [check]);
+  const draft07 = server.replace('outputSchema: {', "outputSchema: { $schema: 'https://json-schema.org/draft-07/schema#',");
+  assert.equal(run(fixture(draft07), [check]).toolTests.passed, 1);
+  const wrongType = fixture(draft07.replace('structuredContent: {n:5}', "structuredContent: {n:'5'}"));
+  assert.match(run(wrongType, [check], [], 1).toolTests.cases[0].reason, /output schema \(type\)/);
   for (const [replacement, error] of [["structuredContent: {n:'5'},", /output schema/], ['', /Missing structuredContent/]]) {
     const result = run(fixture(server.replace('structuredContent: {n:5},', replacement)), [check], [], 1);
     assert.match(result.toolTests.cases[0].reason, error);
