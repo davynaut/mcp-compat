@@ -96,6 +96,8 @@ Calls run sequentially. `timeoutMs` limits one request and `maxDurationMs` check
 
 Reports show case names, tool names, timings, failure reasons and distinct tools with a passing test. Keep names free of sensitive data. Raw arguments, expected values and response bodies are omitted. Dry runs start the server for discovery and mark unexecuted tests as skipped. A passing case covers that input only.
 
+When `--require-all-tools` checks coverage, the JSON report lists discovered tools without a test case in `toolTests.missingTools`. An empty array means every discovered tool has a case, even if a case failed or was skipped. Only tools with a passing case count toward `toolTests.covered`. If the coverage check did not run, the report omits `missingTools`.
+
 ## Compare releases
 
 Use the same host, protocol and test configuration for both versions. Save a known working tool list, then compare a candidate against it.

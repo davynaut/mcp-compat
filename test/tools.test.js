@@ -35,11 +35,13 @@ test('discovery and dry runs make zero calls, full coverage executes exactly the
   const folder = fixture();
   assert.equal(run(folder).toolTests, undefined);
   const dry = run(folder, [greeting], ['--dry-run']).toolTests;
+  assert.equal('missingTools' in dry, false);
   assert.equal(dry.skipped, 1);
   assert.equal(dry.called, 0);
   assert.equal(existsSync(join(folder, 'calls')), false);
   const suite = run(folder, [greeting, { ...greeting, name: 'Second' }], ['--protocol', 'legacy', '--require-all-tools']).toolTests;
   assert.equal(suite.passed, 2);
+  assert.deepEqual(suite.missingTools, []);
   assert.equal(suite.covered, 1);
   assert.equal(read(join(folder, 'calls')), 'xx');
 });
@@ -59,12 +61,16 @@ test('invalid arguments or missing tools anywhere in the plan block every call',
   assert.equal(existsSync(join(folder, 'calls')), false);
 });
 
-test('missing coverage blocks calls and shows up in JUnit', () => {
+test('missing coverage lists unplanned tools in JSON, blocks calls and shows up in JUnit', () => {
   const folder = fixture(hello.replace('tools: [tool]', "tools: [tool, {...tool, name: 'other'}]"));
   const xml = join(folder, 'check.xml');
   const result = run(folder, [greeting], ['--require-all-tools', '--junit', xml], 1);
+  assert.deepEqual(result.toolTests.missingTools, ['other']);
   assert.equal(result.toolTests.called, 0);
   assert.match(read(xml), /failures="1" skipped="1"/);
+  const dry = run(folder, [greeting], ['--require-all-tools', '--dry-run'], 1);
+  assert.deepEqual(dry.toolTests.missingTools, ['other']);
+  assert.equal(dry.toolTests.skipped, 1);
   assert.equal(existsSync(join(folder, 'calls')), false);
 });
 
@@ -81,9 +87,11 @@ test('unannotated, destructive or external tools require per-case opt-in', () =>
 test('a wrong answer fails even when discovery succeeds, reports escape names and omit payloads', () => {
   const folder = fixture(hello.replace('Hello!', 'private-response'));
   const xml = join(folder, 'check.xml'), html = join(folder, 'report.html');
-  const report = run(folder, [{ ...greeting, expect: { text: 'private-expected' } }], ['--junit', xml, '--report', html], 1);
+  const report = run(folder, [{ ...greeting, expect: { text: 'private-expected' } }], ['--require-all-tools', '--junit', xml, '--report', html], 1);
   assert.deepEqual(report.tools, ['hello']);
   assert.equal(report.toolTests.failed, 1);
+  assert.deepEqual(report.toolTests.missingTools, []);
+  assert.equal(report.toolTests.covered, 0);
   assert.match(read(xml), /&quot;you&quot; &lt;&amp;&gt;/);
   assert.match(read(xml), /failures="1"/);
   assert.match(read(html), /0\/1 tools with passing tests/);

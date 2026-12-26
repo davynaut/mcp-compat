@@ -142,7 +142,7 @@ export function initTests(options) {
 export async function testTools({ options, report, definitions, call, remaining, add }) {
   const tests = options.tests, summary = report.toolTests;
   const worker = validator(remaining);
-  const compiled = new Set(), planned = new Set(tests.map(t => t.tool)), covered = new Set();
+  const compiled = new Set(), covered = new Set();
   const headers = [];
   const finish = (i, error) => {
     const c = summary.cases[i];
@@ -178,10 +178,13 @@ export async function testTools({ options, report, definitions, call, remaining,
         break;
       }
     }
-    const missing = report.tools?.filter(name => !planned.has(name)) ?? [];
-    if (missing.length && options.requireAll) {
-      add('fail', missing.length + ' discovered tools have no test case.');
-      return;
+    if (options.requireAll) {
+      const planned = new Set(tests.map(t => t.tool));
+      summary.missingTools = report.tools?.filter(name => !planned.has(name)) ?? [];
+      if (summary.missingTools.length) {
+        add('fail', summary.missingTools.length + ' discovered tools have no test case.');
+        return;
+      }
     }
     if (summary.failed) return;
     if (options.dryRun) {
