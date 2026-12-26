@@ -6223,11 +6223,12 @@ function httpTransport(url, mode) {
 var import_node_crypto3 = require("node:crypto");
 var import_promises6 = require("node:fs/promises");
 var limit = 8 * 1024 * 1024;
+var maxDepth = 32;
 var record = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var own = (v, key) => Object.hasOwn(v, key);
 var unique = (items) => [...new Set(items)].sort();
 function shape(schema, depth = 0) {
-  if (!record(schema) || depth > 32) return { opaque: true };
+  if (!record(schema) || depth > maxDepth) return { opaque: true };
   const node = {};
   if (schema.type) node.types = unique([].concat(schema.type).filter((t) => typeof t === "string"));
   if (Array.isArray(schema.required)) node.required = unique(schema.required.filter((t) => typeof t === "string"));
@@ -6251,7 +6252,8 @@ function snapshot(contracts, protocol) {
   return text;
 }
 function valid(s, depth = 0) {
-  if (!record(s) || depth > 32) return false;
+  if (!record(s)) return false;
+  if (depth > maxDepth) return s.opaque === true && Object.keys(s).length === 1;
   for (const key of ["types", "required", "choices"]) {
     if (own(s, key) && (!Array.isArray(s[key]) || s[key].some((i) => typeof i !== "string"))) return false;
   }
