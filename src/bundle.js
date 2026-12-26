@@ -118,6 +118,13 @@ export function launchConfig(server, platform) {
     env: override.env ?? base.env ?? {} };
 }
 
+// Static checks use the bundle index's forward slashes, regardless of the host OS.
+export function launchPaths(server, platform) {
+  const { command, args } = launchConfig(server, platform);
+  const expand = value => value.replaceAll('${/}', '/').replaceAll('${pathSeparator}', '/');
+  return { command: expand(command), args: args.map(expand) };
+}
+
 export function checkFiles(bundle) {
   const { manifest, entries } = bundle;
   const { server } = manifest;
@@ -142,7 +149,7 @@ export function checkFiles(bundle) {
     if (!targets.includes(key)) warnings.push(`Unknown platform override "${key}". Use win32, darwin or linux.`);
   }
   for (const platform of platforms) {
-    const { command, args } = launchConfig(server, platform);
+    const { command, args } = launchPaths(server, platform);
     if (!command.trim()) errors.push(`${platform}: empty launch command.`);
     const local = /^\$\{__dirname\}[\\/]/;
     if (local.test(command) || /^\.?[\\/]/.test(command) || /^[A-Za-z]:/.test(command) ||
