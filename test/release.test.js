@@ -1,6 +1,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
 import { once } from 'node:events';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -86,6 +87,33 @@ test('contracts handle removed tools, nested inputs, type narrowing, enums and o
   assert.match(messages, /rows\[\].old/);
   assert.match(messages, /Tool "b"/);
   assert.doesNotMatch(messages, /optional|__proto__/);
+});
+
+test('enum and const ignore object key order but preserve values and array order', async () => {
+  const path = file('choices.json');
+  const tools = (size, steps) => new Map([['draw', shape({ type: 'object', properties: {
+    size: { enum: [size] }, steps: { const: steps },
+  } })]]);
+  const size = { width: 2, height: 3 };
+  const reordered = { height: 3, width: 2 };
+  const original = tools(size, [size, 'private-step']);
+  const text = snapshot(original);
+  assert.doesNotMatch(text, /width|height|private-step/);
+  writeFileSync(path, text);
+  const same = tools(reordered, [reordered, 'private-step']);
+  assert.deepEqual(await compareBaseline(path, same), []);
+  assert.equal(snapshot(same), text);
+
+  const changed = tools({ width: 4, height: 3 }, ['private-step', size]);
+  assert.deepEqual((await compareBaseline(path, changed)).map(c => c.message), [
+    'draw.size restricts allowed values.', 'draw.steps restricts allowed values.',
+  ]);
+
+  // Older snapshots hashed the original serialization of each choice.
+  const legacy = JSON.parse(text);
+  legacy.tools.draw.properties.size.choices = [createHash('sha256').update(JSON.stringify(size)).digest('hex')];
+  writeFileSync(path, JSON.stringify(legacy));
+  assert.deepEqual(await compareBaseline(path, original), []);
 });
 
 test('zero minLength and minItems are compatible but a numeric minimum of zero can break inputs', async () => {
