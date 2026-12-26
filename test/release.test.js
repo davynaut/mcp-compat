@@ -233,3 +233,25 @@ test('HTTP rejects redirects, invalid IDs, leaked URL values and stalled respons
     assert.doesNotMatch(JSON.stringify(result), /secret|private/);
   }
 });
+
+test('HTTP SSE flushes a final frame at EOF and auto-fallback accepts HTTP 501 on server/discover', async t => {
+  const url = await local(t, (req, res, msg) => {
+    if (msg.method === 'server/discover') return res.writeHead(501).end();
+    if (!msg.id) return res.writeHead(202).end();
+    const result = msg.method === 'initialize'
+      ? { serverInfo: { name: 'eof-demo', version: '1' }, capabilities: { tools: {} }, protocolVersion: '2025-11-25' }
+      : { tools: [{ name: 'ping', inputSchema: { type: 'object' } }] };
+    res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+    res.end('data: ' + JSON.stringify({ jsonrpc: '2.0', id: msg.id, result }) + '\n');
+  });
+  const ok = await cli(['http', url, '--require-tool', 'ping']);
+  assert.equal(ok.protocol, '2025-11-25');
+  assert.deepEqual(ok.tools, ['ping']);
+
+  const badUrl = await local(t, (_req, res) => {
+    res.writeHead(200, { 'Content-Type': 'text/event-stream' });
+    res.end('data: {"jsonrpc":"2.0","method":"notifications/progress"}\n');
+  });
+  const fail = await cli(['http', badUrl, '--protocol', 'modern'], 1);
+  assert.match(fail.checks.at(-1).message, /Event stream ended without the matching RPC response/);
+});
