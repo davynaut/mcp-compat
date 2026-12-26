@@ -4,17 +4,23 @@ import { launchPaths } from './bundle.js';
 
 const cpu = { 7: 'ia32', 12: 'arm', 0x1000007: 'x64', 0x100000c: 'arm64' };
 const elf = { 3: 'ia32', 40: 'arm', 62: 'x64', 183: 'arm64' };
-// EM_RISCV is shared by RV32 and RV64. EI_CLASS distinguishes the two.
-const riscv = { 1: 'riscv32', 2: 'riscv64' };
 const pe = { 0x14c: 'ia32', 0x1c4: 'arm', 0x8664: 'x64', 0xaa64: 'arm64' };
 export const architectures = ['x64', 'arm64', 'ia32', 'arm', 'riscv64'];
+
+function riscvArch(buf) {
+  if (buf[4] === 2) return 'riscv64';
+  // ELF32 can also target RV64. Its e_flags field is at bytes 36–39.
+  if (buf[4] !== 1 || buf.length < 40) return 'unknown';
+  const flags = buf[5] === 1 ? buf.readUInt32LE(36) : buf.readUInt32BE(36);
+  return (flags & 0x20) ? 'riscv64' : 'riscv32'; // EF_RISCV_RV64ILP32
+}
 
 export function identify(buf) {
   if (buf.length < 20) return;
   const magic = buf.readUInt32BE();
   if (magic === 0x7f454c46 && [1, 2].includes(buf[5])) {
     const id = buf[5] === 1 ? buf.readUInt16LE(18) : buf.readUInt16BE(18);
-    const arch = id === 243 ? riscv[buf[4]] : elf[id];
+    const arch = id === 243 ? riscvArch(buf) : elf[id];
     return { format: 'ELF', os: 'linux', arch: [arch || 'unknown'] };
   }
   if (buf.readUInt16LE() === 0x5a4d && buf.length >= 64) {

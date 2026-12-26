@@ -202,6 +202,25 @@ test('--arch riscv64 distinguishes 32-bit and 64-bit RISC-V ELF launchers', asyn
   assert.ok(check(await pack(2), flags).checks.some(c => c.status === 'pass' && /ELF riscv64/.test(c.message)));
 });
 
+test('ELF32 RV64ILP32 launchers target RV64 in either byte order', async () => {
+  const { manifest, binary } = nativeFixture('linux');
+  binary[4] = 1; // ELFCLASS32
+  const pack = bytes => zip([['manifest.json', JSON.stringify(manifest)], ['launcher', bytes, 0o100755]]);
+  const flags = ['--arch', 'riscv64'];
+  for (const order of [1, 2]) {
+    binary[5] = order;
+    const endian = order === 1 ? 'LE' : 'BE';
+    binary[`writeUInt16${endian}`](243, 18);
+    binary[`writeUInt32${endian}`](0x25, 36); // RV64ILP32 with RVC and double-float flags
+    const report = check(await pack(binary), flags);
+    assert.ok(report.checks.some(c => c.status === 'pass' && /ELF riscv64/.test(c.message)));
+    binary[`writeUInt32${endian}`](0x05, 36);
+    assert.match(error(await pack(binary), flags), /ELF riscv32/);
+  }
+  const truncated = check(await pack(binary.subarray(0, 39)), flags);
+  assert.ok(truncated.checks.some(c => c.status === 'warn' && /ELF unknown/.test(c.message)));
+});
+
 test('separator placeholders resolve to the bundled launcher for file and CPU checks', async () => {
   const { manifest, binary } = nativeFixture('linux');
   manifest.server.entry_point = 'bin/launcher';
