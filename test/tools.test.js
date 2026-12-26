@@ -59,6 +59,19 @@ test('invalid arguments or missing tools anywhere in the plan block every call',
   assert.equal(existsSync(join(folder, 'calls')), false);
 });
 
+test('both Draft-07 schema URLs validate tool arguments offline', () => {
+  for (const scheme of ['http', 'https']) {
+    const schema = { $schema: scheme + '://json-schema.org/draft-07/schema#', type: 'object',
+      properties: { count: { type: 'integer' } }, required: ['count'] };
+    const folder = fixture(hello.replace("{ type: 'object', properties: {} }", JSON.stringify(schema)));
+    const valid = { ...greeting, arguments: { count: 1 } };
+    assert.equal(run(folder, [valid], ['--dry-run']).toolTests.failed, 0);
+    const bad = run(folder, [greeting], ['--dry-run'], 1);
+    assert.match(bad.toolTests.cases[0].reason, /input schema \(required\)/);
+    assert.equal(existsSync(join(folder, 'calls')), false);
+  }
+});
+
 test('missing coverage blocks calls and shows up in JUnit', () => {
   const folder = fixture(hello.replace('tools: [tool]', "tools: [tool, {...tool, name: 'other'}]"));
   const xml = join(folder, 'check.xml');
