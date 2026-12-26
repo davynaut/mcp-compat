@@ -3,13 +3,14 @@ import { open } from 'node:fs/promises';
 import { Problem } from './bundle.js';
 
 const limit = 8 * 1024 * 1024;
+const maxDepth = 32;
 const record = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const own = (v, key) => Object.hasOwn(v, key);
 const unique = items => [...new Set(items)].sort();
 
 // Save field shapes, never descriptions, example values, defaults or credentials.
 export function shape(schema, depth = 0) {
-  if (!record(schema) || depth > 32) return { opaque: true };
+  if (!record(schema) || depth > maxDepth) return { opaque: true };
   const node = {};
   if (schema.type) node.types = unique([].concat(schema.type).filter(t => typeof t === 'string'));
   if (Array.isArray(schema.required)) node.required = unique(schema.required.filter(t => typeof t === 'string'));
@@ -35,7 +36,9 @@ export function snapshot(contracts, protocol) {
 }
 
 function valid(s, depth = 0) {
-  if (!record(s) || depth > 32) return false;
+  if (!record(s)) return false;
+  // Beyond the limit, accept only the terminal marker emitted by shape().
+  if (depth > maxDepth) return s.opaque === true && Object.keys(s).length === 1;
   for (const key of ['types', 'required', 'choices']) {
     if (own(s, key) && (!Array.isArray(s[key]) || s[key].some(i => typeof i !== 'string'))) return false;
   }
