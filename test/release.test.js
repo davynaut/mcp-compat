@@ -114,6 +114,10 @@ test('enum and const ignore object key order but preserve values and array order
   legacy.tools.draw.properties.size.choices = [createHash('sha256').update(JSON.stringify(size)).digest('hex')];
   writeFileSync(path, JSON.stringify(legacy));
   assert.deepEqual(await compareBaseline(path, original), []);
+  const resized = tools({ width: 4, height: 3 }, [size, 'private-step']);
+  assert.deepEqual(await compareBaseline(path, resized), [
+    { status: 'fail', message: 'draw.size restricts allowed values.' },
+  ]);
 });
 
 test('zero minLength and minItems are compatible but a numeric minimum of zero can break inputs', async () => {
