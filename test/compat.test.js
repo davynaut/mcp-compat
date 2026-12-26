@@ -167,6 +167,21 @@ function nativeFixture(os, cpu = 'x64') {
   return { binary, manifest };
 }
 
+test('--arch riscv64 distinguishes 32-bit and 64-bit RISC-V ELF launchers', async () => {
+  const { manifest, binary } = nativeFixture('linux');
+  binary.writeUInt16LE(243, 18); // EM_RISCV
+  const pack = elfClass => {
+    binary[4] = elfClass;
+    return zip([['manifest.json', JSON.stringify(manifest)], ['launcher', binary, 0o100755]]);
+  };
+  const flags = ['--arch', 'riscv64'];
+  assert.match(error(await pack(1), flags), /ELF riscv32.*Expected native riscv64/);
+  const good = check(await pack(2), flags);
+  assert.ok(good.checks.some(c => c.status === 'pass' && /ELF riscv64/.test(c.message)));
+  const invalid = check(await pack(0), flags);
+  assert.ok(invalid.checks.some(c => c.status === 'warn' && /ELF unknown/.test(c.message)));
+});
+
 test('publisher repair changes just the mode byte, refuses signatures and never overwrites', async () => {
   for (const os of ['linux', 'darwin']) {
     const { manifest, binary } = nativeFixture(os, 'arm64');
