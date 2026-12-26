@@ -6140,9 +6140,9 @@ async function message(response, id) {
   if (type !== "application/json" && !stream) throw new Problem("Expected application/json or text/event-stream.");
   if (!response.body) throw new Problem("Empty HTTP response from MCP endpoint.");
   const decoder = new TextDecoder();
-  let data = "", size = 0;
+  let data = "", size = 0, trailingCR = false;
   function parseFrame(frame) {
-    const event = frame.split(/\r?\n/).filter((s) => s.startsWith("data:")).map((s) => s.slice(5).trimStart()).join("\n");
+    const event = frame.split("\n").filter((s) => s.startsWith("data:")).map((s) => s.slice(5).trimStart()).join("\n");
     if (!event) return void 0;
     const value = decode(event);
     return value?.id === id && !value.method ? value : void 0;
@@ -6150,9 +6150,16 @@ async function message(response, id) {
   for await (const chunk of response.body) {
     size += chunk.byteLength;
     if (size > 4194304) throw new Problem("HTTP response exceeds 4 MiB.");
-    data += decoder.decode(chunk, { stream: true });
-    if (!stream) continue;
-    const frames = data.split(/\r?\n\r?\n/);
+    let text = decoder.decode(chunk, { stream: true });
+    if (!stream) {
+      data += text;
+      continue;
+    }
+    if (!text) continue;
+    if (trailingCR && text.startsWith("\n")) text = text.slice(1);
+    trailingCR = text.endsWith("\r");
+    data += text.replace(/\r\n?/g, "\n");
+    const frames = data.split("\n\n");
     data = frames.pop();
     for (const frame of frames) {
       const value = parseFrame(frame);
