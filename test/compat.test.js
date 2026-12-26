@@ -142,6 +142,21 @@ test('a Windows-packed direct Unix launcher needs executable metadata', async ()
   assert.equal(check(await pack(0o100755)).ok, true);
 });
 
+test('a CPU mismatch on another OS fails static checks but allows a host probe', async () => {
+  const other = process.platform === 'linux' ? 'darwin' : 'linux';
+  const { binary } = nativeFixture(other, process.arch === 'arm64' ? 'x64' : 'arm64');
+  const manifest = structuredClone(example);
+  manifest.compatibility = { platforms: [process.platform, other] };
+  manifest.server.mcp_config.platform_overrides = { [other]: { command: '${__dirname}/launcher' } };
+  const path = await zip([['manifest.json', JSON.stringify(manifest)], ['server.cjs', hello],
+    ['launcher', binary, 0o100755]]);
+  const flags = ['--arch', process.arch];
+  assert.match(error(path, flags), /Expected native/);
+  const report = check(path, [...flags, '--run']);
+  assert.ok(report.checks.some(c => c.stage === 'binary' && c.status === 'warn' && /Expected native/.test(c.message)));
+  assert.deepEqual(report.tools, ['hello']);
+});
+
 test('unsupported OS and missing commands have clear diagnostics', async () => {
   const manifest = structuredClone(example);
   manifest.compatibility = { platforms: [process.platform === 'win32' ? 'linux' : 'win32'] };

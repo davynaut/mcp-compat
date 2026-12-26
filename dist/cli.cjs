@@ -5873,12 +5873,13 @@ async function inspectLaunchers(bundle, platforms, options2) {
     }
     const target = options2.arch ?? (options2.run && platform === process.platform ? process.arch : null);
     const info = `${platform} launcher "${path}" is ${binary.format} ${binary.arch.join("/")}`;
+    const otherPlatform = platform !== process.platform;
     let status = "pass", message2 = info;
     if (platform !== binary.os) {
-      status = (options2.run || options2.fix) && platform !== process.platform ? "warn" : "fail";
+      status = (options2.run || options2.fix) && otherPlatform ? "warn" : "fail";
       message2 += ` for ${binary.os}. The declared OS does not match.`;
     } else if (target && !binary.arch.includes(target)) {
-      status = binary.arch.includes("unknown") ? "warn" : "fail";
+      status = binary.arch.includes("unknown") || options2.run && otherPlatform ? "warn" : "fail";
       message2 += `. Expected native ${target}.`;
     }
     findings.push({ status, message: message2, binary: { path, platform, ...binary } });
