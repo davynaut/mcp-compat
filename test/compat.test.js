@@ -180,6 +180,11 @@ test('--arch riscv64 distinguishes 32-bit and 64-bit RISC-V ELF launchers', asyn
   assert.ok(good.checks.some(c => c.status === 'pass' && /ELF riscv64/.test(c.message)));
   const invalid = check(await pack(0), flags);
   assert.ok(invalid.checks.some(c => c.status === 'warn' && /ELF unknown/.test(c.message)));
+
+  binary[5] = 2; // ELFDATA2MSB
+  binary.writeUInt16BE(243, 18);
+  assert.match(error(await pack(1), flags), /ELF riscv32.*Expected native riscv64/);
+  assert.ok(check(await pack(2), flags).checks.some(c => c.status === 'pass' && /ELF riscv64/.test(c.message)));
 });
 
 test('publisher repair changes just the mode byte, refuses signatures and never overwrites', async () => {
