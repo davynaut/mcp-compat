@@ -62,13 +62,14 @@ export async function inspectLaunchers(bundle, platforms, options) {
     }
     const target = options.arch ?? (options.run && platform === process.platform ? process.arch : null);
     const info = `${platform} launcher "${path}" is ${binary.format} ${binary.arch.join('/')}`;
+    const otherPlatform = platform !== process.platform;
     let status = 'pass', message = info;
     if (platform !== binary.os) {
       // A host probe can still verify its own launcher when another target is misdeclared.
-      status = (options.run || options.fix) && platform !== process.platform ? 'warn' : 'fail';
+      status = (options.run || options.fix) && otherPlatform ? 'warn' : 'fail';
       message += ` for ${binary.os}. The declared OS does not match.`;
     } else if (target && !binary.arch.includes(target)) {
-      status = binary.arch.includes('unknown') ? 'warn' : 'fail';
+      status = binary.arch.includes('unknown') || (options.run && otherPlatform) ? 'warn' : 'fail';
       message += `. Expected native ${target}.`;
     }
     findings.push({ status, message, binary: { path, platform, ...binary } });
