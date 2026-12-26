@@ -29,7 +29,8 @@ export async function resolveLaunch(bundle, file) {
   const vars = new Map([['__dirname', root], ['/', sep], ['pathSeparator', sep], ['HOME', homedir()]]);
   for (const [key, option] of Object.entries(manifest.user_config ?? {})) {
     const value = Object.hasOwn(input, key) ? input[key] : option.default;
-    if (option.required && (value == null || value === '' || (Array.isArray(value) && !value.length))) {
+    const values = Array.isArray(value) ? value : [value];
+    if (option.required && (!values.length || values.some(item => item == null || item === ''))) {
       throw new Problem(`Required user_config.${key} is missing. Provide a test value with --config.`);
     }
     vars.set('user_config.' + key, value ?? '');
