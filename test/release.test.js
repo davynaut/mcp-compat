@@ -65,6 +65,21 @@ test('contracts handle removed tools, nested inputs, type narrowing, enums and o
   assert.doesNotMatch(messages, /optional|__proto__/);
 });
 
+test('zero minLength and minItems are compatible but a numeric minimum of zero can break inputs', async () => {
+  const path = file('bounds.json');
+  const tools = (size, minimum) => new Map([['search', shape({ type: 'object', properties: {
+    query: { type: 'string', minLength: size },
+    tags: { type: 'array', minItems: size },
+    offset: { type: 'integer', minimum },
+  } })]]);
+  writeFileSync(path, snapshot(tools()));
+  assert.deepEqual(await compareBaseline(path, tools(0)), []);
+  const changes = await compareBaseline(path, tools(1, 0));
+  assert.deepEqual(changes.filter(c => c.status === 'fail').map(c => c.message).sort(), [
+    'search.offset tightened minimum.', 'search.query tightened minLength.', 'search.tags tightened minItems.',
+  ]);
+});
+
 test('malformed, missing and static baselines do not silently pass', async () => {
   const path = file('bad.json');
   writeFileSync(path, '{"format":"mcp-compat/1","tools":{"test":[]}}');
