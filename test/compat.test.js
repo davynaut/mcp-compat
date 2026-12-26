@@ -104,6 +104,15 @@ test('rejects invalid or missing manifests, malformed ZIPs and case conflicts', 
   assert.match(error(invalid), /ZIP/);
 });
 
+test('rejects Windows-reserved characters in archive paths on every host', async () => {
+  const pack = name => zip([['manifest.json', JSON.stringify(example)], ['server.cjs', hello], [name, 'data']]);
+  for (const char of '<>"|?*') {
+    assert.match(error(await pack(`assets/file${char}1.txt`)), /nonportable path/);
+  }
+  assert.match(error(await pack('assets?/file.txt')), /nonportable path/);
+  check(await pack('assets/file (1) + [2].txt'));
+});
+
 test('rejects symlink entries and unsafe paths without writing outside extraction', async () => {
   const file = await zip([['link', 'target', 0o120777]]);
   assert.match(error(file), /links/);
