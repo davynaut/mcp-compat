@@ -5823,15 +5823,22 @@ var import_node_crypto = require("node:crypto");
 var import_promises3 = require("node:fs/promises");
 var import_node_path2 = require("node:path");
 var cpu = { 7: "ia32", 12: "arm", 16777223: "x64", 16777228: "arm64" };
-var elf = { 3: "ia32", 40: "arm", 62: "x64", 183: "arm64", 243: "riscv64" };
+var elf = { 3: "ia32", 40: "arm", 62: "x64", 183: "arm64" };
 var pe = { 332: "ia32", 452: "arm", 34404: "x64", 43620: "arm64" };
 var architectures = ["x64", "arm64", "ia32", "arm", "riscv64"];
+function riscvArch(buf) {
+  if (buf[4] === 2) return "riscv64";
+  if (buf[4] !== 1 || buf.length < 40) return "unknown";
+  const flags = buf[5] === 1 ? buf.readUInt32LE(36) : buf.readUInt32BE(36);
+  return flags & 32 ? "riscv64" : "riscv32";
+}
 function identify(buf) {
   if (buf.length < 20) return;
   const magic = buf.readUInt32BE();
   if (magic === 2135247942 && [1, 2].includes(buf[5])) {
     const id = buf[5] === 1 ? buf.readUInt16LE(18) : buf.readUInt16BE(18);
-    return { format: "ELF", os: "linux", arch: [elf[id] || "unknown"] };
+    const arch = id === 243 ? riscvArch(buf) : elf[id];
+    return { format: "ELF", os: "linux", arch: [arch || "unknown"] };
   }
   if (buf.readUInt16LE() === 23117 && buf.length >= 64) {
     const offset = buf.readUInt32LE(60);
