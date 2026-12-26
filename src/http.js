@@ -79,21 +79,22 @@ async function message(response, id) {
     data = frames.pop();
     for (const frame of frames) {
       const value = parseFrame(frame);
-      if (value !== undefined) return value;
+      if (value !== undefined) return { reply: value };
     }
   }
   const tail = data + decoder.decode();
   if (stream) {
     const value = parseFrame(tail);
-    if (value !== undefined) return value;
+    if (value !== undefined) return { reply: value, missingBlankLine: true };
     throw new Problem('Event stream ended without the matching RPC response.');
   }
-  return decode(tail);
+  return { reply: decode(tail) };
 }
 
 // POST only. Never follow a redirect carrying a session ID or send caller credentials.
-export function httpTransport(url, mode) {
+export function httpTransport(url, mode, onWarning) {
   let sequence = 0, session, version;
+  let warnedAboutFraming = false;
   function headers(method, revision) {
     const h = { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' };
     if (method) h['Mcp-Method'] = method;
@@ -120,11 +121,15 @@ export function httpTransport(url, mode) {
         if (response.status !== 202) throw new Problem('Expected HTTP 202 for notifications/initialized.');
         return;
       }
-      const reply = await message(response, id);
+      const { reply, missingBlankLine } = await message(response, id);
       if (reply?.jsonrpc !== '2.0' || reply.id !== id ||
           Object.hasOwn(reply, 'error') === Object.hasOwn(reply, 'result') ||
           (reply.error !== undefined && !Number.isInteger(reply.error?.code)))
         throw new Problem('Malformed HTTP JSON-RPC response or mismatched request ID.');
+      if (missingBlankLine && !warnedAboutFraming) {
+        warnedAboutFraming = true;
+        onWarning('Recovered an SSE response missing its final blank line. End each event with a blank line so other clients receive it.');
+      }
       if (method === 'initialize' && reply.result) {
         session = response.headers.get('mcp-session-id');
         version = reply.result.protocolVersion;

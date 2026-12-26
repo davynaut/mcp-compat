@@ -6150,19 +6150,20 @@ async function message(response, id) {
     data = frames.pop();
     for (const frame of frames) {
       const value = parseFrame(frame);
-      if (value !== void 0) return value;
+      if (value !== void 0) return { reply: value };
     }
   }
   const tail = data + decoder.decode();
   if (stream) {
     const value = parseFrame(tail);
-    if (value !== void 0) return value;
+    if (value !== void 0) return { reply: value, missingBlankLine: true };
     throw new Problem("Event stream ended without the matching RPC response.");
   }
-  return decode(tail);
+  return { reply: decode(tail) };
 }
-function httpTransport(url, mode) {
+function httpTransport(url, mode, onWarning) {
   let sequence = 0, session, version;
+  let warnedAboutFraming = false;
   function headers(method, revision) {
     const h = { "Content-Type": "application/json", Accept: "application/json, text/event-stream" };
     if (method) h["Mcp-Method"] = method;
@@ -6192,9 +6193,13 @@ function httpTransport(url, mode) {
         if (response.status !== 202) throw new Problem("Expected HTTP 202 for notifications/initialized.");
         return;
       }
-      const reply = await message(response, id);
+      const { reply, missingBlankLine } = await message(response, id);
       if (reply?.jsonrpc !== "2.0" || reply.id !== id || Object.hasOwn(reply, "error") === Object.hasOwn(reply, "result") || reply.error !== void 0 && !Number.isInteger(reply.error?.code))
         throw new Problem("Malformed HTTP JSON-RPC response or mismatched request ID.");
+      if (missingBlankLine && !warnedAboutFraming) {
+        warnedAboutFraming = true;
+        onWarning("Recovered an SSE response missing its final blank line. End each event with a blank line so other clients receive it.");
+      }
       if (method === "initialize" && reply.result) {
         session = response.headers.get("mcp-session-id");
         version = reply.result.protocolVersion;
@@ -6584,11 +6589,11 @@ async function stop(child) {
   child.stdout.destroy();
   child.stderr.destroy();
 }
-async function probe(bundle, options2, report, onHandshake, contracts, onDiscovery) {
+async function probe(bundle, options2, report, { contracts, onHandshake, onDiscovery, onWarning }) {
   const deadline = Date.now() + options2.timeout;
   let child, rpc;
   try {
-    if (options2.url) rpc = httpTransport(options2.url, options2.protocol);
+    if (options2.url) rpc = httpTransport(options2.url, options2.protocol, onWarning);
     else {
       const { command, args, env } = await resolveLaunch(bundle, options2.config);
       child = (0, import_node_child_process.spawn)(command, args, { cwd: bundle.root, env, shell: false, windowsHide: true });
@@ -7283,10 +7288,11 @@ async function check(options2, view, live) {
       add("skip", "Static only. Use --run for a trusted bundle.");
     } else {
       stage = "runtime";
-      await probe(bundle, options2, report, (version) => {
+      const onHandshake = (version) => {
         add("pass", `Negotiated MCP ${version} on ${process.platform}/${process.arch}`);
         stage = "tools";
-      }, contracts, async (session) => {
+      };
+      const onDiscovery = async (session) => {
         if (report.tools === null) add("skip", "Server does not advertise tools.");
         else add("pass", `${report.tools.length} discovered${report.tools.length ? " \xB7 " + report.tools.join(", ") : ""}`);
         if (options2.baseline) {
@@ -7303,6 +7309,12 @@ async function check(options2, view, live) {
           stage = "call";
           await testTools({ options: options2, report, add, ...session });
         }
+      };
+      await probe(bundle, options2, report, {
+        contracts,
+        onHandshake,
+        onDiscovery,
+        onWarning: (message2) => add("warn", message2)
       });
     }
     report.ok = !report.checks.some((c) => c.status === "fail");

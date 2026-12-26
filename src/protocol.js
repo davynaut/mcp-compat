@@ -211,11 +211,11 @@ async function stop(child) {
   child.stderr.destroy();
 }
 
-export async function probe(bundle, options, report, onHandshake, contracts, onDiscovery) {
+export async function probe(bundle, options, report, { contracts, onHandshake, onDiscovery, onWarning }) {
   const deadline = Date.now() + options.timeout;
   let child, rpc;
   try {
-    if (options.url) rpc = httpTransport(options.url, options.protocol);
+    if (options.url) rpc = httpTransport(options.url, options.protocol, onWarning);
     else {
       const { command, args, env } = await resolveLaunch(bundle, options.config);
       child = spawn(command, args, { cwd: bundle.root, env, shell: false, windowsHide: true });

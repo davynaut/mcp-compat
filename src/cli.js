@@ -155,10 +155,11 @@ async function check(options, view, live) {
       add('skip', 'Static only. Use --run for a trusted bundle.');
     } else {
       stage = 'runtime';
-      await probe(bundle, options, report, version => {
+      const onHandshake = version => {
         add('pass', `Negotiated MCP ${version} on ${process.platform}/${process.arch}`);
         stage = 'tools';
-      }, contracts, async session => {
+      };
+      const onDiscovery = async session => {
         if (report.tools === null) add('skip', 'Server does not advertise tools.');
         else add('pass', `${report.tools.length} discovered${report.tools.length ? ' · ' + report.tools.join(', ') : ''}`);
         if (options.baseline) {
@@ -175,6 +176,9 @@ async function check(options, view, live) {
           stage = 'call';
           await testTools({ options, report, add, ...session });
         }
+      };
+      await probe(bundle, options, report, {
+        contracts, onHandshake, onDiscovery, onWarning: message => add('warn', message)
       });
     }
     report.ok = !report.checks.some(c => c.status === 'fail');

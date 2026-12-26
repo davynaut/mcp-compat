@@ -166,6 +166,7 @@ test('Streamable HTTP handles fragmented SSE, notifications and paginated discov
   });
   const result = await cli(['http', url, '--require-tool', 'second', '--snapshot', file('http.json')]);
   assert.deepEqual(result.tools, ['first', 'second']);
+  assert.ok(!result.checks.some(c => c.status === 'warn'));
   assert.deepEqual(steps, ['server/discover', 'tools/list', 'tools/list']);
 });
 
@@ -234,7 +235,7 @@ test('HTTP rejects redirects, invalid IDs, leaked URL values and stalled respons
   }
 });
 
-test('HTTP SSE flushes a final frame at EOF and auto-fallback accepts HTTP 501 on server/discover', async t => {
+test('HTTP 501 fallback recovers unterminated SSE responses and warns once per run', async t => {
   const url = await local(t, (req, res, msg) => {
     if (msg.method === 'server/discover') return res.writeHead(501).end();
     if (!msg.id) return res.writeHead(202).end();
@@ -244,14 +245,28 @@ test('HTTP SSE flushes a final frame at EOF and auto-fallback accepts HTTP 501 o
     res.writeHead(200, { 'Content-Type': 'text/event-stream' });
     res.end('data: ' + JSON.stringify({ jsonrpc: '2.0', id: msg.id, result }) + '\n');
   });
-  const ok = await cli(['http', url, '--require-tool', 'ping']);
+  const badge = file('eof.svg');
+  const ok = await cli(['http', url, '--require-tool', 'ping', '--badge', badge]);
+  assert.equal(ok.ok, true);
   assert.equal(ok.protocol, '2025-11-25');
   assert.deepEqual(ok.tools, ['ping']);
+  const warnings = ok.checks.filter(c => c.status === 'warn');
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0].message, /SSE.*blank line/);
+  assert.match(read(badge), /review/);
 
+  const out = await invoke(['action.cjs'], 0, {
+    INPUT_ENDPOINT: url, INPUT_BUNDLE: '', INPUT_ANNOTATIONS: 'true', GITHUB_STEP_SUMMARY: '', GITHUB_OUTPUT: ''
+  });
+  assert.equal(out.match(/^::warning .*SSE.*blank line/gm)?.length, 1);
+});
+
+test('HTTP SSE still fails when the final event is only a notification', async t => {
   const badUrl = await local(t, (_req, res) => {
     res.writeHead(200, { 'Content-Type': 'text/event-stream' });
     res.end('data: {"jsonrpc":"2.0","method":"notifications/progress"}\n');
   });
   const fail = await cli(['http', badUrl, '--protocol', 'modern'], 1);
+  assert.ok(!fail.checks.some(c => c.status === 'warn'));
   assert.match(fail.checks.at(-1).message, /Event stream ended without the matching RPC response/);
 });

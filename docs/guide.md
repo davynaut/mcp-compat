@@ -118,6 +118,8 @@ mcp-compat http https://example.org/mcp --baseline endpoint.json
 
 Replace the example URLs with endpoints you control or have permission to test. The HTTP command sends discovery requests immediately. It supports JSON and server-sent responses to POST, legacy session IDs and best-effort session cleanup. The client accepts HTTPS or plain HTTP on loopback, rejects credentials and query strings, and does not follow redirects. There is no authentication flow or older standalone SSE transport. The OS in the report is the client host.
 
+If a server closes an SSE stream without the final blank line, MCP Compat can recover a complete, matching JSON-RPC response. It warns once per run because other clients may discard that event. End each event with a blank line (`\n\n`) to clear the warning.
+
 ## GitHub Action
 
 This workflow checks a trusted archive committed at `dist/server.mcpb`. Change the path and tool name to match your project. For generated bundles, upload your release candidate once and download that artifact in each job, as shown in [our workflow](../.github/workflows/compatibility.yml).
