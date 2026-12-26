@@ -6306,9 +6306,16 @@ async function compareBaseline(file, contracts, protocol) {
       if (!old.required?.includes(key)) fail(`${path}.${key} is now required.`);
     }
     if (now.closed && !old.closed) fail(`${path} now rejects additional properties.`);
+    const integerBounds = old.types?.includes("integer") && !old.types.includes("number");
     for (const key of ["minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems"]) {
+      if (!own(now, key)) continue;
       if (now[key] === 0 && (key === "minLength" || key === "minItems")) continue;
-      if (own(now, key) && (!own(old, key) || (key.startsWith("min") ? now[key] > old[key] : now[key] < old[key])))
+      let bound = old[key];
+      if (integerBounds && Number.isFinite(bound)) {
+        if (key === "minimum") bound = Math.ceil(bound);
+        if (key === "maximum") bound = Math.floor(bound);
+      }
+      if (!own(old, key) || (key.startsWith("min") ? now[key] > bound : now[key] < bound))
         fail(`${path} tightened ${key}.`);
     }
     for (const [key, value] of Object.entries(old.properties ?? {})) {
