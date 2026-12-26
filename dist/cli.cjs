@@ -6290,6 +6290,7 @@ async function compareBaseline(file, contracts, protocol) {
     }
     if (now.closed && !old.closed) fail(`${path} now rejects additional properties.`);
     for (const key of ["minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems"]) {
+      if (now[key] === 0 && (key === "minLength" || key === "minItems")) continue;
       if (own(now, key) && (!own(old, key) || (key.startsWith("min") ? now[key] > old[key] : now[key] < old[key])))
         fail(`${path} tightened ${key}.`);
     }
