@@ -45,6 +45,29 @@ test('new required field fails even though tool discovery still succeeds', async
   assert.equal(existsSync(next), false);
 });
 
+test('deep snapshots round-trip but cannot contain data past the opaque marker', async () => {
+  const path = file('deep.json');
+  const tools = depth => {
+    let data = { type: 'string' };
+    for (let i = 1; i < depth; i++) data = { type: 'array', items: data };
+    return new Map([['deep', shape({ type: 'object', properties: { data } })]]);
+  };
+  const atLimit = tools(32);
+  writeFileSync(path, snapshot(atLimit));
+  assert.deepEqual(await compareBaseline(path, atLimit), []);
+
+  const truncated = tools(33);
+  writeFileSync(path, snapshot(truncated));
+  assert.deepEqual((await compareBaseline(path, truncated)).map(c => c.status), ['warn']);
+
+  let leaf = truncated.get('deep').properties.data;
+  while (leaf.items) leaf = leaf.items;
+  assert.deepEqual(leaf, { opaque: true });
+  leaf.items = {};
+  writeFileSync(path, snapshot(truncated));
+  await assert.rejects(compareBaseline(path, truncated), /Invalid baseline/);
+});
+
 test('contracts handle removed tools, nested inputs, type narrowing, enums and optional additions', async () => {
   const path = file('contracts.json');
   const tool = props => shape({ type: 'object', properties: props });
