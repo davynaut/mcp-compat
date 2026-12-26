@@ -7,6 +7,14 @@ const maxDepth = 32;
 const record = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const own = (v, key) => Object.hasOwn(v, key);
 const unique = items => [...new Set(items)].sort();
+const hashChoice = text => createHash('sha256').update(text).digest('hex');
+const legacyChoices = Symbol('legacyChoices');
+
+// JSON objects are unordered, including objects nested inside arrays.
+function sortKeys(_, value) {
+  if (!record(value)) return value;
+  return Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]));
+}
 
 // Save field shapes, never descriptions, example values, defaults or credentials.
 export function shape(schema, depth = 0) {
@@ -19,8 +27,14 @@ export function shape(schema, depth = 0) {
   if (schema.items) node.items = shape(schema.items, depth + 1);
   if (schema.additionalProperties === false) node.closed = true;
   const choices = own(schema, 'const') ? [schema.const] : schema.enum;
-  if (Array.isArray(choices)) node.choices = unique(choices.map(v =>
-    createHash('sha256').update(JSON.stringify(v)).digest('hex')));
+  if (Array.isArray(choices)) node.choices = unique(choices.map(value => {
+    const raw = JSON.stringify(value);
+    if (value === null || typeof value !== 'object') return hashChoice(raw);
+    const sorted = JSON.stringify(value, sortKeys);
+    // Keep original hashes in memory for older snapshots. JSON omits symbol keys.
+    if (raw !== sorted) (node[legacyChoices] ??= new Set()).add(hashChoice(raw));
+    return hashChoice(sorted);
+  }));
   for (const key of ['minimum', 'maximum', 'minLength', 'maxLength', 'minItems', 'maxItems']) {
     if (Number.isFinite(schema[key])) node[key] = schema[key];
   }
@@ -73,7 +87,11 @@ export async function compareBaseline(file, contracts, protocol) {
     const allows = type => now.types.includes(type) || (type === 'integer' && now.types.includes('number'));
     if (now.types && (!old.types || old.types.some(t => !allows(t))))
       fail(`${path} narrowed its accepted types from ${old.types?.join('|') || 'any'} to ${now.types.join('|')}.`);
-    if (now.choices && (!old.choices || old.choices.some(v => !now.choices.includes(v)))) fail(`${path} restricts allowed values.`);
+    if (now.choices) {
+      const allowed = new Set(now.choices);
+      for (const value of now[legacyChoices] ?? []) allowed.add(value);
+      if (!old.choices || old.choices.some(v => !allowed.has(v))) fail(`${path} restricts allowed values.`);
+    }
     for (const key of now.required ?? []) {
       if (!old.required?.includes(key)) fail(`${path}.${key} is now required.`);
     }
