@@ -61,8 +61,15 @@ async function message(response, id) {
   const type = response.headers.get('content-type')?.split(';')[0]?.trim().toLowerCase();
   const stream = type === 'text/event-stream';
   if (type !== 'application/json' && !stream) throw new Problem('Expected application/json or text/event-stream.');
+  if (!response.body) throw new Problem('Empty HTTP response from MCP endpoint.');
   const decoder = new TextDecoder();
   let data = '', size = 0;
+  function parseFrame(frame) {
+    const event = frame.split(/\r?\n/).filter(s => s.startsWith('data:')).map(s => s.slice(5).trimStart()).join('\n');
+    if (!event) return undefined;
+    const value = decode(event);
+    return value?.id === id && !value.method ? value : undefined;
+  }
   for await (const chunk of response.body) {
     size += chunk.byteLength;
     if (size > 4194304) throw new Problem('HTTP response exceeds 4 MiB.');
@@ -71,14 +78,17 @@ async function message(response, id) {
     const frames = data.split(/\r?\n\r?\n/);
     data = frames.pop();
     for (const frame of frames) {
-      const event = frame.split(/\r?\n/).filter(s => s.startsWith('data:')).map(s => s.slice(5).trimStart()).join('\n');
-      if (!event) continue;
-      const value = decode(event);
-      if (value?.id === id && !value.method) return value;
+      const value = parseFrame(frame);
+      if (value !== undefined) return value;
     }
   }
-  if (stream) throw new Problem('Event stream ended without the matching RPC response.');
-  return decode(data + decoder.decode());
+  const tail = data + decoder.decode();
+  if (stream) {
+    const value = parseFrame(tail);
+    if (value !== undefined) return value;
+    throw new Problem('Event stream ended without the matching RPC response.');
+  }
+  return decode(tail);
 }
 
 // POST only. Never follow a redirect carrying a session ID or send caller credentials.
@@ -104,7 +114,7 @@ export function httpTransport(url, mode) {
         method: 'POST', headers: { ...headers(method, revision), ...extra }, redirect: 'manual', signal,
         body: JSON.stringify({ jsonrpc: '2.0', id, method, params })
       });
-      if (fallback && [400, 404, 405, 406, 415, 422].includes(response.status)) return null;
+      if (fallback && [400, 404, 405, 406, 415, 422, 501].includes(response.status)) return null;
       if (!response.ok) throw new Problem(`HTTP ${response.status} on ${method}. Check the endpoint and its access requirements.`);
       if (notification) {
         if (response.status !== 202) throw new Problem('Expected HTTP 202 for notifications/initialized.');
