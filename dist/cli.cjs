@@ -6242,6 +6242,12 @@ var maxDepth = 32;
 var record = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var own = (v, key) => Object.hasOwn(v, key);
 var unique = (items) => [...new Set(items)].sort();
+var hashChoice = (text) => (0, import_node_crypto3.createHash)("sha256").update(text).digest("hex");
+var legacyChoices = /* @__PURE__ */ Symbol("legacyChoices");
+function sortKeys(_, value) {
+  if (!record(value)) return value;
+  return Object.fromEntries(Object.keys(value).sort().map((key) => [key, value[key]]));
+}
 function shape(schema, depth = 0) {
   if (!record(schema) || depth > maxDepth) return { opaque: true };
   const node = {};
@@ -6253,7 +6259,13 @@ function shape(schema, depth = 0) {
   if (schema.items) node.items = shape(schema.items, depth + 1);
   if (schema.additionalProperties === false) node.closed = true;
   const choices = own(schema, "const") ? [schema.const] : schema.enum;
-  if (Array.isArray(choices)) node.choices = unique(choices.map((v) => (0, import_node_crypto3.createHash)("sha256").update(JSON.stringify(v)).digest("hex")));
+  if (Array.isArray(choices)) node.choices = unique(choices.map((value) => {
+    const raw = JSON.stringify(value);
+    if (value === null || typeof value !== "object") return hashChoice(raw);
+    const sorted = JSON.stringify(value, sortKeys);
+    if (raw !== sorted) (node[legacyChoices] ??= /* @__PURE__ */ new Set()).add(hashChoice(raw));
+    return hashChoice(sorted);
+  }));
   for (const key of ["minimum", "maximum", "minLength", "maxLength", "minItems", "maxItems"]) {
     if (Number.isFinite(schema[key])) node[key] = schema[key];
   }
@@ -6301,7 +6313,11 @@ async function compareBaseline(file, contracts, protocol) {
     const allows = (type) => now.types.includes(type) || type === "integer" && now.types.includes("number");
     if (now.types && (!old.types || old.types.some((t) => !allows(t))))
       fail(`${path} narrowed its accepted types from ${old.types?.join("|") || "any"} to ${now.types.join("|")}.`);
-    if (now.choices && (!old.choices || old.choices.some((v) => !now.choices.includes(v)))) fail(`${path} restricts allowed values.`);
+    if (now.choices) {
+      const allowed = new Set(now.choices);
+      for (const value of now[legacyChoices] ?? []) allowed.add(value);
+      if (!old.choices || old.choices.some((v) => !allowed.has(v))) fail(`${path} restricts allowed values.`);
+    }
     for (const key of now.required ?? []) {
       if (!old.required?.includes(key)) fail(`${path}.${key} is now required.`);
     }
