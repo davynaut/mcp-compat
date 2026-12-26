@@ -257,6 +257,26 @@ test('user_config is explicit, respects platform overrides, and does not leak in
   assert.doesNotMatch(JSON.stringify(report), /private example/);
 });
 
+test('required user_config lists reject missing entries before launching the server', async () => {
+  const manifest = structuredClone(example);
+  manifest.user_config = { folders: { type: 'directory', title: 'Folders', description: 'Example', required: true, multiple: true } };
+  manifest.server.mcp_config.args.push('${user_config.folders}');
+  const received = join(root, 'received.json');
+  const server = `require('node:fs').writeFileSync(${JSON.stringify(received)}, JSON.stringify(process.argv.slice(2)));\n` + hello;
+  const file = await fixture({ manifest, server });
+  const config = join(root, 'folders.json');
+  const flags = ['--run', '--config', config];
+  for (const folders of [['first', ''], [null, 'second'], []]) {
+    writeFileSync(config, JSON.stringify({ folders }));
+    assert.match(error(file, flags), /Required user_config\.folders is missing/);
+    assert.equal(existsSync(received), false);
+  }
+  const folders = ['first', 'second'];
+  writeFileSync(config, JSON.stringify({ folders }));
+  check(file, flags);
+  assert.deepEqual(JSON.parse(readFileSync(received, 'utf8')), folders);
+});
+
 test('invalid options produce usage status 2', () => {
   for (const args of [['--timeout', '-10'], ['--protocol', 'weird'], ['--require-tool', 'hello'], ['--unknown']]) {
     check('examples/hello', args, 2);
