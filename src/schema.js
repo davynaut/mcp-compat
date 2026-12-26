@@ -8,15 +8,19 @@ import formats from 'ajv-formats';
 
 const engines = new Map();
 const compiled = new Map();
+const draft07 = 'http://json-schema.org/draft-07/schema#';
 function compile(schema) {
   if (typeof schema === 'boolean') return () => schema;
   if (!schema || typeof schema !== 'object' || Array.isArray(schema)) throw Error();
+  // Ajv registers the bundled Draft-07 meta-schema under its HTTP identifier.
+  if (schema.$schema === 'https://json-schema.org/draft-07/schema#') {
+    schema = { ...schema, $schema: draft07 };
+  }
   const dialect = schema.$schema ?? 'https://json-schema.org/draft/2020-12/schema';
   const ctor = new Map([
     ['https://json-schema.org/draft/2020-12/schema', Ajv2020],
     ['https://json-schema.org/draft/2019-09/schema', Ajv2019],
-    ['http://json-schema.org/draft-07/schema#', Ajv],
-    ['https://json-schema.org/draft-07/schema#', Ajv],
+    [draft07, Ajv],
   ]).get(dialect);
   if (!ctor) throw Error();
   if (!engines.has(ctor)) {

@@ -59,6 +59,19 @@ test('invalid arguments or missing tools anywhere in the plan block every call',
   assert.equal(existsSync(join(folder, 'calls')), false);
 });
 
+test('both Draft-07 schema URLs validate tool arguments offline', () => {
+  for (const scheme of ['http', 'https']) {
+    const schema = { $schema: scheme + '://json-schema.org/draft-07/schema#', type: 'object',
+      properties: { count: { type: 'integer' } }, required: ['count'] };
+    const folder = fixture(hello.replace("{ type: 'object', properties: {} }", JSON.stringify(schema)));
+    const valid = { ...greeting, arguments: { count: 1 } };
+    assert.equal(run(folder, [valid], ['--dry-run']).toolTests.failed, 0);
+    const bad = run(folder, [greeting], ['--dry-run'], 1);
+    assert.match(bad.toolTests.cases[0].reason, /input schema \(required\)/);
+    assert.equal(existsSync(join(folder, 'calls')), false);
+  }
+});
+
 test('missing coverage blocks calls and shows up in JUnit', () => {
   const folder = fixture(hello.replace('tools: [tool]', "tools: [tool, {...tool, name: 'other'}]"));
   const xml = join(folder, 'check.xml');
@@ -96,6 +109,10 @@ test('output schemas and explicit JSON, structured and content checks detect inc
     .replace("content: [{ type: 'text', text: 'Hello!' }]", "structuredContent: {n:5}, content: [{ type: 'text', text: '{\"n\":5}' }]");
   const check = { ...greeting, expect: { structuredContent: { n: 5 }, json: { n: 5 }, contentType: 'text', textContains: '5' } };
   run(fixture(server), [check]);
+  const draft07 = server.replace('outputSchema: {', "outputSchema: { $schema: 'https://json-schema.org/draft-07/schema#',");
+  assert.equal(run(fixture(draft07), [check]).toolTests.passed, 1);
+  const wrongType = fixture(draft07.replace('structuredContent: {n:5}', "structuredContent: {n:'5'}"));
+  assert.match(run(wrongType, [check], [], 1).toolTests.cases[0].reason, /output schema \(type\)/);
   for (const [replacement, error] of [["structuredContent: {n:'5'},", /output schema/], ['', /Missing structuredContent/]]) {
     const result = run(fixture(server.replace('structuredContent: {n:5},', replacement)), [check], [], 1);
     assert.match(result.toolTests.cases[0].reason, error);

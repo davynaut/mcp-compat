@@ -8539,15 +8539,18 @@ var import__2 = __toESM(require__2(), 1);
 var import_ajv_formats = __toESM(require_dist(), 1);
 var engines = /* @__PURE__ */ new Map();
 var compiled = /* @__PURE__ */ new Map();
+var draft07 = "http://json-schema.org/draft-07/schema#";
 function compile(schema) {
   if (typeof schema === "boolean") return () => schema;
   if (!schema || typeof schema !== "object" || Array.isArray(schema)) throw Error();
+  if (schema.$schema === "https://json-schema.org/draft-07/schema#") {
+    schema = { ...schema, $schema: draft07 };
+  }
   const dialect = schema.$schema ?? "https://json-schema.org/draft/2020-12/schema";
   const ctor = (/* @__PURE__ */ new Map([
     ["https://json-schema.org/draft/2020-12/schema", import__2.default],
     ["https://json-schema.org/draft/2019-09/schema", import__.default],
-    ["http://json-schema.org/draft-07/schema#", import_ajv.default],
-    ["https://json-schema.org/draft-07/schema#", import_ajv.default]
+    [draft07, import_ajv.default]
   ])).get(dialect);
   if (!ctor) throw Error();
   if (!engines.has(ctor)) {
