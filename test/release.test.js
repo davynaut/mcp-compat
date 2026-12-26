@@ -103,6 +103,28 @@ test('zero minLength and minItems are compatible but a numeric minimum of zero c
   ]);
 });
 
+test('baseline bounds compare the integer values accepted by the previous schema', async () => {
+  const path = file('integer-bounds.json');
+  const tools = (type, minimum, maximum) => new Map([['search', shape({ type: 'object', properties: {
+    offset: { type, minimum, maximum },
+  } })]]);
+  const tightened = [
+    { status: 'fail', message: 'search.offset tightened minimum.' },
+    { status: 'fail', message: 'search.offset tightened maximum.' },
+  ];
+  writeFileSync(path, snapshot(tools('integer', 0.5, 10.5)));
+  assert.deepEqual(await compareBaseline(path, tools('integer', 1, 10)), []);
+  assert.deepEqual(await compareBaseline(path, tools('number', 1, 10)), []);
+  assert.deepEqual(await compareBaseline(path, tools('integer', 1.1, 9.9)), tightened);
+
+  writeFileSync(path, snapshot(tools(['integer', 'null'], -3.5, -0.5)));
+  assert.deepEqual(await compareBaseline(path, tools(['integer', 'null'], -3, -1)), []);
+  for (const type of ['number', ['integer', 'number']]) {
+    writeFileSync(path, snapshot(tools(type, 0.5, 10.5)));
+    assert.deepEqual(await compareBaseline(path, tools(type, 1, 10)), tightened);
+  }
+});
+
 test('malformed, missing and static baselines do not silently pass', async () => {
   const path = file('bad.json');
   writeFileSync(path, '{"format":"mcp-compat/1","tools":{"test":[]}}');
