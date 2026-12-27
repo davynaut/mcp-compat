@@ -6262,6 +6262,7 @@ var maxDepth = 32;
 var record = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var own = (v, key) => Object.hasOwn(v, key);
 var unique = (items) => [...new Set(items)].sort();
+var typeList = (type) => unique([].concat(type).filter((t) => typeof t === "string"));
 var sizeBounds = ["minLength", "maxLength", "minItems", "maxItems", "minProperties", "maxProperties"];
 var numericBounds = [
   ["minimum", "exclusiveMinimum"],
@@ -6276,13 +6277,17 @@ function sortKeys(_, value) {
 function shape(schema, depth = 0) {
   if (!record(schema) || depth > maxDepth) return { opaque: true };
   const node = {};
-  if (schema.type) node.types = unique([].concat(schema.type).filter((t) => typeof t === "string"));
+  if (schema.type) node.types = typeList(schema.type);
   if (Array.isArray(schema.required)) node.required = unique(schema.required.filter((t) => typeof t === "string"));
   if (record(schema.properties)) node.properties = Object.fromEntries(
     Object.keys(schema.properties).sort().map((k) => [k, shape(schema.properties[k], depth + 1)])
   );
   if (schema.items) node.items = shape(schema.items, depth + 1);
   if (schema.additionalProperties === false) node.closed = true;
+  if (record(schema.additionalProperties) && schema.additionalProperties.type) {
+    const types2 = typeList(schema.additionalProperties.type);
+    if (types2.length) node.valueTypes = types2;
+  }
   if (schema.uniqueItems === true) node.uniqueItems = true;
   const choices = own(schema, "const") ? [schema.const] : schema.enum;
   if (Array.isArray(choices)) node.choices = unique(choices.map((value) => {
@@ -6307,7 +6312,7 @@ function snapshot(contracts, protocol) {
 function valid(s, depth = 0) {
   if (!record(s)) return false;
   if (depth > maxDepth) return s.opaque === true && Object.keys(s).length === 1;
-  for (const key of ["types", "required", "choices"]) {
+  for (const key of ["types", "valueTypes", "required", "choices"]) {
     if (own(s, key) && (!Array.isArray(s[key]) || s[key].some((i) => typeof i !== "string"))) return false;
   }
   return (!own(s, "items") || valid(s.items, depth + 1)) && (!own(s, "properties") || record(s.properties) && Object.values(s.properties).every((v) => valid(v, depth + 1)));
@@ -6328,6 +6333,11 @@ async function readBaseline(file) {
     throw new Problem("Invalid baseline. Supply an MCP Compat snapshot of at most 8 MiB.");
   }
 }
+function allowsAdditionalKey(node) {
+  if (!Number.isFinite(node.maxProperties)) return true;
+  const declared = (node.required ?? []).filter((key) => own(node.properties ?? {}, key));
+  return declared.length < node.maxProperties;
+}
 function effectiveBound(node, inclusiveKey, exclusiveKey, tighter) {
   const inclusive = node[inclusiveKey];
   const exclusive = node[exclusiveKey];
@@ -6345,11 +6355,15 @@ async function compareBaseline(file, contracts, protocol) {
   let partial = false;
   const mismatch = previous && protocol && previous !== protocol;
   const fail = (message2) => changes.push({ status: "fail", message: message2 });
+  function compareTypes(old, now, path) {
+    const allows = (type) => now.includes(type) || type === "integer" && now.includes("number");
+    if (now && (!old || old.some((t) => !allows(t))))
+      fail(`${path} narrowed its accepted types from ${old?.join("|") || "any"} to ${now.join("|")}.`);
+  }
   function walk(old, now, path) {
     if (old.opaque || now.opaque) partial = true;
-    const allows = (type) => now.types.includes(type) || type === "integer" && now.types.includes("number");
-    if (now.types && (!old.types || old.types.some((t) => !allows(t))))
-      fail(`${path} narrowed its accepted types from ${old.types?.join("|") || "any"} to ${now.types.join("|")}.`);
+    compareTypes(old.types, now.types, path);
+    if (old.valueTypes && allowsAdditionalKey(old)) compareTypes(old.valueTypes, now.valueTypes, path + "[*]");
     if (now.choices) {
       const allowed = new Set(now.choices);
       for (const value of now[legacyChoices] ?? []) allowed.add(value);
@@ -6476,6 +6490,11 @@ async function resolveLaunch(bundle, file) {
     const values = Array.isArray(value) ? value : [value];
     if (option.required && (!values.length || values.some((item) => item == null || item === ""))) {
       throw new Problem(`Required user_config.${key} is missing. Provide a test value with --config.`);
+    }
+    if (option.type === "number" && value !== void 0) {
+      if (!Number.isFinite(value)) throw new Problem(`user_config.${key} must be a number.`);
+      if (value < option.min) throw new Problem(`user_config.${key} must be at least ${option.min}.`);
+      if (value > option.max) throw new Problem(`user_config.${key} must be at most ${option.max}.`);
     }
     vars.set("user_config." + key, value ?? "");
   }
@@ -6686,8 +6705,11 @@ async function probe(bundle, options2, report, { contracts, onHandshake, onDisco
       report.tools = await listTools(rpc, version, remaining, contracts, wanted, definitions);
     }
     const required = /* @__PURE__ */ new Set([...(bundle?.manifest.tools ?? []).map((t) => t.name), ...options2.require]);
-    for (const name of required) {
-      if (!report.tools?.includes(name)) throw new Problem(`Missing required tool: ${name}`);
+    const discovered = new Set(report.tools ?? []);
+    const missing = [...required].filter((name) => !discovered.has(name));
+    if (missing.length) {
+      const label2 = missing.length === 1 ? "tool" : "tools";
+      throw new Problem(`Missing required ${label2}: ${missing.join(", ")}`);
     }
     await onDiscovery({
       definitions,
@@ -6941,12 +6963,16 @@ async function loadSuite(path) {
       if (!stat.isFile() || stat.size > 1024 * 1024) throw Error();
       suite = JSON.parse(await file.readFile("utf8"), (_, value) => {
         if (typeof value === "number" && !Number.isFinite(value)) throw Error();
+        if (Number.isInteger(value) && !Number.isSafeInteger(value)) {
+          throw new Problem("Tool test integers must be within the JavaScript safe integer range. Use strings for larger IDs if the tool accepts them.");
+        }
         return value;
       });
     } finally {
       await file.close();
     }
-  } catch {
+  } catch (error) {
+    if (error instanceof Problem) throw error;
     throw new Problem("Provide --tool-tests with a valid JSON file of at most 1 MiB.");
   }
   if (!keys(suite, ["version", "tests"]) || suite.version !== 1 || !Array.isArray(suite.tests) || !suite.tests.length || suite.tests.length > 100) {
@@ -7022,7 +7048,7 @@ async function validateToolSchemas({ definitions, remaining }, add) {
     }
     if (failures > 50) add("warn", "Showing up to 50 schema failures.");
     if (failures) return false;
-    add("pass", definitions.size + " tool input/output schemas compiled. No tools called.");
+    add("pass", definitions.size + " tool input/output schemas compiled. No tools called during schema validation.");
     return true;
   } finally {
     await worker.close();
@@ -7444,25 +7470,30 @@ async function check(options2, view, live) {
     }
     report.durationMs = Math.round(import_node_perf_hooks.performance.now() - start);
   }
+  const outputFailure = (message2) => {
+    const error = new Problem(message2);
+    error.report = report;
+    throw error;
+  };
   if (options2.junit) {
     try {
       await (0, import_promises10.writeFile)(options2.junit, junitReport(view, report), { flag: "wx", mode: 384 });
     } catch {
-      throw new Problem("Could not write JUnit report. Use a new .xml file in an existing directory.");
+      outputFailure("Could not write JUnit report. Use a new .xml file in an existing directory.");
     }
   }
   if (report.ok && options2.snapshot) {
     try {
       await (0, import_promises10.writeFile)(options2.snapshot, snapshot(contracts, report.protocol), { flag: "wx", mode: 384 });
     } catch {
-      throw new Problem("Could not write snapshot. Use a new file in an existing directory and keep it under 8 MiB.");
+      outputFailure("Could not write snapshot. Use a new file in an existing directory and keep it under 8 MiB.");
     }
   }
   if (options2.badge) {
     try {
       await (0, import_promises10.writeFile)(options2.badge, badge(report), { flag: "wx", mode: 420 });
     } catch {
-      throw new Problem("Could not write badge. Use a new file in an existing directory.");
+      outputFailure("Could not write badge. Use a new file in an existing directory.");
     }
   }
   return report;
@@ -7531,8 +7562,11 @@ async function main(args) {
   try {
     report = await check(options2, view, options2.interactive ? display : void 0);
   } catch (error) {
-    if (options2.json) console.log(JSON.stringify({ ok: false, error: explain(error) }));
-    else console.error(explain(error));
+    if (options2.json) {
+      const result2 = { ok: false, error: explain(error) };
+      if (error?.report) result2.report = error.report;
+      console.log(JSON.stringify(result2));
+    } else console.error(explain(error));
     process.exitCode = 2;
     return;
   }

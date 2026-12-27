@@ -136,6 +136,58 @@ test('zero minLength and minItems are compatible but a numeric minimum of zero c
   ]);
 });
 
+test('dictionary value types round-trip and only report known narrowing', async () => {
+  const path = file('dictionary.json');
+  const tools = type => new Map([['search', shape({
+    type: 'object', properties: {
+      labels: { type: 'object', additionalProperties: { type } },
+    },
+  })]]);
+  writeFileSync(path, snapshot(tools('string')));
+  assert.deepEqual(await compareBaseline(path, tools('integer')), [
+    { status: 'fail', message: 'search.labels[*] narrowed its accepted types from string to integer.' },
+  ]);
+  assert.deepEqual(await compareBaseline(path, tools('string')), []);
+  assert.deepEqual(await compareBaseline(path, tools()), []);
+  writeFileSync(path, snapshot(tools('integer')));
+  assert.deepEqual(await compareBaseline(path, tools('number')), []);
+  writeFileSync(path, snapshot(tools(['string', 'null'])));
+  assert.deepEqual(await compareBaseline(path, tools(['null', 'string'])), []);
+  assert.deepEqual(await compareBaseline(path, tools('string')), [
+    { status: 'fail', message: 'search.labels[*] narrowed its accepted types from null|string to string.' },
+  ]);
+
+  // Older snapshots did not record the type of additional properties.
+  const legacy = JSON.parse(snapshot(tools()));
+  assert.deepEqual(legacy.tools.search.properties.labels, { types: ['object'] });
+  writeFileSync(path, JSON.stringify(legacy));
+  assert.deepEqual(await compareBaseline(path, tools('string')), []);
+  legacy.tools.search.properties.labels.valueTypes = 'string';
+  writeFileSync(path, JSON.stringify(legacy));
+  await assert.rejects(compareBaseline(path, tools('string')), /Invalid baseline/);
+});
+
+for (const [name, limits, narrowed] of [
+  ['no keys', { maxProperties: 0 }, false],
+  ['only a required declared key', { maxProperties: 1, properties: { id: {} }, required: ['id'] }, false],
+  ['one spare key', { maxProperties: 2, properties: { id: {} }, required: ['id'] }, true],
+  ['an optional declared key', { maxProperties: 1, properties: { id: {} } }, true],
+  ['a required additional key', { maxProperties: 1, required: ['id'] }, true],
+]) {
+  test(`dictionary narrowing with ${name} in the baseline`, async () => {
+    const path = file('dictionary-limits.json');
+    const tools = (type, bounds) => new Map([['search', shape({
+      type: 'object', ...bounds, additionalProperties: { type },
+    })]]);
+    writeFileSync(path, snapshot(tools('string', limits)));
+    const expected = narrowed
+      ? [{ status: 'fail', message: 'search[*] narrowed its accepted types from string to integer.' }]
+      : [];
+    assert.deepEqual(await compareBaseline(path, tools('integer', limits)), expected);
+    assert.deepEqual(await compareBaseline(path, tools('integer', { ...limits, maxProperties: 3 })), expected);
+  });
+}
+
 test('old snapshots detect new uniqueness and object count restrictions in nested inputs', async () => {
   const path = file('collection-bounds-legacy.json');
   // A snapshot written before these collection bounds were supported.
@@ -366,6 +418,30 @@ test('Action emits escaped file annotations, supports opt-out and protects exist
   assert.match(original, process.platform === 'win32' ? /review/ : /passed/);
   await cli(['check', 'examples/hello', '--badge', badge], 2);
   assert.equal(read(badge), original);
+});
+
+test('output write failures preserve the completed check report', async () => {
+  const junit = file('occupied.xml');
+  writeFileSync(junit, 'keep-junit');
+  const failed = await cli(['check', 'examples/hello', '--run', '--require-tool', 'missing', '--junit', junit], 2);
+  assert.equal(failed.report.ok, false);
+  assert.equal(failed.report.tools.includes('hello'), true);
+  assert.match(failed.report.checks.at(-1).message, /Missing required tool/);
+  assert.equal(read(junit), 'keep-junit');
+
+  const badge = file('occupied.svg');
+  writeFileSync(badge, 'keep-badge');
+  const passed = await cli(['check', 'examples/hello', '--run', '--badge', badge], 2);
+  assert.equal(passed.report.ok, true);
+  assert.equal(passed.report.tools[0], 'hello');
+  assert.equal(read(badge), 'keep-badge');
+
+  const snapshot = file('occupied.json');
+  writeFileSync(snapshot, 'keep-snapshot');
+  const snap = await cli(['check', 'examples/hello', '--run', '--snapshot', snapshot], 2);
+  assert.equal(snap.report.ok, true);
+  assert.equal(snap.report.tools[0], 'hello');
+  assert.equal(read(snapshot), 'keep-snapshot');
 });
 
 async function local(t, handler) {

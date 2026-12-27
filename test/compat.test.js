@@ -94,6 +94,19 @@ test('missing declared tools and invalid schemas fail', async () => {
   assert.match(error(bad, ['--run']), /inputSchema/);
 });
 
+test('reports every missing manifest and CLI tool once before any tool calls', async () => {
+  const marker = join(root, 'called with missing required tools');
+  const file = await fixture({
+    manifest: { ...example, tools: [...example.tools, { name: 'search', description: 'Search records' }] },
+    server: hello.replace("  if (id == null) return;", `  if (method === 'tools/call') require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'called');\n  if (id == null) return;`),
+  });
+  assert.equal(error(file, [
+    '--run', '--tool-tests', 'examples/hello.tests.json',
+    '--require-tool', 'export', '--require-tool', 'search', '--require-tool', 'export',
+  ]), 'Missing required tools: search, export');
+  assert.equal(existsSync(marker), false);
+});
+
 test('rejects invalid or missing manifests, malformed ZIPs and case conflicts', async () => {
   assert.match(error(await zip([['manifest.json', '{}']])), /manifest_version/);
   assert.match(error(await zip([['nested/manifest.json', '{}']])), /bundle root/);
@@ -330,6 +343,27 @@ test('user_config is explicit, respects platform overrides, and does not leak in
   assert.doesNotMatch(JSON.stringify(report), /private example/);
 });
 
+test('numeric user_config checks inclusive bounds before launch without exposing values', async () => {
+  const manifest = structuredClone(example);
+  manifest.user_config = { retries: { type: 'number', title: 'Retries', description: 'Example', required: true, min: 0, max: 5 } };
+  manifest.server.mcp_config.args.push('${user_config.retries}');
+  const started = join(root, 'retries.txt');
+  const server = `require('node:fs').writeFileSync(${JSON.stringify(started)}, process.argv[2]);\n` + hello;
+  const file = await fixture({ manifest, server });
+  const config = join(root, 'retries.json');
+  const flags = ['--run', '--config', config];
+  for (const [retries, rule] of [[6, 'at most 5'], [-1, 'at least 0'], ['many', 'a number'], ['3', 'a number']]) {
+    writeFileSync(config, JSON.stringify({ retries }));
+    assert.equal(error(file, flags), `user_config.retries must be ${rule}.`);
+    assert.equal(existsSync(started), false);
+  }
+  for (const retries of [0, 5]) {
+    writeFileSync(config, JSON.stringify({ retries }));
+    check(file, flags);
+    assert.equal(readFileSync(started, 'utf8'), String(retries));
+  }
+});
+
 test('required user_config lists reject missing entries before launching the server', async () => {
   const manifest = structuredClone(example);
   manifest.user_config = { folders: { type: 'directory', title: 'Folders', description: 'Example', required: true, multiple: true } };
@@ -356,7 +390,7 @@ test('invalid options produce usage status 2', () => {
   }
 });
 
-test('Action reports outputs, summary and a nonzero exit for a missing tool', async () => {
+test('Action reports outputs, summary and a nonzero exit for missing tools', async () => {
   const output = join(root, 'out');
   const summary = join(root, 'summary');
   const env = { INPUT_BUNDLE: await fixture(), INPUT_RUN: 'true', INPUT_PROTOCOL: 'modern', 'INPUT_REQUIRE-TOOLS': 'hello',
@@ -368,6 +402,8 @@ test('Action reports outputs, summary and a nonzero exit for a missing tool', as
   assert.equal(execute(['action.cjs'], { ...env, 'INPUT_REQUIRE-TOOLS': 'absent' }).status, 1);
   assert.match(readFileSync(output, 'utf8'), /result=fail/);
   assert.match(readFileSync(summary, 'utf8'), /<details open>[\s\S]*Missing required tool: absent/);
+  assert.equal(execute(['action.cjs'], { ...env, 'INPUT_REQUIRE-TOOLS': 'absent, export, absent' }).status, 1);
+  assert.match(readFileSync(summary, 'utf8'), /Missing required tools: absent, export(?:[\s|<]|$)/);
 });
 
 test('interactive mode streams timestamps and exits on a pipe', () => {

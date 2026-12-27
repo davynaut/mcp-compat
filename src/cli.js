@@ -196,17 +196,25 @@ async function check(options, view, live) {
     catch { stage = 'cleanup'; add('fail', 'Temporary bundle cleanup failed.'); report.ok = false; }
     report.durationMs = Math.round(performance.now() - start);
   }
+  const outputFailure = message => {
+    const error = new Problem(message);
+    // Keep the completed check available to machine callers when an optional
+    // report file cannot be created. This preserves the actual check result
+    // instead of replacing it with only the file-system error.
+    error.report = report;
+    throw error;
+  };
   if (options.junit) {
     try { await writeFile(options.junit, junitReport(view, report), { flag: 'wx', mode: 0o600 }); }
-    catch { throw new Problem('Could not write JUnit report. Use a new .xml file in an existing directory.'); }
+    catch { outputFailure('Could not write JUnit report. Use a new .xml file in an existing directory.'); }
   }
   if (report.ok && options.snapshot) {
     try { await writeFile(options.snapshot, snapshot(contracts, report.protocol), { flag: 'wx', mode: 0o600 }); }
-    catch { throw new Problem('Could not write snapshot. Use a new file in an existing directory and keep it under 8 MiB.'); }
+    catch { outputFailure('Could not write snapshot. Use a new file in an existing directory and keep it under 8 MiB.'); }
   }
   if (options.badge) {
     try { await writeFile(options.badge, badge(report), { flag: 'wx', mode: 0o644 }); }
-    catch { throw new Problem('Could not write badge. Use a new file in an existing directory.'); }
+    catch { outputFailure('Could not write badge. Use a new file in an existing directory.'); }
   }
   return report;
 }
@@ -266,7 +274,11 @@ async function main(args) {
   let report;
   try { report = await check(options, view, options.interactive ? display : undefined); }
   catch (error) {
-    if (options.json) console.log(JSON.stringify({ ok: false, error: explain(error) }));
+    if (options.json) {
+      const result = { ok: false, error: explain(error) };
+      if (error?.report) result.report = error.report;
+      console.log(JSON.stringify(result));
+    }
     else console.error(explain(error));
     process.exitCode = 2;
     return;

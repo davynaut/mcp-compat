@@ -88,6 +88,8 @@ The HTTP example expects a running Everything 2.5.0 server. A minimal suite look
 
 Use unique names and 1–100 cases in a JSON file up to 1 MiB. Expect exact `text`, `textContains`, `json` parsed from text, exact `structuredContent`, `contentType` or `isError`. Multiple expectations must all pass. Successful calls must match advertised output schemas. An expected tool error must set `isError` to true. Transport and JSON-RPC errors always fail.
 
+Use integers from `-9007199254740991` through `9007199254740991` in test suite JSON. The CLI rejects larger magnitudes before calling any tool because rounding could change an argument or make different results compare equal. For larger IDs, use strings if the tool accepts them.
+
 The checker verifies required tools, baseline compatibility and all planned inputs before any tool call. Schema validation uses a time-limited worker without remote schema fetching. The default permits only tools marked read-only without explicit destructive or open-world hints. Hints are supplied by the server and cannot guarantee safety. For other tools, review each case and set `"allowSideEffects": true` only in an isolated test environment. Never execute an unreviewed suite or use production credentials.
 
 The [Azure suite](../examples/azure.tests.json) opts in to one call for built-in SDK guidance on Azure MCP 3.0.3 and 4.0.0-beta.14. Review the call again before using it with another server or version.
@@ -187,7 +189,7 @@ Use `--badge status.svg` or the `badge` input to write a standalone SVG. It labe
 | `--dry-run` | `dry-run` | Validate planned tests without tool calls. Incompatible with repair. |
 | `--require-all-tools` | `require-all-tools` | Stop before calls unless every discovered tool has a test. |
 | `--junit FILE.xml` | `junit` | Write a new JUnit XML report. |
-| `--require-tool NAME` | `require-tools` | Expect additional tools. Repeat the flag or use commas or newlines in the Action. |
+| `--require-tool NAME` | `require-tools` | Expect additional tools. Repeat the flag or use commas or newlines in the Action. A failed check lists every missing name once, starting with missing manifest tools. |
 | `--protocol MODE` | `protocol` | `auto`, `modern` or `legacy`. |
 | `--timeout MS` | `timeout` | Shared runtime budget of 100–120000 ms. Defaults to 10000. |
 | `--config FILE` | `config` | JSON object of test values keyed by the manifest’s `user_config` names. |

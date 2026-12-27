@@ -87,6 +87,18 @@ test('validate-schemas compiles untested input and output schemas without sample
   assert.equal(staticResult.status, 2, staticResult.stdout + staticResult.stderr);
 });
 
+test('validate-schemas reports its call-free stage when tool tests also run', () => {
+  const folder = fixture();
+  const report = run(folder, [greeting], ['--validate-schemas']);
+  assert.equal(report.ok, true);
+  assert.equal(report.toolTests.called, 1);
+  assert.equal(report.toolTests.passed, 1);
+  assert.equal(read(join(folder, 'calls')), 'x');
+  assert.ok(report.checks.some(c => c.status === 'pass' &&
+    /tool input\/output schemas compiled\. No tools called during schema validation\.$/.test(c.message)),
+    JSON.stringify(report.checks));
+});
+
 test('validate-schemas identifies a named tool with an invalid root input schema', () => {
   for (const inputSchema of [null, { type: 'strng', description: 'private-root-marker' }]) {
     const bad = { name: 'bad-root', inputSchema };
@@ -113,6 +125,29 @@ test('invalid arguments or missing tools anywhere in the plan block every call',
   run(folder, [{ ...greeting, allowSideEffect: true }], [], 2);
   run(folder, [greeting], ['--fix', '--dry-run'], 2);
   assert.equal(existsSync(join(folder, 'calls')), false);
+});
+
+test('unsafe integers in arguments and expectations block the entire suite before any call', () => {
+  const folder = fixture(hello.replace('Hello!', '9007199254740992'));
+  const first = { ...greeting, expect: { text: '9007199254740992' } };
+  const path = join(folder, 'large.json');
+  for (const fields of [
+    { arguments: { rows: [{ id: 'large' }] } },
+    { expect: { json: 'large' } },
+    { expect: { structuredContent: { id: 'large' } } },
+  ]) {
+    const tests = [first, { ...first, name: 'Large ID', ...fields }];
+    // Write the literal directly so the fixture itself never rounds the ID.
+    writeFileSync(path, JSON.stringify({ version: 1, tests }).replace('"large"', '9007199254740993'));
+    const report = run(folder, null, ['--tool-tests', path], 2);
+    assert.match(report.error, /safe integer range/);
+    assert.doesNotMatch(report.error, /900719925474099/);
+  }
+  assert.equal(existsSync(join(folder, 'calls')), false);
+
+  const args = { min: Number.MIN_SAFE_INTEGER, max: Number.MAX_SAFE_INTEGER, ratio: 0.25, id: '9007199254740993' };
+  const valid = { ...first, arguments: args };
+  assert.equal(run(folder, [valid]).toolTests.passed, 1);
 });
 
 test('both Draft-07 schema URLs validate tool arguments offline', () => {
