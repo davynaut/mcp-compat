@@ -6262,6 +6262,7 @@ var maxDepth = 32;
 var record = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var own = (v, key) => Object.hasOwn(v, key);
 var unique = (items) => [...new Set(items)].sort();
+var typeList = (type) => unique([].concat(type).filter((t) => typeof t === "string"));
 var sizeBounds = ["minLength", "maxLength", "minItems", "maxItems", "minProperties", "maxProperties"];
 var numericBounds = [
   ["minimum", "exclusiveMinimum"],
@@ -6276,13 +6277,17 @@ function sortKeys(_, value) {
 function shape(schema, depth = 0) {
   if (!record(schema) || depth > maxDepth) return { opaque: true };
   const node = {};
-  if (schema.type) node.types = unique([].concat(schema.type).filter((t) => typeof t === "string"));
+  if (schema.type) node.types = typeList(schema.type);
   if (Array.isArray(schema.required)) node.required = unique(schema.required.filter((t) => typeof t === "string"));
   if (record(schema.properties)) node.properties = Object.fromEntries(
     Object.keys(schema.properties).sort().map((k) => [k, shape(schema.properties[k], depth + 1)])
   );
   if (schema.items) node.items = shape(schema.items, depth + 1);
   if (schema.additionalProperties === false) node.closed = true;
+  if (record(schema.additionalProperties) && schema.additionalProperties.type) {
+    const types2 = typeList(schema.additionalProperties.type);
+    if (types2.length) node.valueTypes = types2;
+  }
   if (schema.uniqueItems === true) node.uniqueItems = true;
   const choices = own(schema, "const") ? [schema.const] : schema.enum;
   if (Array.isArray(choices)) node.choices = unique(choices.map((value) => {
@@ -6307,7 +6312,7 @@ function snapshot(contracts, protocol) {
 function valid(s, depth = 0) {
   if (!record(s)) return false;
   if (depth > maxDepth) return s.opaque === true && Object.keys(s).length === 1;
-  for (const key of ["types", "required", "choices"]) {
+  for (const key of ["types", "valueTypes", "required", "choices"]) {
     if (own(s, key) && (!Array.isArray(s[key]) || s[key].some((i) => typeof i !== "string"))) return false;
   }
   return (!own(s, "items") || valid(s.items, depth + 1)) && (!own(s, "properties") || record(s.properties) && Object.values(s.properties).every((v) => valid(v, depth + 1)));
@@ -6345,11 +6350,15 @@ async function compareBaseline(file, contracts, protocol) {
   let partial = false;
   const mismatch = previous && protocol && previous !== protocol;
   const fail = (message2) => changes.push({ status: "fail", message: message2 });
+  function compareTypes(old, now, path) {
+    const allows = (type) => now.includes(type) || type === "integer" && now.includes("number");
+    if (now && (!old || old.some((t) => !allows(t))))
+      fail(`${path} narrowed its accepted types from ${old?.join("|") || "any"} to ${now.join("|")}.`);
+  }
   function walk(old, now, path) {
     if (old.opaque || now.opaque) partial = true;
-    const allows = (type) => now.types.includes(type) || type === "integer" && now.types.includes("number");
-    if (now.types && (!old.types || old.types.some((t) => !allows(t))))
-      fail(`${path} narrowed its accepted types from ${old.types?.join("|") || "any"} to ${now.types.join("|")}.`);
+    compareTypes(old.types, now.types, path);
+    if (old.valueTypes) compareTypes(old.valueTypes, now.valueTypes, path + "[*]");
     if (now.choices) {
       const allowed = new Set(now.choices);
       for (const value of now[legacyChoices] ?? []) allowed.add(value);
