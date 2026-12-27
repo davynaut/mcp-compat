@@ -7415,25 +7415,30 @@ async function check(options2, view, live) {
     }
     report.durationMs = Math.round(import_node_perf_hooks.performance.now() - start);
   }
+  const outputFailure = (message2) => {
+    const error = new Problem(message2);
+    error.report = report;
+    throw error;
+  };
   if (options2.junit) {
     try {
       await (0, import_promises10.writeFile)(options2.junit, junitReport(view, report), { flag: "wx", mode: 384 });
     } catch {
-      throw new Problem("Could not write JUnit report. Use a new .xml file in an existing directory.");
+      outputFailure("Could not write JUnit report. Use a new .xml file in an existing directory.");
     }
   }
   if (report.ok && options2.snapshot) {
     try {
       await (0, import_promises10.writeFile)(options2.snapshot, snapshot(contracts, report.protocol), { flag: "wx", mode: 384 });
     } catch {
-      throw new Problem("Could not write snapshot. Use a new file in an existing directory and keep it under 8 MiB.");
+      outputFailure("Could not write snapshot. Use a new file in an existing directory and keep it under 8 MiB.");
     }
   }
   if (options2.badge) {
     try {
       await (0, import_promises10.writeFile)(options2.badge, badge(report), { flag: "wx", mode: 420 });
     } catch {
-      throw new Problem("Could not write badge. Use a new file in an existing directory.");
+      outputFailure("Could not write badge. Use a new file in an existing directory.");
     }
   }
   return report;
@@ -7502,8 +7507,11 @@ async function main(args) {
   try {
     report = await check(options2, view, options2.interactive ? display : void 0);
   } catch (error) {
-    if (options2.json) console.log(JSON.stringify({ ok: false, error: explain(error) }));
-    else console.error(explain(error));
+    if (options2.json) {
+      const result2 = { ok: false, error: explain(error) };
+      if (error?.report) result2.report = error.report;
+      console.log(JSON.stringify(result2));
+    } else console.error(explain(error));
     process.exitCode = 2;
     return;
   }
