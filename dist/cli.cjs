@@ -5800,6 +5800,9 @@ function checkFiles(bundle) {
     if (local.test(command) || /^\.?[\\/]/.test(command) || /^[A-Za-z]:/.test(command) || command.includes("/") || command.includes("\\") || entries.has(command)) {
       inspect(command, platform + " command", platform !== "win32");
     }
+    if ((command === "node" || command === "node.exe") && /^\.{1,2}[\\/]/.test(args[0] ?? "")) {
+      inspect(args[0], platform + " script", false);
+    }
     for (const arg of args) {
       const path = arg.replace(local, "").replaceAll("\\", "/");
       if (local.test(arg) && !path.includes("${") && !path.endsWith("/") && !entries.has(path) && !Array.from(entries.keys()).some((key) => key.startsWith(path + "/"))) {

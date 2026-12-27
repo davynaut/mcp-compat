@@ -156,6 +156,9 @@ export function checkFiles(bundle) {
         command.includes('/') || command.includes('\\') || entries.has(command)) {
       inspect(command, platform + ' command', platform !== 'win32');
     }
+    if ((command === 'node' || command === 'node.exe') && /^\.{1,2}[\\/]/.test(args[0] ?? '')) {
+      inspect(args[0], platform + ' script', false);
+    }
     for (const arg of args) {
       const path = arg.replace(local, '').replaceAll('\\', '/');
       if (local.test(arg) && !path.includes('${') && !path.endsWith('/') &&
