@@ -63,6 +63,29 @@ test('invalid arguments or missing tools anywhere in the plan block every call',
   assert.equal(existsSync(join(folder, 'calls')), false);
 });
 
+test('unsafe integers in arguments and expectations block the entire suite before any call', () => {
+  const folder = fixture(hello.replace('Hello!', '9007199254740992'));
+  const first = { ...greeting, expect: { text: '9007199254740992' } };
+  const path = join(folder, 'large.json');
+  for (const fields of [
+    { arguments: { rows: [{ id: 'large' }] } },
+    { expect: { json: 'large' } },
+    { expect: { structuredContent: { id: 'large' } } },
+  ]) {
+    const tests = [first, { ...first, name: 'Large ID', ...fields }];
+    // Write the literal directly so the fixture itself never rounds the ID.
+    writeFileSync(path, JSON.stringify({ version: 1, tests }).replace('"large"', '9007199254740993'));
+    const report = run(folder, null, ['--tool-tests', path], 2);
+    assert.match(report.error, /safe integer range/);
+    assert.doesNotMatch(report.error, /900719925474099/);
+  }
+  assert.equal(existsSync(join(folder, 'calls')), false);
+
+  const args = { min: Number.MIN_SAFE_INTEGER, max: Number.MAX_SAFE_INTEGER, ratio: 0.25, id: '9007199254740993' };
+  const valid = { ...first, arguments: args };
+  assert.equal(run(folder, [valid]).toolTests.passed, 1);
+});
+
 test('both Draft-07 schema URLs validate tool arguments offline', () => {
   for (const scheme of ['http', 'https']) {
     const schema = { $schema: scheme + '://json-schema.org/draft-07/schema#', type: 'object',
