@@ -330,6 +330,27 @@ test('user_config is explicit, respects platform overrides, and does not leak in
   assert.doesNotMatch(JSON.stringify(report), /private example/);
 });
 
+test('numeric user_config checks inclusive bounds before launch without exposing values', async () => {
+  const manifest = structuredClone(example);
+  manifest.user_config = { retries: { type: 'number', title: 'Retries', description: 'Example', required: true, min: 0, max: 5 } };
+  manifest.server.mcp_config.args.push('${user_config.retries}');
+  const started = join(root, 'retries.txt');
+  const server = `require('node:fs').writeFileSync(${JSON.stringify(started)}, process.argv[2]);\n` + hello;
+  const file = await fixture({ manifest, server });
+  const config = join(root, 'retries.json');
+  const flags = ['--run', '--config', config];
+  for (const [retries, rule] of [[6, 'at most 5'], [-1, 'at least 0'], ['many', 'a number'], ['3', 'a number']]) {
+    writeFileSync(config, JSON.stringify({ retries }));
+    assert.equal(error(file, flags), `user_config.retries must be ${rule}.`);
+    assert.equal(existsSync(started), false);
+  }
+  for (const retries of [0, 5]) {
+    writeFileSync(config, JSON.stringify({ retries }));
+    check(file, flags);
+    assert.equal(readFileSync(started, 'utf8'), String(retries));
+  }
+});
+
 test('required user_config lists reject missing entries before launching the server', async () => {
   const manifest = structuredClone(example);
   manifest.user_config = { folders: { type: 'directory', title: 'Folders', description: 'Example', required: true, multiple: true } };
