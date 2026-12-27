@@ -251,6 +251,8 @@ test('checks relative Node script arguments in directories and archives', async 
   const config = manifest.server.mcp_config;
   config.args = ['./missing.cjs'];
   for (const input of await bundles()) assert.match(error(input), /missing file "missing.cjs"/);
+  config.args = ['././server.cjs'];
+  for (const input of await bundles()) check(input);
   config.args = ['./server.cjs', './missing.cjs'];
   config.platform_overrides = { win32: { command: 'node.exe', args: ['.\\Server.cjs'] } };
   for (const input of await bundles()) assert.match(error(input), /win32 script: missing file "Server.cjs"/);

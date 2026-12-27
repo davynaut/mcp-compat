@@ -5778,7 +5778,7 @@ function checkFiles(bundle) {
   const errors = [];
   const permissions = /* @__PURE__ */ new Map();
   function inspect(path, label2, executable) {
-    path = path.replace(/^\$\{__dirname\}[\\/]/, "").replaceAll("\\", "/").replace(/^\.\//, "");
+    path = path.replace(/^\$\{__dirname\}[\\/]/, "").replaceAll("\\", "/").replace(/^(?:\.\/)+/, "");
     if (!portablePath(path) || !entries.has(path)) {
       errors.push(`${label2}: missing file "${path}". Check spelling, case and pack exclusions.`);
     } else if (executable && (bundle.archive || process.platform !== "win32") && !(entries.get(path) & 64)) {
