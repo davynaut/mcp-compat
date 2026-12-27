@@ -48,6 +48,58 @@ test('discovery and dry runs make zero calls, full coverage executes exactly the
   assert.equal(read(join(folder, 'calls')), 'xx');
 });
 
+test('validate-schemas compiles untested input and output schemas without sample calls', () => {
+  const second = { name: 'other', inputSchema: { type: 'object', properties: {
+    name: { type: 'strng', description: 'private-schema-marker' },
+  }, required: ['name'] } };
+  const server = schema => hello.replace('tools: [tool]', 'tools: [tool, ' + JSON.stringify(schema) + ']');
+  const bad = fixture(server(second));
+  const ordinary = join(bad, 'ordinary.json');
+  assert.equal(run(bad, null, ['--snapshot', ordinary]).ok, true);
+  assert.equal(existsSync(ordinary), true);
+  const blocked = join(bad, 'blocked.json');
+  const report = run(bad, [greeting], ['--validate-schemas', '--snapshot', blocked], 1);
+  assert.match(report.checks.at(-1).message, /other.*input schema/);
+  assert.doesNotMatch(JSON.stringify(report), /strng|private-schema-marker/);
+  assert.equal(report.toolTests.called, 0);
+  assert.equal(existsSync(blocked), false);
+  assert.equal(existsSync(join(bad, 'calls')), false);
+
+  second.inputSchema.properties.name.type = 'string';
+  second.outputSchema = { type: 'object', properties: { result: { type: 'bogus' } } };
+  const badOutput = fixture(server(second));
+  const failed = run(badOutput, null, ['--validate-schemas'], 1);
+  assert.match(failed.checks.at(-1).message, /other.*output schema/);
+  assert.doesNotMatch(JSON.stringify(failed), /bogus/);
+  assert.equal(existsSync(join(badOutput, 'calls')), false);
+
+  second.outputSchema.properties.result.type = 'string';
+  const good = fixture(server(second));
+  const snapshot = join(good, 'checked.json');
+  const result = run(good, null, ['--validate-schemas', '--snapshot', snapshot]);
+  assert.equal(result.ok, true);
+  assert.deepEqual(result.tools, ['hello', 'other']);
+  assert.match(result.checks.at(-1).message, /2.*schema/i);
+  assert.equal(existsSync(snapshot), true);
+  assert.equal(existsSync(join(good, 'calls')), false);
+  const staticResult = spawnSync(process.execPath, ['dist/cli.cjs', 'check', good, '--json', '--validate-schemas'],
+    { encoding: 'utf8', timeout: 20000, windowsHide: true });
+  assert.equal(staticResult.status, 2, staticResult.stdout + staticResult.stderr);
+});
+
+test('validate-schemas identifies a named tool with an invalid root input schema', () => {
+  for (const inputSchema of [null, { type: 'strng', description: 'private-root-marker' }]) {
+    const bad = { name: 'bad-root', inputSchema };
+    const folder = fixture(hello.replace('tools: [tool]', 'tools: [tool, ' + JSON.stringify(bad) + ']'));
+    const ordinary = run(folder, null, [], 1);
+    assert.equal(ordinary.checks.at(-1).message, 'Each tool needs a name and object inputSchema.');
+    const checked = run(folder, null, ['--validate-schemas'], 1);
+    assert.equal(checked.checks.at(-1).message, 'Tool "bad-root": Invalid or unsupported input schema.');
+    assert.doesNotMatch(JSON.stringify(checked), /strng|private-root-marker/);
+    assert.equal(existsSync(join(folder, 'calls')), false);
+  }
+});
+
 test('invalid arguments or missing tools anywhere in the plan block every call', () => {
   const folder = fixture(hello.replace('properties: {}', 'properties: {}, additionalProperties: false'));
   const bad = { ...greeting, name: 'Invalid', arguments: { private: 'test-private-input' } };

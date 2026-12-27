@@ -98,6 +98,8 @@ Reports show case names, tool names, timings, failure reasons and distinct tools
 
 When `--require-all-tools` checks coverage, the JSON report lists discovered tools without a test case in `toolTests.missingTools`. An empty array means every discovered tool has a case, even if a case failed or was skipped. Only tools with a passing case count toward `toolTests.covered`. If the coverage check did not run, the report omits `missingTools`.
 
+To compile every discovered tool input and advertised output schema without providing test cases, use `--validate-schemas` with `--run` for a trusted local bundle or with `http`. It uses the same offline, time-limited worker as tool tests. A schema failure stops baseline/snapshot and any planned tool calls; ordinary discovery is unchanged unless the flag is present. The flag does not test argument values or output behavior.
+
 ## Compare releases
 
 Use the same host, protocol and test configuration for both versions. Save a known working tool list, then compare a candidate against it.
@@ -181,6 +183,7 @@ Use `--badge status.svg` or the `badge` input to write a standalone SVG. It labe
 | `--fix` | `fix` | Repair one trusted native launcher on macOS or Linux. |
 | `--fix-archive FILE.mcpb` | `fix-archive` | Create a repaired unsigned archive before signing. |
 | `--tool-tests FILE` | `tool-tests` | Read a trusted JSON suite. Requires `--run` for local bundles. |
+| `--validate-schemas` | — | Compile all discovered tool schemas without calling tools. Requires `--run` for local bundles. |
 | `--dry-run` | `dry-run` | Validate planned tests without tool calls. Incompatible with repair. |
 | `--require-all-tools` | `require-all-tools` | Stop before calls unless every discovered tool has a test. |
 | `--junit FILE.xml` | `junit` | Write a new JUnit XML report. |

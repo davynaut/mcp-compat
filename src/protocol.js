@@ -162,12 +162,16 @@ async function listTools(rpc, version, remaining, contracts, wanted, definitions
     const data = result(await rpc.request('tools/list', params, remaining()), 'tools/list');
     if (!Array.isArray(data.tools)) throw new Problem('tools/list must return a tools array.');
     for (const tool of data.tools) {
-      if (typeof tool?.name !== 'string' || !tool.name.trim() || tool.inputSchema?.type !== 'object') {
+      if (typeof tool?.name !== 'string' || !tool.name.trim()) {
+        throw new Problem('Each tool needs a name and object inputSchema.');
+      }
+      if (tool.inputSchema?.type !== 'object') {
+        if (wanted === null) throw new Problem('Tool "' + tool.name + '": Invalid or unsupported input schema.');
         throw new Problem('Each tool needs a name and object inputSchema.');
       }
       if (names.has(tool.name)) throw new Problem('Duplicate tool name in tools/list.');
       names.add(tool.name);
-      if (wanted?.has(tool.name)) {
+      if (wanted === null || wanted?.has(tool.name)) {
         const { inputSchema, annotations } = tool;
         const def = { inputSchema, annotations };
         if (Object.hasOwn(tool, 'outputSchema')) def.outputSchema = tool.outputSchema;
@@ -227,7 +231,8 @@ export async function probe(bundle, options, report, { contracts, onHandshake, o
     if (!record(capabilities)) throw new Problem('Handshake is missing server capabilities.');
     report.protocol = version;
     onHandshake(version);
-    const wanted = options.tests && new Set(options.tests.map(t => t.tool));
+    // null requests all definitions; undefined keeps ordinary discovery lightweight.
+    const wanted = options.validateSchemas ? null : options.tests && new Set(options.tests.map(t => t.tool));
     const definitions = new Map();
     report.tools = null;
     if (Object.hasOwn(capabilities, 'tools')) {
