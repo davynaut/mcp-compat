@@ -235,8 +235,11 @@ export async function probe(bundle, options, report, { contracts, onHandshake, o
       report.tools = await listTools(rpc, version, remaining, contracts, wanted, definitions);
     }
     const required = new Set([...(bundle?.manifest.tools ?? []).map(t => t.name), ...options.require]);
-    for (const name of required) {
-      if (!report.tools?.includes(name)) throw new Problem(`Missing required tool: ${name}`);
+    const discovered = new Set(report.tools ?? []);
+    const missing = [...required].filter(name => !discovered.has(name));
+    if (missing.length) {
+      const label = missing.length === 1 ? 'tool' : 'tools';
+      throw new Problem(`Missing required ${label}: ${missing.join(', ')}`);
     }
     await onDiscovery({
       definitions, remaining,
