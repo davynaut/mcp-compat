@@ -6959,12 +6959,16 @@ async function loadSuite(path) {
       if (!stat.isFile() || stat.size > 1024 * 1024) throw Error();
       suite = JSON.parse(await file.readFile("utf8"), (_, value) => {
         if (typeof value === "number" && !Number.isFinite(value)) throw Error();
+        if (Number.isInteger(value) && !Number.isSafeInteger(value)) {
+          throw new Problem("Tool test integers must be within the JavaScript safe integer range. Use strings for larger IDs if the tool accepts them.");
+        }
         return value;
       });
     } finally {
       await file.close();
     }
-  } catch {
+  } catch (error) {
+    if (error instanceof Problem) throw error;
     throw new Problem("Provide --tool-tests with a valid JSON file of at most 1 MiB.");
   }
   if (!keys(suite, ["version", "tests"]) || suite.version !== 1 || !Array.isArray(suite.tests) || !suite.tests.length || suite.tests.length > 100) {
