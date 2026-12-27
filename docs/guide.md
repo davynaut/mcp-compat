@@ -184,7 +184,7 @@ Use `--badge status.svg` or the `badge` input to write a standalone SVG. It labe
 | `--dry-run` | `dry-run` | Validate planned tests without tool calls. Incompatible with repair. |
 | `--require-all-tools` | `require-all-tools` | Stop before calls unless every discovered tool has a test. |
 | `--junit FILE.xml` | `junit` | Write a new JUnit XML report. |
-| `--require-tool NAME` | `require-tools` | Expect additional tools. Repeat the flag or use commas or newlines in the Action. |
+| `--require-tool NAME` | `require-tools` | Expect additional tools. Repeat the flag or use commas or newlines in the Action. A failed check lists every missing name once, starting with missing manifest tools. |
 | `--protocol MODE` | `protocol` | `auto`, `modern` or `legacy`. |
 | `--timeout MS` | `timeout` | Shared runtime budget of 100–120000 ms. Defaults to 10000. |
 | `--config FILE` | `config` | JSON object of test values keyed by the manifest’s `user_config` names. |

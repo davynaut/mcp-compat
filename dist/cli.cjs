@@ -6701,8 +6701,11 @@ async function probe(bundle, options2, report, { contracts, onHandshake, onDisco
       report.tools = await listTools(rpc, version, remaining, contracts, wanted, definitions);
     }
     const required = /* @__PURE__ */ new Set([...(bundle?.manifest.tools ?? []).map((t) => t.name), ...options2.require]);
-    for (const name of required) {
-      if (!report.tools?.includes(name)) throw new Problem(`Missing required tool: ${name}`);
+    const discovered = new Set(report.tools ?? []);
+    const missing = [...required].filter((name) => !discovered.has(name));
+    if (missing.length) {
+      const label2 = missing.length === 1 ? "tool" : "tools";
+      throw new Problem(`Missing required ${label2}: ${missing.join(", ")}`);
     }
     await onDiscovery({
       definitions,

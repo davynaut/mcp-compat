@@ -94,6 +94,19 @@ test('missing declared tools and invalid schemas fail', async () => {
   assert.match(error(bad, ['--run']), /inputSchema/);
 });
 
+test('reports every missing manifest and CLI tool once before any tool calls', async () => {
+  const marker = join(root, 'called with missing required tools');
+  const file = await fixture({
+    manifest: { ...example, tools: [...example.tools, { name: 'search', description: 'Search records' }] },
+    server: hello.replace("  if (id == null) return;", `  if (method === 'tools/call') require('node:fs').writeFileSync(${JSON.stringify(marker)}, 'called');\n  if (id == null) return;`),
+  });
+  assert.equal(error(file, [
+    '--run', '--tool-tests', 'examples/hello.tests.json',
+    '--require-tool', 'export', '--require-tool', 'search', '--require-tool', 'export',
+  ]), 'Missing required tools: search, export');
+  assert.equal(existsSync(marker), false);
+});
+
 test('rejects invalid or missing manifests, malformed ZIPs and case conflicts', async () => {
   assert.match(error(await zip([['manifest.json', '{}']])), /manifest_version/);
   assert.match(error(await zip([['nested/manifest.json', '{}']])), /bundle root/);
@@ -377,7 +390,7 @@ test('invalid options produce usage status 2', () => {
   }
 });
 
-test('Action reports outputs, summary and a nonzero exit for a missing tool', async () => {
+test('Action reports outputs, summary and a nonzero exit for missing tools', async () => {
   const output = join(root, 'out');
   const summary = join(root, 'summary');
   const env = { INPUT_BUNDLE: await fixture(), INPUT_RUN: 'true', INPUT_PROTOCOL: 'modern', 'INPUT_REQUIRE-TOOLS': 'hello',
@@ -389,6 +402,8 @@ test('Action reports outputs, summary and a nonzero exit for a missing tool', as
   assert.equal(execute(['action.cjs'], { ...env, 'INPUT_REQUIRE-TOOLS': 'absent' }).status, 1);
   assert.match(readFileSync(output, 'utf8'), /result=fail/);
   assert.match(readFileSync(summary, 'utf8'), /<details open>[\s\S]*Missing required tool: absent/);
+  assert.equal(execute(['action.cjs'], { ...env, 'INPUT_REQUIRE-TOOLS': 'absent, export, absent' }).status, 1);
+  assert.match(readFileSync(summary, 'utf8'), /Missing required tools: absent, export(?:[\s|<]|$)/);
 });
 
 test('interactive mode streams timestamps and exits on a pipe', () => {
