@@ -256,6 +256,10 @@ test('checks relative Node script arguments in directories and archives', async 
   for (const input of await bundles()) assert.match(error(input), /win32 script: missing file "Server.cjs"/);
   config.platform_overrides.win32.args = ['-e', 'process.exit(0)', './missing.cjs'];
   for (const input of await bundles()) check(input);
+  config.args = ['./${user_config.script}.cjs'];
+  for (const input of await bundles()) check(input);
+  config.args = ['lib/missing.js'];
+  for (const input of await bundles()) assert.match(error(input), /missing file "lib\/missing.js"/);
 });
 
 test('publisher repair changes just the mode byte, refuses signatures and never overwrites', async () => {
