@@ -6295,6 +6295,10 @@ function shape(schema, depth = 0) {
   for (const key of [...numericBounds.flat(), ...sizeBounds]) {
     if (Number.isFinite(schema[key])) node[key] = schema[key];
   }
+  if (schema.items === false && (!node.types || node.types.includes("array"))) {
+    if (schema.prefixItems?.length) node.opaque = true;
+    else node.maxItems = 0;
+  }
   if (["$ref", "oneOf", "allOf", "anyOf", "not", "pattern", "if"].some((k) => own(schema, k))) node.opaque = true;
   return node;
 }
@@ -6372,6 +6376,7 @@ async function compareBaseline(file, contracts, protocol) {
     }
     for (const key of sizeBounds) {
       if (!own(now, key)) continue;
+      if (key === "maxItems" && old.types && !old.types.includes("array")) continue;
       if (now[key] === 0 && key.startsWith("min")) continue;
       if (key === "minProperties" && now[key] <= new Set(old.required ?? []).size) continue;
       if (!own(old, key) || (key.startsWith("min") ? now[key] > old[key] : now[key] < old[key]))
@@ -6381,7 +6386,7 @@ async function compareBaseline(file, contracts, protocol) {
       if (!own(now.properties ?? {}, key)) fail(`${path}.${key} was removed from the input schema.`);
       else walk(value, now.properties[key], path + "." + key);
     }
-    if (now.items) walk(old.items ?? {}, now.items, path + "[]");
+    if (now.items && old.maxItems !== 0 && now.maxItems !== 0) walk(old.items ?? {}, now.items, path + "[]");
   }
   for (const [name, old] of Object.entries(before)) {
     if (!contracts.has(name)) fail(`Tool "${name}" was removed.`);
