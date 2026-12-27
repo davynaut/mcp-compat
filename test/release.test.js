@@ -136,6 +136,89 @@ test('zero minLength and minItems are compatible but a numeric minimum of zero c
   ]);
 });
 
+test('old snapshots detect new uniqueness and object count restrictions in nested inputs', async () => {
+  const path = file('collection-bounds-legacy.json');
+  // A snapshot written before these collection bounds were supported.
+  writeFileSync(path, JSON.stringify({
+    format: 'mcp-compat/1', tools: { search: { types: ['object'], properties: {
+      rows: { types: ['array'], items: { types: ['object'], properties: {
+        tags: { types: ['array'] },
+      } } },
+    } } },
+  }));
+  const tools = (uniqueItems, minProperties, maxProperties) => new Map([['search', shape({
+    type: 'object', properties: {
+      rows: { type: 'array', items: { type: 'object', minProperties, maxProperties, properties: {
+        tags: { type: 'array', uniqueItems },
+      } } },
+    },
+  })]]);
+  assert.deepEqual(await compareBaseline(path, tools(false, 0)), []);
+  assert.deepEqual(await compareBaseline(path, tools()), []);
+  assert.doesNotMatch(snapshot(tools(false, 0)), /uniqueItems/);
+  assert.deepEqual(await compareBaseline(path, tools(true, 1, 3)), [
+    { status: 'fail', message: 'search.rows[] tightened minProperties.' },
+    { status: 'fail', message: 'search.rows[] tightened maxProperties.' },
+    { status: 'fail', message: 'search.rows[].tags now requires unique items.' },
+  ]);
+});
+
+test('collection bounds round-trip and allow unchanged or relaxed restrictions', async () => {
+  const path = file('collection-bounds.json');
+  const tools = (uniqueItems, minProperties, maxProperties) => new Map([['search', shape({
+    type: 'object', properties: {
+      tags: { type: 'array', uniqueItems },
+      options: { type: 'object', minProperties, maxProperties },
+    },
+  })]]);
+  const original = tools(true, 2, 4);
+  const text = snapshot(original);
+  const parsed = JSON.parse(text);
+  assert.equal(parsed.format, 'mcp-compat/1');
+  assert.deepEqual(parsed.tools.search.properties, {
+    options: { types: ['object'], minProperties: 2, maxProperties: 4 },
+    tags: { types: ['array'], uniqueItems: true },
+  });
+  writeFileSync(path, text);
+  assert.deepEqual(await compareBaseline(path, original), []);
+  assert.deepEqual(await compareBaseline(path, tools(false, 1, 5)), []);
+  assert.deepEqual(await compareBaseline(path, tools()), []);
+  assert.deepEqual(await compareBaseline(path, tools(true, 3, 3)), [
+    { status: 'fail', message: 'search.options tightened minProperties.' },
+    { status: 'fail', message: 'search.options tightened maxProperties.' },
+  ]);
+  writeFileSync(path, snapshot(tools(false, 0, 1)));
+  assert.deepEqual(await compareBaseline(path, tools(true, 0, 0)), [
+    { status: 'fail', message: 'search.options tightened maxProperties.' },
+    { status: 'fail', message: 'search.tags now requires unique items.' },
+  ]);
+});
+
+for (const [label, previous, next, message] of [
+  ['uniqueItems', { type: 'array' }, { type: 'array', uniqueItems: true }, 'hello.value now requires unique items.'],
+  ['minProperties', { type: 'object' }, { type: 'object', minProperties: 1 }, 'hello.value tightened minProperties.'],
+  ['maxProperties', { type: 'object', maxProperties: 2 }, { type: 'object', maxProperties: 1 }, 'hello.value tightened maxProperties.'],
+]) {
+  test('CLI rejects tighter ' + label + ' and accepts relaxing it', async () => {
+    const bundle = mkdtempSync(file('collection-' + label));
+    const baseline = file('before-' + label + '.json');
+    const after = file('after-' + label + '.json');
+    writeFileSync(join(bundle, 'manifest.json'), read('examples/hello/manifest.json'));
+    const server = read('examples/hello/server.cjs');
+    const setField = field => writeFileSync(join(bundle, 'server.cjs'), server.replace(
+      'properties: {}', 'properties: { value: ' + JSON.stringify(field) + ' }'));
+    const check = ['check', bundle, '--run'];
+    setField(previous);
+    await cli([...check, '--snapshot', baseline]);
+    setField(next);
+    const data = await cli([...check, '--baseline', baseline], 1);
+    assert.equal(data.checks.at(-1).message, message);
+    await cli([...check, '--snapshot', after]);
+    setField(previous);
+    await cli([...check, '--baseline', after]);
+  });
+}
+
 test('baseline bounds compare the integer values accepted by the previous schema', async () => {
   const path = file('integer-bounds.json');
   const tools = (type, minimum, maximum) => new Map([['search', shape({ type: 'object', properties: {
@@ -439,4 +522,45 @@ test('HTTP SSE still fails when the final event is only a notification', async t
   const fail = await cli(['http', badUrl, '--protocol', 'modern'], 1);
   assert.ok(!fail.checks.some(c => c.status === 'warn'));
   assert.match(fail.checks.at(-1).message, /Event stream ended without the matching RPC response/);
+});
+
+test('array uniqueness is redundant when the old maxItems is at most one', async () => {
+  const path = file('unique-redundant.json');
+  const tools = (maxItems, uniqueItems) => new Map([['hello', shape({ type: 'object', properties: {
+    values: { type: 'array', maxItems, uniqueItems },
+  } })]]);
+  for (const limit of [0, 1]) {
+    writeFileSync(path, snapshot(tools(limit)));
+    assert.deepEqual(await compareBaseline(path, tools(limit, true)), []);
+  }
+  for (const limit of [2, undefined]) {
+    writeFileSync(path, snapshot(tools(limit)));
+    assert.deepEqual(await compareBaseline(path, tools(limit, true)), [
+      { status: 'fail', message: 'hello.values now requires unique items.' },
+    ]);
+  }
+});
+
+test('an old required property count already implies minProperties', async () => {
+  const path = file('properties-redundant.json');
+  const tools = (required, minProperties) => new Map([['hello', shape({ type: 'object', properties: {
+    value: { type: 'object', required, minProperties, properties: { a: {}, b: {}, c: {} } },
+  } })]]);
+  writeFileSync(path, snapshot(tools(['a'])));
+  assert.deepEqual(await compareBaseline(path, tools(['a'], 1)), []);
+  writeFileSync(path, snapshot(tools(['a', 'b'])));
+  assert.deepEqual(await compareBaseline(path, tools(['a', 'b'], 2)), []);
+  assert.deepEqual(await compareBaseline(path, tools(['a', 'b'], 3)), [
+    { status: 'fail', message: 'hello.value tightened minProperties.' },
+  ]);
+  const legacy = JSON.parse(snapshot(tools(['a'])));
+  legacy.tools.hello.properties.value.required = ['a', 'a'];
+  writeFileSync(path, JSON.stringify(legacy));
+  assert.deepEqual(await compareBaseline(path, tools(['a'], 2)), [
+    { status: 'fail', message: 'hello.value tightened minProperties.' },
+  ]);
+  writeFileSync(path, snapshot(tools([])));
+  assert.deepEqual(await compareBaseline(path, tools([], 1)), [
+    { status: 'fail', message: 'hello.value tightened minProperties.' },
+  ]);
 });

@@ -6262,7 +6262,7 @@ var maxDepth = 32;
 var record = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 var own = (v, key) => Object.hasOwn(v, key);
 var unique = (items) => [...new Set(items)].sort();
-var sizeBounds = ["minLength", "maxLength", "minItems", "maxItems"];
+var sizeBounds = ["minLength", "maxLength", "minItems", "maxItems", "minProperties", "maxProperties"];
 var numericBounds = [
   ["minimum", "exclusiveMinimum"],
   ["maximum", "exclusiveMaximum"]
@@ -6283,6 +6283,7 @@ function shape(schema, depth = 0) {
   );
   if (schema.items) node.items = shape(schema.items, depth + 1);
   if (schema.additionalProperties === false) node.closed = true;
+  if (schema.uniqueItems === true) node.uniqueItems = true;
   const choices = own(schema, "const") ? [schema.const] : schema.enum;
   if (Array.isArray(choices)) node.choices = unique(choices.map((value) => {
     const raw = JSON.stringify(value);
@@ -6358,6 +6359,7 @@ async function compareBaseline(file, contracts, protocol) {
       if (!old.required?.includes(key)) fail(`${path}.${key} is now required.`);
     }
     if (now.closed && !old.closed) fail(`${path} now rejects additional properties.`);
+    if (now.uniqueItems === true && old.uniqueItems !== true && !(Number.isFinite(old.maxItems) && old.maxItems <= 1)) fail(`${path} now requires unique items.`);
     const integerOnly = old.types?.includes("integer") && !old.types.includes("number");
     for (const [inclusiveKey, exclusiveKey] of numericBounds) {
       const lower = inclusiveKey === "minimum";
@@ -6370,7 +6372,8 @@ async function compareBaseline(file, contracts, protocol) {
     }
     for (const key of sizeBounds) {
       if (!own(now, key)) continue;
-      if (now[key] === 0 && (key === "minLength" || key === "minItems")) continue;
+      if (now[key] === 0 && key.startsWith("min")) continue;
+      if (key === "minProperties" && now[key] <= new Set(old.required ?? []).size) continue;
       if (!own(old, key) || (key.startsWith("min") ? now[key] > old[key] : now[key] < old[key]))
         fail(`${path} tightened ${key}.`);
     }
