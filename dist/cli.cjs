@@ -6359,7 +6359,7 @@ async function compareBaseline(file, contracts, protocol) {
       if (!old.required?.includes(key)) fail(`${path}.${key} is now required.`);
     }
     if (now.closed && !old.closed) fail(`${path} now rejects additional properties.`);
-    if (now.uniqueItems === true && old.uniqueItems !== true) fail(`${path} now requires unique items.`);
+    if (now.uniqueItems === true && old.uniqueItems !== true && !(Number.isFinite(old.maxItems) && old.maxItems <= 1)) fail(`${path} now requires unique items.`);
     const integerOnly = old.types?.includes("integer") && !old.types.includes("number");
     for (const [inclusiveKey, exclusiveKey] of numericBounds) {
       const lower = inclusiveKey === "minimum";
@@ -6373,6 +6373,7 @@ async function compareBaseline(file, contracts, protocol) {
     for (const key of sizeBounds) {
       if (!own(now, key)) continue;
       if (now[key] === 0 && key.startsWith("min")) continue;
+      if (key === "minProperties" && now[key] <= new Set(old.required ?? []).size) continue;
       if (!own(old, key) || (key.startsWith("min") ? now[key] > old[key] : now[key] < old[key]))
         fail(`${path} tightened ${key}.`);
     }

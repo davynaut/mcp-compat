@@ -523,3 +523,44 @@ test('HTTP SSE still fails when the final event is only a notification', async t
   assert.ok(!fail.checks.some(c => c.status === 'warn'));
   assert.match(fail.checks.at(-1).message, /Event stream ended without the matching RPC response/);
 });
+
+test('array uniqueness is redundant when the old maxItems is at most one', async () => {
+  const path = file('unique-redundant.json');
+  const tools = (maxItems, uniqueItems) => new Map([['hello', shape({ type: 'object', properties: {
+    values: { type: 'array', maxItems, uniqueItems },
+  } })]]);
+  for (const limit of [0, 1]) {
+    writeFileSync(path, snapshot(tools(limit)));
+    assert.deepEqual(await compareBaseline(path, tools(limit, true)), []);
+  }
+  for (const limit of [2, undefined]) {
+    writeFileSync(path, snapshot(tools(limit)));
+    assert.deepEqual(await compareBaseline(path, tools(limit, true)), [
+      { status: 'fail', message: 'hello.values now requires unique items.' },
+    ]);
+  }
+});
+
+test('an old required property count already implies minProperties', async () => {
+  const path = file('properties-redundant.json');
+  const tools = (required, minProperties) => new Map([['hello', shape({ type: 'object', properties: {
+    value: { type: 'object', required, minProperties, properties: { a: {}, b: {}, c: {} } },
+  } })]]);
+  writeFileSync(path, snapshot(tools(['a'])));
+  assert.deepEqual(await compareBaseline(path, tools(['a'], 1)), []);
+  writeFileSync(path, snapshot(tools(['a', 'b'])));
+  assert.deepEqual(await compareBaseline(path, tools(['a', 'b'], 2)), []);
+  assert.deepEqual(await compareBaseline(path, tools(['a', 'b'], 3)), [
+    { status: 'fail', message: 'hello.value tightened minProperties.' },
+  ]);
+  const legacy = JSON.parse(snapshot(tools(['a'])));
+  legacy.tools.hello.properties.value.required = ['a', 'a'];
+  writeFileSync(path, JSON.stringify(legacy));
+  assert.deepEqual(await compareBaseline(path, tools(['a'], 2)), [
+    { status: 'fail', message: 'hello.value tightened minProperties.' },
+  ]);
+  writeFileSync(path, snapshot(tools([])));
+  assert.deepEqual(await compareBaseline(path, tools([], 1)), [
+    { status: 'fail', message: 'hello.value tightened minProperties.' },
+  ]);
+});
