@@ -368,6 +368,30 @@ test('Action emits escaped file annotations, supports opt-out and protects exist
   assert.equal(read(badge), original);
 });
 
+test('output write failures preserve the completed check report', async () => {
+  const junit = file('occupied.xml');
+  writeFileSync(junit, 'keep-junit');
+  const failed = await cli(['check', 'examples/hello', '--run', '--require-tool', 'missing', '--junit', junit], 2);
+  assert.equal(failed.report.ok, false);
+  assert.equal(failed.report.tools.includes('hello'), true);
+  assert.match(failed.report.checks.at(-1).message, /Missing required tool/);
+  assert.equal(read(junit), 'keep-junit');
+
+  const badge = file('occupied.svg');
+  writeFileSync(badge, 'keep-badge');
+  const passed = await cli(['check', 'examples/hello', '--run', '--badge', badge], 2);
+  assert.equal(passed.report.ok, true);
+  assert.equal(passed.report.tools[0], 'hello');
+  assert.equal(read(badge), 'keep-badge');
+
+  const snapshot = file('occupied.json');
+  writeFileSync(snapshot, 'keep-snapshot');
+  const snap = await cli(['check', 'examples/hello', '--run', '--snapshot', snapshot], 2);
+  assert.equal(snap.report.ok, true);
+  assert.equal(snap.report.tools[0], 'hello');
+  assert.equal(read(snapshot), 'keep-snapshot');
+});
+
 async function local(t, handler) {
   const server = createServer(async (req, res) => {
     let text = '';
