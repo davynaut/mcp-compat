@@ -88,6 +88,8 @@ The HTTP example expects a running Everything 2.5.0 server. A minimal suite look
 
 Use unique names and 1–100 cases in a JSON file up to 1 MiB. Expect exact `text`, `textContains`, `json` parsed from text, exact `structuredContent`, `contentType` or `isError`. Multiple expectations must all pass. Successful calls must match advertised output schemas. An expected tool error must set `isError` to true. Transport and JSON-RPC errors always fail.
 
+Use integers from `-9007199254740991` through `9007199254740991` in test suite JSON. The CLI rejects larger magnitudes before calling any tool because rounding could change an argument or make different results compare equal. For larger IDs, use strings if the tool accepts them.
+
 The checker verifies required tools, baseline compatibility and all planned inputs before any tool call. Schema validation uses a time-limited worker without remote schema fetching. The default permits only tools marked read-only without explicit destructive or open-world hints. Hints are supplied by the server and cannot guarantee safety. For other tools, review each case and set `"allowSideEffects": true` only in an isolated test environment. Never execute an unreviewed suite or use production credentials.
 
 The [Azure suite](../examples/azure.tests.json) opts in to one call for built-in SDK guidance on Azure MCP 3.0.3 and 4.0.0-beta.14. Review the call again before using it with another server or version.
