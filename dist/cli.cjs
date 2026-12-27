@@ -6409,8 +6409,8 @@ async function compareBaseline(file, contracts, protocol) {
 // package.json
 var package_default = {
   name: "mcp-bundle-checker",
-  version: "0.4.0",
-  description: "Check MCP bundles, repair Unix launcher permissions, test tools over stdio or Streamable HTTP, and catch breaking changes.",
+  version: "0.5.0",
+  description: "Check MCP bundles, validate tool schemas, test tools over stdio or Streamable HTTP, and catch breaking changes.",
   type: "module",
   bin: {
     "mcp-compat": "dist/cli.cjs"
@@ -6419,6 +6419,7 @@ var package_default = {
     "dist/cli.cjs",
     "dist/schema.cjs",
     "THIRD_PARTY.md",
+    "CHANGELOG.md",
     "examples/hello",
     "examples/hello.tests.json",
     "examples/everything.tests.json",
@@ -7048,7 +7049,8 @@ async function validateToolSchemas({ definitions, remaining }, add) {
     }
     if (failures > 50) add("warn", "Showing up to 50 schema failures.");
     if (failures) return false;
-    add("pass", definitions.size + " tool input/output schemas compiled. No tools called during schema validation.");
+    const count2 = definitions.size;
+    add("pass", `Compiled schemas for ${count2} tool${count2 === 1 ? "" : "s"}. No tools called during schema validation.`);
     return true;
   } finally {
     await worker.close();
@@ -7199,6 +7201,7 @@ async function testTools({ options: options2, report, definitions, call, remaini
 // src/diagnostics.js
 var import_node_path8 = require("node:path");
 function repair(stage, message2) {
+  if (stage === "schemas") return "Check the tool schema and its JSON Schema draft. References must resolve offline.";
   if (stage === "call") return "Check the named case, advertised schemas and actual tool behavior in a trusted test environment.";
   if (stage === "repair") return "Use a trusted, user-owned bundle on the matching Unix host. Rebuild unsafe or incompatible launchers.";
   if (/execute bit/.test(message2)) return "Use --fix on the matching Unix host or pack the launcher with owner execute permission.";
@@ -7431,7 +7434,10 @@ async function check(options2, view, live) {
       const onDiscovery = async (session) => {
         if (report.tools === null) add("skip", "Server does not advertise tools.");
         else add("pass", `${report.tools.length} discovered${report.tools.length ? " \xB7 " + report.tools.join(", ") : ""}`);
-        if (options2.validateSchemas && !await validateToolSchemas(session, add)) return;
+        if (options2.validateSchemas) {
+          stage = "schemas";
+          if (!await validateToolSchemas(session, add)) return;
+        }
         if (options2.baseline) {
           stage = "contract";
           const changes = await compareBaseline(options2.baseline, contracts, report.protocol);
@@ -7503,7 +7509,7 @@ async function runAction() {
   try {
     if (Boolean(input("bundle")) === Boolean(input("endpoint"))) throw new Problem("Set exactly one of bundle or endpoint.");
     const args = input("endpoint") ? ["http", input("endpoint")] : ["check", input("bundle")];
-    for (const flag of ["run", "fix", "dry-run", "require-all-tools"]) {
+    for (const flag of ["run", "fix", "validate-schemas", "dry-run", "require-all-tools"]) {
       if (!["true", "false"].includes(input(flag) ?? "false")) throw new Problem(flag + " must be true or false.");
       if (input(flag) === "true") args.push("--" + flag);
     }

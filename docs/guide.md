@@ -13,7 +13,7 @@ mcp-compat check ./server.mcpb
 
 For a one-time check, run `npx mcp-bundle-checker check ./server.mcpb`.
 
-For an offline install, download [mcp-bundle-checker-0.4.0.tgz](https://github.com/davynaut/mcp-compat/releases/download/v0.4.0/mcp-bundle-checker-0.4.0.tgz) from GitHub Releases and run `npm install -g ./mcp-bundle-checker-0.4.0.tgz` from the download folder.
+For an offline install, download [mcp-bundle-checker-0.5.0.tgz](https://github.com/davynaut/mcp-compat/releases/download/v0.5.0/mcp-bundle-checker-0.5.0.tgz) from GitHub Releases and run `npm install -g ./mcp-bundle-checker-0.5.0.tgz` from the download folder.
 
 For a working offline example, clone the repository and run the committed CLI. No dependency installation is needed.
 
@@ -100,7 +100,7 @@ Reports show case names, tool names, timings, failure reasons and distinct tools
 
 When `--require-all-tools` checks coverage, the JSON report lists discovered tools without a test case in `toolTests.missingTools`. An empty array means every discovered tool has a case, even if a case failed or was skipped. Only tools with a passing case count toward `toolTests.covered`. If the coverage check did not run, the report omits `missingTools`.
 
-To compile every discovered tool input and advertised output schema without providing test cases, use `--validate-schemas` with `--run` for a trusted local bundle or with `http`. It uses the same offline, time-limited worker as tool tests. A schema failure stops baseline/snapshot and any planned tool calls; ordinary discovery is unchanged unless the flag is present. The flag does not test argument values or output behavior.
+Use `--validate-schemas` or the Action input `validate-schemas: 'true'` to compile each discovered input and advertised output schema in a time-limited offline worker. Enable `--run` or `run: 'true'` for a trusted local bundle. HTTP endpoints use discovery directly. Validation makes no tool calls. A failure blocks baseline comparison, snapshot creation and any planned tool calls. If validation passes, an explicit test suite still runs unless you select dry run.
 
 ## Compare releases
 
@@ -150,11 +150,12 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: davynaut/mcp-compat@v0.4.0
+      - uses: davynaut/mcp-compat@v0.5.0
         id: compat
         with:
           bundle: dist/server.mcpb
           run: 'true'
+          validate-schemas: 'true'
           require-tools: search
           badge: compatibility.svg
           timeout: '10000'
@@ -166,7 +167,7 @@ Set `tool-tests` to the path of a reviewed suite. The Action also exposes `tests
 
 ### Pull requests and badges
 
-For pull requests, keep checks static for untrusted changes. Use `pull_request` with `contents: read`, checkout and the bundle step from the [README](../README.md). Warnings and failures appear as up to ten escaped GitHub annotations. GitHub shows file annotations inline when the relevant file is in the diff. Set `annotations: 'false'` to suppress them. The Action posts no comments and requires no write token.
+For untrusted pull requests, use `pull_request` with `contents: read`, checkout and the Action with only the `bundle` input. This keeps checks static. Warnings and failures appear as up to ten escaped GitHub annotations. GitHub shows file annotations inline when the relevant file is in the diff. Set `annotations: 'false'` to suppress them. The Action posts no comments and requires no write token.
 
 Use `--badge status.svg` or the `badge` input to write a standalone SVG. It labels a static package check, an HTTP probe or the OS and CPU of a local run. A warning displays **review**, a failure **failed** and a clean check **passed**. The file reflects one run. Publish it with your release evidence and link it with `![MCP check](status.svg)`. Use separate filenames for each platform and replace stale copies when you retest. Our [workflow](../.github/workflows/compatibility.yml) saves a separate artifact per runner.
 
@@ -185,7 +186,7 @@ Use `--badge status.svg` or the `badge` input to write a standalone SVG. It labe
 | `--fix` | `fix` | Repair one trusted native launcher on macOS or Linux. |
 | `--fix-archive FILE.mcpb` | `fix-archive` | Create a repaired unsigned archive before signing. |
 | `--tool-tests FILE` | `tool-tests` | Read a trusted JSON suite. Requires `--run` for local bundles. |
-| `--validate-schemas` | — | Compile all discovered tool schemas without calling tools. Requires `--run` for local bundles. |
+| `--validate-schemas` | `validate-schemas` | Compile discovered tool schemas before any tests. Off by default. Local bundles require `run`. |
 | `--dry-run` | `dry-run` | Validate planned tests without tool calls. Incompatible with repair. |
 | `--require-all-tools` | `require-all-tools` | Stop before calls unless every discovered tool has a test. |
 | `--junit FILE.xml` | `junit` | Write a new JUnit XML report. |

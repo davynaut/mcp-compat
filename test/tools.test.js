@@ -79,7 +79,7 @@ test('validate-schemas compiles untested input and output schemas without sample
   const result = run(good, null, ['--validate-schemas', '--snapshot', snapshot]);
   assert.equal(result.ok, true);
   assert.deepEqual(result.tools, ['hello', 'other']);
-  assert.match(result.checks.at(-1).message, /2.*schema/i);
+  assert.match(result.checks.at(-1).message, /Compiled schemas for 2 tools\./);
   assert.equal(existsSync(snapshot), true);
   assert.equal(existsSync(join(good, 'calls')), false);
   const staticResult = spawnSync(process.execPath, ['dist/cli.cjs', 'check', good, '--json', '--validate-schemas'],
@@ -95,7 +95,7 @@ test('validate-schemas reports its call-free stage when tool tests also run', ()
   assert.equal(report.toolTests.passed, 1);
   assert.equal(read(join(folder, 'calls')), 'x');
   assert.ok(report.checks.some(c => c.status === 'pass' &&
-    /tool input\/output schemas compiled\. No tools called during schema validation\.$/.test(c.message)),
+    /Compiled schemas for 1 tool\. No tools called during schema validation\.$/.test(c.message)),
     JSON.stringify(report.checks));
 });
 
@@ -239,19 +239,50 @@ test('a timed out tool is never retried and prevents subsequent calls', () => {
   assert.equal(read(join(folder, 'calls')), 'x');
 });
 
+test('Action schema validation is opt-in and blocks snapshots and calls on an invalid tool', () => {
+  const folder = fixture(hello.replace('tools: [tool]', `tools: [tool, {
+    name: 'untested', inputSchema: { type: 'object' },
+    outputSchema: { type: 'object', properties: { value: { type: 'strng' } } }
+  }]`));
+  const snapshot = join(folder, 'blocked.json'), out = join(folder, 'outputs');
+  function action(inputs, status) {
+    const p = spawnSync(process.execPath, ['action.cjs'], {
+      encoding: 'utf8', windowsHide: true, timeout: 20000,
+      env: { ...process.env, INPUT_BUNDLE: folder, INPUT_RUN: 'true',
+        GITHUB_STEP_SUMMARY: '', GITHUB_OUTPUT: '', ...inputs },
+    });
+    assert.equal(p.status, status, p.stdout + p.stderr);
+    return p.stdout + p.stderr;
+  }
+  action({}, 0);
+  action({ 'INPUT_VALIDATE-SCHEMAS': 'false' }, 0);
+  assert.match(action({ 'INPUT_VALIDATE-SCHEMAS': 'yes' }, 2), /validate-schemas must be true or false/);
+  const validate = { 'INPUT_VALIDATE-SCHEMAS': 'true' };
+  assert.match(action({ ...validate, INPUT_RUN: 'false' }, 2), /require --run/);
+  const log = action({ ...validate, 'INPUT_TOOL-TESTS': 'examples/hello.tests.json',
+    INPUT_SNAPSHOT: snapshot, GITHUB_OUTPUT: out }, 1);
+  assert.match(log, /untested.*output schema/);
+  assert.doesNotMatch(log, /strng/);
+  assert.match(read(out), /^result=fail$/m);
+  assert.equal(existsSync(snapshot), false);
+  assert.equal(existsSync(join(folder, 'calls')), false);
+});
+
 test('Action waits for slow modern discovery, calls the tool once and writes JUnit', () => {
   // Delay startup past the 2.5 s auto fallback used with the default timeout.
   const folder = fixture(`setTimeout(() => {\n${hello}\n}, 2700);`);
   const out = join(root, 'actions'), xml = join(root, 'action.xml'), summary = join(root, 'summary');
   const p = spawnSync(process.execPath, ['action.cjs'], { encoding: 'utf8', windowsHide: true, timeout: 20000,
     env: { ...process.env, INPUT_BUNDLE: folder, INPUT_RUN: 'true', INPUT_JUNIT: xml,
-      INPUT_PROTOCOL: 'modern',
+      INPUT_PROTOCOL: 'modern', 'INPUT_VALIDATE-SCHEMAS': 'true',
       'INPUT_TOOL-TESTS': 'examples/hello.tests.json', 'INPUT_REQUIRE-ALL-TOOLS': 'true',
       GITHUB_OUTPUT: out, GITHUB_STEP_SUMMARY: summary } });
   assert.equal(p.status, 0, p.stdout + p.stderr);
+  assert.match(p.stdout, /No tools called during schema validation/);
   assert.match(read(out), /^protocol=2026-07-28$/m);
   assert.equal(read(join(folder, 'calls')), 'x');
   assert.match(read(out), /tests-passed=1\ntests-failed=0\ntests-skipped=0\ntools-covered=1/);
   assert.match(read(summary), /1\/1 tools with passing tests/);
+  assert.match(read(summary), /No tools called during schema validation/);
   assert.match(read(xml), /tests="1" failures="0"/);
 });

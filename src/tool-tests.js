@@ -110,7 +110,8 @@ export async function validateToolSchemas({ definitions, remaining }, add) {
     }
     if (failures > 50) add('warn', 'Showing up to 50 schema failures.');
     if (failures) return false;
-    add('pass', definitions.size + ' tool input/output schemas compiled. No tools called during schema validation.');
+    const count = definitions.size;
+    add('pass', `Compiled schemas for ${count} tool${count === 1 ? '' : 's'}. No tools called during schema validation.`);
     return true;
   } finally { await worker.close(); }
 }

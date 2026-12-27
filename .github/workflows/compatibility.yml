@@ -63,6 +63,7 @@ jobs:
           # The output check requires modern discovery, even on a slow runner.
           protocol: modern
           require-tools: hello
+          validate-schemas: 'true'
           tool-tests: examples/hello.tests.json
           require-all-tools: 'true'
           junit: results.xml
@@ -92,4 +93,4 @@ jobs:
         run: |
           set -eu
           npm install --ignore-scripts --prefix ./consumer ./mcp-bundle-checker-*.tgz
-          node ./consumer/node_modules/mcp-bundle-checker/dist/cli.cjs check hello.mcpb --run --tool-tests examples/hello.tests.json --require-all-tools
+          node ./consumer/node_modules/mcp-bundle-checker/dist/cli.cjs check hello.mcpb --run --validate-schemas --tool-tests examples/hello.tests.json --require-all-tools

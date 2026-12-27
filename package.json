@@ -1,7 +1,7 @@
 {
   "name": "mcp-bundle-checker",
-  "version": "0.4.0",
-  "description": "Check MCP bundles, repair Unix launcher permissions, test tools over stdio or Streamable HTTP, and catch breaking changes.",
+  "version": "0.5.0",
+  "description": "Check MCP bundles, validate tool schemas, test tools over stdio or Streamable HTTP, and catch breaking changes.",
   "type": "module",
   "bin": {
     "mcp-compat": "dist/cli.cjs"
@@ -10,6 +10,7 @@
     "dist/cli.cjs",
     "dist/schema.cjs",
     "THIRD_PARTY.md",
+    "CHANGELOG.md",
     "examples/hello",
     "examples/hello.tests.json",
     "examples/everything.tests.json",

@@ -491,12 +491,16 @@ test('validate-schemas checks every HTTP discovery page without tool calls', asy
   });
   const bad = await cli(['http', url, '--validate-schemas'], 1);
   assert.match(bad.checks.at(-1).message, /second.*input schema/);
+  const env = { INPUT_ENDPOINT: url, INPUT_BUNDLE: '', 'INPUT_VALIDATE-SCHEMAS': 'true',
+    GITHUB_STEP_SUMMARY: '', GITHUB_OUTPUT: '' };
+  assert.match(await invoke(['action.cjs'], 1, env), /second.*input schema/);
   type = 'number';
   const good = await cli(['http', url, '--validate-schemas']);
   assert.equal(good.ok, true);
   assert.deepEqual(good.tools, ['first', 'second']);
-  assert.deepEqual(steps, ['server/discover', 'tools/list', 'tools/list',
-    'server/discover', 'tools/list', 'tools/list']);
+  assert.match(await invoke(['action.cjs'], 0, env), /No tools called during schema validation/);
+  const discovery = ['server/discover', 'tools/list', 'tools/list'];
+  assert.deepEqual(steps, Array(4).fill(discovery).flat());
 });
 
 test('HTTP discovery accepts CR-only SSE events without waiting for EOF', async t => {
