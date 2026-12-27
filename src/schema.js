@@ -1,4 +1,4 @@
-// Compiling a server's JSON Schema can be expensive. Only tool tests start this worker.
+// Compiling a server's JSON Schema can be expensive. Only tool tests or explicit schema checks start this worker.
 // No remote schema loader, custom keywords, type coercion, or schema-supplied defaults.
 import { parentPort } from 'node:worker_threads';
 import Ajv from 'ajv';
@@ -33,13 +33,14 @@ function compile(schema) {
   return validate;
 }
 
-parentPort.on('message', ({ tool, schema, value, output }) => {
+parentPort.on('message', ({ tool, schema, value, output, compileOnly }) => {
   let kind = output ? 'output' : 'input';
   try {
     if (schema) {
       const input = compile(schema.inputSchema);
       kind = 'output';
       const check = Object.hasOwn(schema, 'outputSchema') ? compile(schema.outputSchema) : null;
+      if (compileOnly) return parentPort.postMessage(null);
       compiled.set(tool, { input, output: check });
     }
     kind = output ? 'output' : 'input';

@@ -6631,12 +6631,16 @@ async function listTools(rpc, version, remaining, contracts, wanted, definitions
     const data = result(await rpc.request("tools/list", params, remaining()), "tools/list");
     if (!Array.isArray(data.tools)) throw new Problem("tools/list must return a tools array.");
     for (const tool of data.tools) {
-      if (typeof tool?.name !== "string" || !tool.name.trim() || tool.inputSchema?.type !== "object") {
+      if (typeof tool?.name !== "string" || !tool.name.trim()) {
+        throw new Problem("Each tool needs a name and object inputSchema.");
+      }
+      if (tool.inputSchema?.type !== "object") {
+        if (wanted === null) throw new Problem('Tool "' + tool.name + '": Invalid or unsupported input schema.');
         throw new Problem("Each tool needs a name and object inputSchema.");
       }
       if (names.has(tool.name)) throw new Problem("Duplicate tool name in tools/list.");
       names.add(tool.name);
-      if (wanted?.has(tool.name)) {
+      if (wanted === null || wanted?.has(tool.name)) {
         const { inputSchema, annotations: annotations2 } = tool;
         const def = { inputSchema, annotations: annotations2 };
         if (Object.hasOwn(tool, "outputSchema")) def.outputSchema = tool.outputSchema;
@@ -6693,7 +6697,7 @@ async function probe(bundle, options2, report, { contracts, onHandshake, onDisco
     if (!record2(capabilities)) throw new Problem("Handshake is missing server capabilities.");
     report.protocol = version;
     onHandshake(version);
-    const wanted = options2.tests && new Set(options2.tests.map((t) => t.tool));
+    const wanted = options2.validateSchemas ? null : options2.tests && new Set(options2.tests.map((t) => t.tool));
     const definitions = /* @__PURE__ */ new Map();
     report.tools = null;
     if (Object.hasOwn(capabilities, "tools")) {
@@ -7024,6 +7028,32 @@ function validator(remaining) {
     close: () => worker.terminate()
   };
 }
+async function validateToolSchemas({ definitions, remaining }, add) {
+  if (!definitions.size) {
+    add("skip", "No tool schemas to compile.");
+    return true;
+  }
+  const worker = validator(remaining);
+  let failures = 0;
+  try {
+    for (const [tool, schema] of definitions) {
+      let error;
+      try {
+        error = await worker.validate({ tool, schema, compileOnly: true });
+      } catch (err) {
+        add("fail", 'Tool "' + tool + '": ' + (err instanceof Problem ? err.message : "Could not compile schemas."));
+        return false;
+      }
+      if (error && ++failures <= 50) add("fail", 'Tool "' + tool + '": ' + error);
+    }
+    if (failures > 50) add("warn", "Showing up to 50 schema failures.");
+    if (failures) return false;
+    add("pass", definitions.size + " tool input/output schemas compiled. No tools called during schema validation.");
+    return true;
+  } finally {
+    await worker.close();
+  }
+}
 function validBlock(block) {
   if (!record3(block)) return false;
   switch (block.type) {
@@ -7237,6 +7267,7 @@ var usage = `MCP Compat ${package_default.version}  |  Check a bundle or MCP end
                         In place for directories, new .fixed folder for archives
   --fix-archive FILE    Repair an unsigned bundle before signing, writing a new .mcpb
   --tool-tests FILE     Call only tools in a trusted JSON test suite (local needs --run)
+  --validate-schemas    Compile all discovered input and output schemas without calls
   --dry-run             Validate the suite after discovery without calling tools
   --require-all-tools   Fail before calls if any discovered tool lacks a case
   --junit FILE.xml      Write JUnit results for CI
@@ -7261,6 +7292,7 @@ async function optionsFor(args) {
     badge: { type: "string" },
     "tool-tests": { type: "string" },
     "dry-run": { type: "boolean" },
+    "validate-schemas": { type: "boolean" },
     "require-all-tools": { type: "boolean" },
     junit: { type: "string" },
     run: { type: "boolean" },
@@ -7304,13 +7336,14 @@ async function optionsFor(args) {
   }
   const protocol = values.protocol ?? "auto";
   if (!["auto", "modern", "legacy"].includes(protocol)) throw new Problem("Protocol must be auto, modern or legacy.");
-  if (!http && !values.run && (values.config || values["require-tool"] || protocol !== "auto" || values.baseline || values.snapshot || values["tool-tests"])) {
+  if (!http && !values.run && (values.config || values["require-tool"] || protocol !== "auto" || values.baseline || values.snapshot || values["tool-tests"] || values["validate-schemas"])) {
     throw new Problem("Config, tool checks and protocol selection require --run on local bundles.");
   }
   return {
     path: http ? "HTTP endpoint" : positionals[1],
     url: http ? endpoint(positionals[1]) : null,
     tests: values["tool-tests"] ? await loadSuite(values["tool-tests"]) : void 0,
+    validateSchemas: Boolean(values["validate-schemas"]),
     dryRun: Boolean(values["dry-run"]),
     requireAll: Boolean(values["require-all-tools"]),
     junit: values.junit,
@@ -7398,6 +7431,7 @@ async function check(options2, view, live) {
       const onDiscovery = async (session) => {
         if (report.tools === null) add("skip", "Server does not advertise tools.");
         else add("pass", `${report.tools.length} discovered${report.tools.length ? " \xB7 " + report.tools.join(", ") : ""}`);
+        if (options2.validateSchemas && !await validateToolSchemas(session, add)) return;
         if (options2.baseline) {
           stage = "contract";
           const changes = await compareBaseline(options2.baseline, contracts, report.protocol);

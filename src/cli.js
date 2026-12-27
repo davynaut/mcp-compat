@@ -7,7 +7,7 @@ import { fixArchive } from './pack-repair.js';
 import { probe } from './protocol.js';
 import { plain, presentation, terminal, inspectResult } from './terminal.js';
 import { htmlReport, actionSummary, junitReport } from './report.js';
-import { initTests, loadSuite, testTools } from './tool-tests.js';
+import { initTests, loadSuite, testTools, validateToolSchemas } from './tool-tests.js';
 import { endpoint } from './http.js';
 import { compareBaseline, snapshot } from './contracts.js';
 import { architectures, inspectLaunchers } from './binary.js';
@@ -28,6 +28,7 @@ const usage = `MCP Compat ${pkg.version}  |  Check a bundle or MCP endpoint
                         In place for directories, new .fixed folder for archives
   --fix-archive FILE    Repair an unsigned bundle before signing, writing a new .mcpb
   --tool-tests FILE     Call only tools in a trusted JSON test suite (local needs --run)
+  --validate-schemas    Compile all discovered input and output schemas without calls
   --dry-run             Validate the suite after discovery without calling tools
   --require-all-tools   Fail before calls if any discovered tool lacks a case
   --junit FILE.xml      Write JUnit results for CI
@@ -49,6 +50,7 @@ async function optionsFor(args) {
     arch: { type: 'string' }, snapshot: { type: 'string' }, 'fix-archive': { type: 'string' },
     baseline: { type: 'string' }, badge: { type: 'string' },
     'tool-tests': { type: 'string' }, 'dry-run': { type: 'boolean' },
+    'validate-schemas': { type: 'boolean' },
     'require-all-tools': { type: 'boolean' }, junit: { type: 'string' },
     run: { type: 'boolean' }, json: { type: 'boolean' }, fix: { type: 'boolean' },
     interactive: { type: 'boolean' }, report: { type: 'string' },
@@ -86,11 +88,12 @@ async function optionsFor(args) {
   }
   const protocol = values.protocol ?? 'auto';
   if (!['auto', 'modern', 'legacy'].includes(protocol)) throw new Problem('Protocol must be auto, modern or legacy.');
-  if (!http && !values.run && (values.config || values['require-tool'] || protocol !== 'auto' || values.baseline || values.snapshot || values['tool-tests'])) {
+  if (!http && !values.run && (values.config || values['require-tool'] || protocol !== 'auto' || values.baseline || values.snapshot || values['tool-tests'] || values['validate-schemas'])) {
     throw new Problem('Config, tool checks and protocol selection require --run on local bundles.');
   }
   return { path: http ? 'HTTP endpoint' : positionals[1], url: http ? endpoint(positionals[1]) : null,
     tests: values['tool-tests'] ? await loadSuite(values['tool-tests']) : undefined,
+    validateSchemas: Boolean(values['validate-schemas']),
     dryRun: Boolean(values['dry-run']), requireAll: Boolean(values['require-all-tools']), junit: values.junit,
     arch: values.arch, snapshot: values.snapshot, baseline: values.baseline, badge: values.badge,
     run: http || Boolean(values.run), fix: Boolean(values.fix), fixArchive, protocol, timeout,
@@ -162,6 +165,7 @@ async function check(options, view, live) {
       const onDiscovery = async session => {
         if (report.tools === null) add('skip', 'Server does not advertise tools.');
         else add('pass', `${report.tools.length} discovered${report.tools.length ? ' · ' + report.tools.join(', ') : ''}`);
+        if (options.validateSchemas && !await validateToolSchemas(session, add)) return;
         if (options.baseline) {
           stage = 'contract';
           const changes = await compareBaseline(options.baseline, contracts, report.protocol);

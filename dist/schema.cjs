@@ -8562,13 +8562,14 @@ function compile(schema) {
   if (validate.$async) throw Error();
   return validate;
 }
-import_node_worker_threads.parentPort.on("message", ({ tool, schema, value, output }) => {
+import_node_worker_threads.parentPort.on("message", ({ tool, schema, value, output, compileOnly }) => {
   let kind = output ? "output" : "input";
   try {
     if (schema) {
       const input = compile(schema.inputSchema);
       kind = "output";
       const check = Object.hasOwn(schema, "outputSchema") ? compile(schema.outputSchema) : null;
+      if (compileOnly) return import_node_worker_threads.parentPort.postMessage(null);
       compiled.set(tool, { input, output: check });
     }
     kind = output ? "output" : "input";

@@ -90,6 +90,31 @@ function validator(remaining) {
   };
 }
 
+export async function validateToolSchemas({ definitions, remaining }, add) {
+  if (!definitions.size) {
+    add('skip', 'No tool schemas to compile.');
+    return true;
+  }
+  const worker = validator(remaining);
+  let failures = 0;
+  try {
+    for (const [tool, schema] of definitions) {
+      let error;
+      try { error = await worker.validate({ tool, schema, compileOnly: true }); }
+      catch (err) {
+        add('fail', 'Tool "' + tool + '": ' +
+          (err instanceof Problem ? err.message : 'Could not compile schemas.'));
+        return false;
+      }
+      if (error && ++failures <= 50) add('fail', 'Tool "' + tool + '": ' + error);
+    }
+    if (failures > 50) add('warn', 'Showing up to 50 schema failures.');
+    if (failures) return false;
+    add('pass', definitions.size + ' tool input/output schemas compiled. No tools called during schema validation.');
+    return true;
+  } finally { await worker.close(); }
+}
+
 function validBlock(block) {
   if (!record(block)) return false;
   switch (block.type) {

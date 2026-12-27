@@ -476,6 +476,29 @@ test('Streamable HTTP handles fragmented SSE, notifications and paginated discov
   assert.deepEqual(steps, ['server/discover', 'tools/list', 'tools/list']);
 });
 
+test('validate-schemas checks every HTTP discovery page without tool calls', async t => {
+  const steps = [];
+  let type = 'invalid';
+  const url = await local(t, (_req, res, msg) => {
+    steps.push(msg.method);
+    const result = msg.method === 'server/discover'
+      ? { supportedVersions: ['2026-07-28'], capabilities: { tools: {} } }
+      : msg.params.cursor ? { tools: [{ name: 'second', inputSchema: {
+        type: 'object', properties: { value: { type } },
+      } }] } : { tools: [{ name: 'first', inputSchema: { type: 'object' } }], nextCursor: 'second' };
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify({ jsonrpc: '2.0', id: msg.id, result }));
+  });
+  const bad = await cli(['http', url, '--validate-schemas'], 1);
+  assert.match(bad.checks.at(-1).message, /second.*input schema/);
+  type = 'number';
+  const good = await cli(['http', url, '--validate-schemas']);
+  assert.equal(good.ok, true);
+  assert.deepEqual(good.tools, ['first', 'second']);
+  assert.deepEqual(steps, ['server/discover', 'tools/list', 'tools/list',
+    'server/discover', 'tools/list', 'tools/list']);
+});
+
 test('HTTP discovery accepts CR-only SSE events without waiting for EOF', async t => {
   const url = await local(t, (_req, res, msg) => {
     const result = msg.method === 'server/discover' ? { supportedVersions: ['2026-07-28'], capabilities: { tools: {} } }
