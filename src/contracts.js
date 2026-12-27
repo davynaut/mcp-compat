@@ -87,6 +87,13 @@ async function readBaseline(file) {
   }
 }
 
+function allowsAdditionalKey(node) {
+  if (!Number.isFinite(node.maxProperties)) return true;
+  // Required keys outside properties are themselves checked by additionalProperties.
+  const declared = (node.required ?? []).filter(key => own(node.properties ?? {}, key));
+  return declared.length < node.maxProperties;
+}
+
 function effectiveBound(node, inclusiveKey, exclusiveKey, tighter) {
   const inclusive = node[inclusiveKey];
   const exclusive = node[exclusiveKey];
@@ -117,7 +124,7 @@ export async function compareBaseline(file, contracts, protocol) {
     if (old.opaque || now.opaque) partial = true;
     compareTypes(old.types, now.types, path);
     // Missing dictionary metadata in a legacy snapshot means the value type is unknown.
-    if (old.valueTypes) compareTypes(old.valueTypes, now.valueTypes, path + '[*]');
+    if (old.valueTypes && allowsAdditionalKey(old)) compareTypes(old.valueTypes, now.valueTypes, path + '[*]');
     if (now.choices) {
       const allowed = new Set(now.choices);
       for (const value of now[legacyChoices] ?? []) allowed.add(value);

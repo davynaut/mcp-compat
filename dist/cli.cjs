@@ -6333,6 +6333,11 @@ async function readBaseline(file) {
     throw new Problem("Invalid baseline. Supply an MCP Compat snapshot of at most 8 MiB.");
   }
 }
+function allowsAdditionalKey(node) {
+  if (!Number.isFinite(node.maxProperties)) return true;
+  const declared = (node.required ?? []).filter((key) => own(node.properties ?? {}, key));
+  return declared.length < node.maxProperties;
+}
 function effectiveBound(node, inclusiveKey, exclusiveKey, tighter) {
   const inclusive = node[inclusiveKey];
   const exclusive = node[exclusiveKey];
@@ -6358,7 +6363,7 @@ async function compareBaseline(file, contracts, protocol) {
   function walk(old, now, path) {
     if (old.opaque || now.opaque) partial = true;
     compareTypes(old.types, now.types, path);
-    if (old.valueTypes) compareTypes(old.valueTypes, now.valueTypes, path + "[*]");
+    if (old.valueTypes && allowsAdditionalKey(old)) compareTypes(old.valueTypes, now.valueTypes, path + "[*]");
     if (now.choices) {
       const allowed = new Set(now.choices);
       for (const value of now[legacyChoices] ?? []) allowed.add(value);
