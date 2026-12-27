@@ -33,6 +33,11 @@ export async function resolveLaunch(bundle, file) {
     if (option.required && (!values.length || values.some(item => item == null || item === ''))) {
       throw new Problem(`Required user_config.${key} is missing. Provide a test value with --config.`);
     }
+    if (option.type === 'number' && value !== undefined) {
+      if (!Number.isFinite(value)) throw new Problem(`user_config.${key} must be a number.`);
+      if (value < option.min) throw new Problem(`user_config.${key} must be at least ${option.min}.`);
+      if (value > option.max) throw new Problem(`user_config.${key} must be at most ${option.max}.`);
+    }
     vars.set('user_config.' + key, value ?? '');
   }
   function expand(str) {
