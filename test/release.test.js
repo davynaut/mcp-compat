@@ -47,6 +47,45 @@ test('new required field fails even though tool discovery still succeeds', async
   assert.equal(existsSync(next), false);
 });
 
+test('baseline checks a required input even when its original property schema was implicit', async () => {
+  const path = file('required-id.json');
+  const tools = properties => new Map([['hello', shape({ type: 'object', required: ['id'], properties })]]);
+  for (const before of [undefined, {}, { id: {} }]) {
+    writeFileSync(path, snapshot(tools(before)));
+    assert.deepEqual(await compareBaseline(path, tools({ id: { type: 'string' } })), [
+      { status: 'fail', message: 'hello.id narrowed its accepted types from any to string.' },
+    ]);
+    assert.deepEqual(await compareBaseline(path, tools({ id: {}, optional: { type: 'string' } })), []);
+    assert.deepEqual(await compareBaseline(path, tools(before)), []);
+  }
+
+  // The old value need not have been unconstrained if another keyword supplied its type.
+  const id = { type: 'string' };
+  for (const extra of [{ additionalProperties: id }, { patternProperties: { '^id$': id } }]) {
+    const old = shape({ type: 'object', required: ['id'], ...extra });
+    writeFileSync(path, snapshot(new Map([['hello', old]])));
+    assert.deepEqual((await compareBaseline(path, tools({ id }))).map(c => c.status), ['warn']);
+  }
+});
+
+test('CLI flags the first type constraint on a nested required field', async () => {
+  const bundle = mkdtempSync(file('required-nested-'));
+  const baseline = file('nested.json');
+  writeFileSync(join(bundle, 'manifest.json'), read('examples/hello/manifest.json'));
+  const source = read('examples/hello/server.cjs');
+  const setInput = properties => {
+    const row = { type: 'object', required: ['id'], properties };
+    const fields = { rows: { type: 'array', items: row } };
+    writeFileSync(join(bundle, 'server.cjs'), source.replace('properties: {}', 'properties: ' + JSON.stringify(fields)));
+  };
+  const check = ['check', bundle, '--run'];
+  setInput({});
+  await cli([...check, '--snapshot', baseline]);
+  setInput({ id: { type: 'integer' } });
+  const result = await cli([...check, '--baseline', baseline], 1);
+  assert.equal(result.checks.at(-1).message, 'hello.rows[].id narrowed its accepted types from any to integer.');
+});
+
 test('deep snapshots round-trip but cannot contain data past the opaque marker', async () => {
   const path = file('deep.json');
   const tools = depth => {

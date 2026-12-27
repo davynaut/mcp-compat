@@ -31,6 +31,9 @@ export function shape(schema, depth = 0) {
     Object.keys(schema.properties).sort().map(k => [k, shape(schema.properties[k], depth + 1)]));
   if (schema.items) node.items = shape(schema.items, depth + 1);
   if (schema.additionalProperties === false) node.closed = true;
+  // A required name missing from properties may still be constrained by a dictionary or pattern.
+  if ((record(schema.additionalProperties) || record(schema.patternProperties)) &&
+      node.required?.some(key => !own(node.properties ?? {}, key))) node.opaque = true;
   if (schema.uniqueItems === true) node.uniqueItems = true;
   const choices = own(schema, 'const') ? [schema.const] : schema.enum;
   if (Array.isArray(choices)) node.choices = unique(choices.map(value => {
@@ -115,6 +118,11 @@ export async function compareBaseline(file, contracts, protocol) {
     }
     for (const key of now.required ?? []) {
       if (!old.required?.includes(key)) fail(`${path}.${key} is now required.`);
+    }
+    // Required inputs can exist without an explicit property schema.
+    for (const key of old.required ?? []) {
+      if (!old.closed && !old.opaque && !own(old.properties ?? {}, key) && own(now.properties ?? {}, key))
+        walk({}, now.properties[key], path + '.' + key);
     }
     if (now.closed && !old.closed) fail(`${path} now rejects additional properties.`);
     if (now.uniqueItems === true && old.uniqueItems !== true &&
