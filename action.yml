@@ -31,6 +31,9 @@ inputs:
     description: Write a new repaired .mcpb from an unsigned release candidate before signing
   tool-tests:
     description: Trusted JSON suite of specific tool calls and expected results
+  validate-schemas:
+    description: Compile discovered input and output schemas offline before any tool tests. Requires run for local bundles.
+    default: 'false'
   dry-run:
     description: Validate the suite after discovery without invoking tools
     default: 'false'

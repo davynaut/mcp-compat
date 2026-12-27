@@ -2,6 +2,7 @@ import { relative, resolve, sep } from 'node:path';
 import { plain } from './terminal.js';
 
 export function repair(stage, message) {
+  if (stage === 'schemas') return 'Check the tool schema and its JSON Schema draft. References must resolve offline.';
   if (stage === 'call') return 'Check the named case, advertised schemas and actual tool behavior in a trusted test environment.';
   if (stage === 'repair') return 'Use a trusted, user-owned bundle on the matching Unix host. Rebuild unsafe or incompatible launchers.';
   if (/execute bit/.test(message)) return 'Use --fix on the matching Unix host or pack the launcher with owner execute permission.';

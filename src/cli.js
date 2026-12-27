@@ -165,7 +165,10 @@ async function check(options, view, live) {
       const onDiscovery = async session => {
         if (report.tools === null) add('skip', 'Server does not advertise tools.');
         else add('pass', `${report.tools.length} discovered${report.tools.length ? ' · ' + report.tools.join(', ') : ''}`);
-        if (options.validateSchemas && !await validateToolSchemas(session, add)) return;
+        if (options.validateSchemas) {
+          stage = 'schemas';
+          if (!await validateToolSchemas(session, add)) return;
+        }
         if (options.baseline) {
           stage = 'contract';
           const changes = await compareBaseline(options.baseline, contracts, report.protocol);
@@ -224,7 +227,7 @@ export async function runAction() {
   try {
     if (Boolean(input('bundle')) === Boolean(input('endpoint'))) throw new Problem('Set exactly one of bundle or endpoint.');
     const args = input('endpoint') ? ['http', input('endpoint')] : ['check', input('bundle')];
-    for (const flag of ['run', 'fix', 'dry-run', 'require-all-tools']) {
+    for (const flag of ['run', 'fix', 'validate-schemas', 'dry-run', 'require-all-tools']) {
       if (!['true', 'false'].includes(input(flag) ?? 'false')) throw new Problem(flag + ' must be true or false.');
       if (input(flag) === 'true') args.push('--' + flag);
     }
