@@ -5778,7 +5778,7 @@ function checkFiles(bundle) {
   const errors = [];
   const permissions = /* @__PURE__ */ new Map();
   function inspect(path, label2, executable) {
-    path = path.replace(/^\$\{__dirname\}[\\/]/, "").replaceAll("\\", "/").replace(/^\.\//, "");
+    path = path.replace(/^\$\{__dirname\}[\\/]/, "").replaceAll("\\", "/").replace(/\/{2,}/g, "/").replace(/(^|\/)(?:\.\/)+/g, "$1");
     if (!portablePath(path) || !entries.has(path)) {
       errors.push(`${label2}: missing file "${path}". Check spelling, case and pack exclusions.`);
     } else if (executable && (bundle.archive || process.platform !== "win32") && !(entries.get(path) & 64)) {
@@ -5799,6 +5799,10 @@ function checkFiles(bundle) {
     const local = /^\$\{__dirname\}[\\/]/;
     if (local.test(command) || /^\.?[\\/]/.test(command) || /^[A-Za-z]:/.test(command) || command.includes("/") || command.includes("\\") || entries.has(command)) {
       inspect(command, platform + " command", platform !== "win32");
+    }
+    const script = args[0];
+    if ((command === "node" || command === "node.exe") && script && !script.includes("${") && !/^(?:-|[\\/]|[A-Za-z]:)/.test(script) && /\.[cm]?js$/i.test(script)) {
+      inspect(script, platform + " script", false);
     }
     for (const arg of args) {
       const path = arg.replace(local, "").replaceAll("\\", "/");

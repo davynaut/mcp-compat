@@ -1,6 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync, createWriteStream } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync, existsSync, createWriteStream } from 'node:fs';
 import { pipeline } from 'node:stream/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -251,6 +251,40 @@ test('separator placeholders in bundled arguments still require the file to exis
   check(await fixture({ manifest }), ['--run']);
   manifest.server.mcp_config.args = ['${__dirname}${pathSeparator}missing${/}server.cjs'];
   assert.match(error(await fixture({ manifest })), /missing file "missing\/server.cjs"/);
+});
+
+test('checks relative Node script arguments in directories and archives', async () => {
+  const manifest = structuredClone(example);
+  const folder = mkdtempSync(join(root, 'relative-node-'));
+  writeFileSync(join(folder, 'server.cjs'), hello);
+  mkdirSync(join(folder, 'lib'));
+  writeFileSync(join(folder, 'lib', 'server.cjs'), hello);
+  async function bundles() {
+    writeFileSync(join(folder, 'manifest.json'), JSON.stringify(manifest));
+    return [folder, await zip([
+      ['manifest.json', JSON.stringify(manifest)],
+      ['server.cjs', hello],
+      ['lib/server.cjs', hello],
+    ])];
+  }
+  const config = manifest.server.mcp_config;
+  config.args = ['./missing.cjs'];
+  for (const input of await bundles()) assert.match(error(input), /missing file "missing.cjs"/);
+  config.args = ['././server.cjs'];
+  for (const input of await bundles()) check(input);
+  config.args = ['./server.cjs', './missing.cjs'];
+  config.platform_overrides = { win32: { command: 'node.exe', args: ['.\\Server.cjs'] } };
+  for (const input of await bundles()) assert.match(error(input), /win32 script: missing file "Server.cjs"/);
+  config.platform_overrides.win32.args = ['-e', 'process.exit(0)', './missing.cjs'];
+  for (const input of await bundles()) check(input);
+  config.args = ['./${user_config.script}.cjs'];
+  for (const input of await bundles()) check(input);
+  config.args = ['lib/missing.js'];
+  for (const input of await bundles()) assert.match(error(input), /missing file "lib\/missing.js"/);
+  for (const script of ['lib/./server.cjs', 'lib//server.cjs']) {
+    config.args = [script];
+    for (const input of await bundles()) check(input);
+  }
 });
 
 test('publisher repair changes just the mode byte, refuses signatures and never overwrites', async () => {
