@@ -5802,7 +5802,7 @@ function checkFiles(bundle) {
     }
     const script = args[0];
     if ((command === "node" || command === "node.exe") && script && !script.includes("${") && !/^(?:-|[\\/]|[A-Za-z]:)/.test(script) && /\.[cm]?js$/i.test(script)) {
-      inspect(script, platform + " script", false);
+      inspect(import_node_path.posix.normalize(script.replaceAll("\\", "/")), platform + " script", false);
     }
     for (const arg of args) {
       const path = arg.replace(local, "").replaceAll("\\", "/");
