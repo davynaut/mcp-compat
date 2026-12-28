@@ -1,7 +1,7 @@
 import { createWriteStream } from 'node:fs';
 import { lstat, mkdir, mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, join, resolve, sep } from 'node:path';
+import { dirname, join, posix, resolve, sep } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { crc32 } from 'node:zlib';
 import { openPromise } from 'yauzl';
@@ -159,7 +159,8 @@ export function checkFiles(bundle) {
     const script = args[0];
     if ((command === 'node' || command === 'node.exe') && script && !script.includes('${') &&
         !/^(?:-|[\\/]|[A-Za-z]:)/.test(script) && /\.[cm]?js$/i.test(script)) {
-      inspect(script, platform + ' script', false);
+      // Normalize against the bundle index. Leading .. segments remain visible to portablePath.
+      inspect(posix.normalize(script.replaceAll('\\', '/')), platform + ' script', false);
     }
     for (const arg of args) {
       const path = arg.replace(local, '').replaceAll('\\', '/');
