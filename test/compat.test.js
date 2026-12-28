@@ -1,6 +1,6 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, readFileSync, writeFileSync, existsSync, createWriteStream } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, readFileSync, writeFileSync, existsSync, createWriteStream } from 'node:fs';
 import { pipeline } from 'node:stream/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -244,9 +244,15 @@ test('checks relative Node script arguments in directories and archives', async 
   const manifest = structuredClone(example);
   const folder = mkdtempSync(join(root, 'relative-node-'));
   writeFileSync(join(folder, 'server.cjs'), hello);
+  mkdirSync(join(folder, 'lib'));
+  writeFileSync(join(folder, 'lib', 'server.cjs'), hello);
   async function bundles() {
     writeFileSync(join(folder, 'manifest.json'), JSON.stringify(manifest));
-    return [folder, await fixture({ manifest })];
+    return [folder, await zip([
+      ['manifest.json', JSON.stringify(manifest)],
+      ['server.cjs', hello],
+      ['lib/server.cjs', hello],
+    ])];
   }
   const config = manifest.server.mcp_config;
   config.args = ['./missing.cjs'];
@@ -262,6 +268,10 @@ test('checks relative Node script arguments in directories and archives', async 
   for (const input of await bundles()) check(input);
   config.args = ['lib/missing.js'];
   for (const input of await bundles()) assert.match(error(input), /missing file "lib\/missing.js"/);
+  for (const script of ['lib/./server.cjs', 'lib//server.cjs']) {
+    config.args = [script];
+    for (const input of await bundles()) check(input);
+  }
 });
 
 test('publisher repair changes just the mode byte, refuses signatures and never overwrites', async () => {
