@@ -136,9 +136,10 @@ export async function compareBaseline(file, contracts, protocol) {
     if (now.closed && !old.closed) fail(`${path} now rejects additional properties.`);
     if (now.uniqueItems === true && old.uniqueItems !== true &&
         !(Number.isFinite(old.maxItems) && old.maxItems <= 1)) fail(`${path} now requires unique items.`);
-    // Only the old schema determines which numeric inputs existing clients could send.
+    // Bounds on a newly accepted scalar type cannot exclude an old input.
     const integerOnly = old.types?.includes('integer') && !old.types.includes('number');
-    for (const [inclusiveKey, exclusiveKey] of numericBounds) {
+    const acceptsNumbers = !old.types || integerOnly || old.types.includes('number');
+    for (const [inclusiveKey, exclusiveKey] of acceptsNumbers ? numericBounds : []) {
       const lower = inclusiveKey === 'minimum';
       const tighter = (a, b) => lower ? a > b : a < b;
       const next = effectiveBound(now, inclusiveKey, exclusiveKey, tighter);
@@ -153,6 +154,7 @@ export async function compareBaseline(file, contracts, protocol) {
       if (!own(now, key)) continue;
       if (now[key] === 0 && key.startsWith('min')) continue;
       if (key === 'minProperties' && now[key] <= new Set(old.required ?? []).size) continue;
+      if (key.endsWith('Length') && old.types && !old.types.includes('string')) continue;
       if (!own(old, key) || (key.startsWith('min') ? now[key] > old[key] : now[key] < old[key]))
         fail(`${path} tightened ${key}.`);
     }

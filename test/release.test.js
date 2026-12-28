@@ -271,6 +271,30 @@ for (const [label, previous, next, message] of [
   });
 }
 
+test('scalar bounds only restrict types the baseline already accepted', async () => {
+  const path = file('scalar-bounds.json');
+  const tools = value => new Map([['search', shape({ type: 'object', properties: { value } })]]);
+  const compare = (before, after) => {
+    writeFileSync(path, snapshot(tools(before)));
+    return compareBaseline(path, tools(after));
+  };
+  const type = ['string', 'number', 'null'];
+  const numbers = { minimum: 0, exclusiveMaximum: 10 };
+  const strings = { minLength: 1, maxLength: 5 };
+  assert.deepEqual(await compare({ type: ['string', 'null'] }, { type, ...numbers }), []);
+  assert.deepEqual(await compare({ type: 'integer' }, { type, ...strings }), []);
+
+  // A new alternative must not hide a restriction on an existing one.
+  const bounded = { type, ...numbers, ...strings };
+  const failures = (...keys) => keys.map(key => ({
+    status: 'fail', message: `search.value tightened ${key}.`,
+  }));
+  assert.deepEqual(await compare({ type: 'integer' }, bounded), failures('minimum', 'exclusiveMaximum'));
+  assert.deepEqual(await compare({ type: 'string' }, bounded), failures('minLength', 'maxLength'));
+  assert.deepEqual(await compare({}, { ...numbers, ...strings }),
+    failures('minimum', 'exclusiveMaximum', 'minLength', 'maxLength'));
+});
+
 test('baseline bounds compare the integer values accepted by the previous schema', async () => {
   const path = file('integer-bounds.json');
   const tools = (type, minimum, maximum) => new Map([['search', shape({ type: 'object', properties: {
