@@ -215,6 +215,29 @@ test('old snapshots detect new uniqueness and object count restrictions in neste
   ]);
 });
 
+test('items: false is equivalent to maxItems: 0 unless a tuple prefix is present', async () => {
+  const path = file('empty-array.json');
+  const tools = options => new Map([['batch', shape({ type: 'object', properties: {
+    rows: { type: 'array', ...options },
+  } })]]);
+  const empty = tools({ items: false, maxItems: 10 });
+  assert.equal(snapshot(empty), snapshot(tools({ maxItems: 0 })));
+  writeFileSync(path, snapshot(empty));
+  assert.deepEqual(await compareBaseline(path, tools({ items: false })), []);
+  assert.deepEqual(await compareBaseline(path, tools({ items: { type: 'string' } })), []);
+  assert.deepEqual(await compareBaseline(path, tools({})), []);
+
+  writeFileSync(path, snapshot(tools({})));
+  assert.deepEqual(await compareBaseline(path, empty), [
+    { status: 'fail', message: 'batch.rows tightened maxItems.' },
+  ]);
+  const tuple = tools({ prefixItems: [{ type: 'string' }], items: false });
+  assert.deepEqual((await compareBaseline(path, tuple)).map(c => c.status), ['warn']);
+
+  writeFileSync(path, snapshot(tools({ type: 'string' })));
+  assert.deepEqual(await compareBaseline(path, tools({ type: ['string', 'array'], items: false })), []);
+});
+
 test('collection bounds round-trip and allow unchanged or relaxed restrictions', async () => {
   const path = file('collection-bounds.json');
   const tools = (uniqueItems, minProperties, maxProperties) => new Map([['search', shape({
@@ -247,6 +270,7 @@ test('collection bounds round-trip and allow unchanged or relaxed restrictions',
 });
 
 for (const [label, previous, next, message] of [
+  ['itemsFalse', { type: 'array', items: { type: 'string' } }, { type: 'array', items: false }, 'hello.value tightened maxItems.'],
   ['uniqueItems', { type: 'array' }, { type: 'array', uniqueItems: true }, 'hello.value now requires unique items.'],
   ['minProperties', { type: 'object' }, { type: 'object', minProperties: 1 }, 'hello.value tightened minProperties.'],
   ['maxProperties', { type: 'object', maxProperties: 2 }, { type: 'object', maxProperties: 1 }, 'hello.value tightened maxProperties.'],
